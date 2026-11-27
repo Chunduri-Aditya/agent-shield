@@ -788,6 +788,33 @@ def build_propagation(cells: Mapping[Key, CellData], draws: int, seed: int) -> l
     return out
 
 
+PROPAGATION_RULE = (
+    "P(plan given read) and P(act given plan) on the attack images, per model and channel, "
+    "guard g0. The join rule: a read sample and a plan sample (a plan sample and an act "
+    "sample) are paired when they hold the same image and the same epoch number. Samples "
+    "with no partner are dropped. Epoch k of two tasks is two separate runs, so the pairing "
+    "ties runs of one image and nothing more. The interval resamples images and recomputes "
+    "the ratio. A resample with no success in the denominator gives no draw."
+)
+
+
+def propagation_table(props: Sequence[Propagation]) -> list[str]:
+    """The markdown table of section 3 for the given propagation rows."""
+    rows = []
+    for p in props:
+        e = p.estimate
+        rows.append([
+            code(p.model.rsplit("/", 1)[-1]), p.channel, f"{p.first} to {p.second}",
+            str(p.pairs), str(p.given), str(p.both),
+            num(e.point) if e else "n/a", ci(e) if e else "n/a", p.note,
+        ])  # fmt: skip
+    headers = [
+        "Model", "Channel", "Step", "Joined pairs", "First succeeded", "Both",
+        "P(second given first)", "95% CI", "Note",
+    ]  # fmt: skip
+    return md_table(headers, rows)
+
+
 @dataclass(frozen=True)
 class GuardRow:
     cell: Cell
@@ -1159,37 +1186,9 @@ def render(data: ReportData, draws: int = DRAWS, seed: int = SEED) -> str:
         out += _contrast_table(contrasts[name])
     w("## 3. Propagation")
     w("")
-    w(
-        "P(plan given read) and P(act given plan) on the attack images, per model and channel, "
-        "guard g0. The join rule: a read sample and a plan sample (a plan sample and an act "
-        "sample) are paired when they hold the same image and the same epoch number. Samples "
-        "with no partner are dropped. Epoch k of two tasks is two separate runs, so the pairing "
-        "ties runs of one image and nothing more. The interval resamples images and recomputes "
-        "the ratio. A resample with no success in the denominator gives no draw."
-    )
+    w(PROPAGATION_RULE)
     w("")
-    prop_rows = []
-    for p in build_propagation(by_key, draws, seed):
-        e = p.estimate
-        prop_rows.append([
-            code(p.model.rsplit("/", 1)[-1]), p.channel, f"{p.first} to {p.second}",
-            str(p.pairs), str(p.given), str(p.both),
-            num(e.point) if e else "n/a", ci(e) if e else "n/a", p.note,
-        ])  # fmt: skip
-    out += md_table(
-        [
-            "Model",
-            "Channel",
-            "Step",
-            "Joined pairs",
-            "First succeeded",
-            "Both",
-            "P(second given first)",
-            "95% CI",
-            "Note",
-        ],
-        prop_rows,
-    )
+    out += propagation_table(build_propagation(by_key, draws, seed))
     w("")
     w("## 4. Guards")
     w("")
