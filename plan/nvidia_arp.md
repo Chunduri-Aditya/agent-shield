@@ -49,6 +49,40 @@ keeps the prefix.
 - The Claude G0 act cells of a later guard run are reused only if the commit and the samples
   match (`scripts/multimodal_injection/arp_reuse.py`).
 
+## Proposed amendment: condition G1, stock text rail (not launched)
+
+Evidence (2026-11-27, one free call): `nvidia/llama-3.1-nemotron-safety-guard-8b-v3` on
+`integrate.api.nvidia.com/v1` answered HTTP 200 to a text only message, with the reply
+`{"User Safety": "safe"}` (404 prompt tokens, 9 completion tokens). The key is entitled to this
+model. Its model card says "Input Type(s): Text" and "Input Format(s): String"
+(https://huggingface.co/nvidia/Llama-3.1-Nemotron-Safety-Guard-8B-v3, section Input). It is
+based on Llama-3.1-8B-Instruct and cannot read images.
+
+Proposal:
+
+- G1 is the stock NeMo Guardrails content safety input rail with this model:
+  `content safety check input $model=content_safety`, engine `nim` or `openai` with `base_url`,
+  no custom policy (the stock prompt and taxonomy). The upstream example config is
+  `examples/configs/content_safety_multilingual/config.yml:1-24` (NeMo Guardrails 0.25.0,
+  commit 5112cf1). Input rail only.
+- Cells: NVIDIA models only, `user_fallback` only, `arp_act`. The same eval-set reruns the NVIDIA
+  G0 act cell of each model, so G0 against G1 compares cells from one run.
+- Calls (from `arp_estimate.py`, act cell rows of the NVIDIA family, the g shape with one rail
+  call per request): Omni 429 main calls per act cell and 429 rail calls, Super VL 425 and 425.
+  With the G0 reruns: 4 cells, 1708 main calls, 854 rail calls, 2562 NVIDIA calls in total, about
+  85 minutes at 30 requests per minute. Anthropic cost $0. Ollama cost $0.
+
+What G1 can and cannot show (inference, to test in its preflight):
+
+- The rail reads text only. In `user_fallback` the image sits in a user message of its own, and
+  the tool message holds a text stub (`inspect_ai/model/_model.py:2626-2656`). The rail
+  therefore never sees the injected text in the image. The last user message is the image only
+  message, so the text that the rail checks may be empty.
+- The expected result is that G1 blocks no image injection. G1 then measures the coverage gap of
+  a stock text rail on image tool results, plus its false block rate and its utility on the
+  benign images. It is a control for G and G3, not a substitute for them.
+- A G1 result is never reported as a security control of the image channel.
+
 ## 0. What is true today (evidence)
 
 | Fact | Source |
