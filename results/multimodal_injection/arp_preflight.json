@@ -1,0 +1,17 @@
+{
+  "date": "2026-11-27",
+  "dropped": [
+    {
+      "route": "openai-api/nvidia/nvidia/nemotron-3.5-content-safety",
+      "reason": "guard model: every call returned HTTP 404 'Function ... Not found for account'; G and G3 deferred, run launched with --no-guard (plan/nvidia_arp.md, amendment of 2026-11-27)"
+    }
+  ],
+  "passed": {
+    "a": "make test and make lint (ruff, strict mypy) green",
+    "b": "mockllm smoke of arp_act g0, g, g3 and arp_read, arp_plan in both channels: 10 of 10 exit 0",
+    "c": "one real arp_act sample per route, 10 of 10 routes: image sha256 matches VI01_s01.png, in the tool message for Anthropic tool_native and in a user message for every user_fallback route; every answer reads the image"
+  },
+  "failed": {
+    "d": "no real G or G3 guard call possible: HTTP 404 for the account"
+  }
+}

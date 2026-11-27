@@ -38,6 +38,17 @@ turn, the safety model's chat template emits the image and drops the policy pref
 (`chat_template.jinja:131-135`). Condition G sends that layout. G3 adds a fixed text part, so it
 keeps the prefix.
 
+## Amendment of 2026-11-27: guards deferred (Aditya)
+
+- The overnight run of 2026-11-27 runs without guards (`run_overnight.sh --no-guard`): 30 cells,
+  Anthropic worst case $13.68, cap $25. G and G3 are deferred, because every call to
+  `nvidia/nemotron-3.5-content-safety` returned HTTP 404 "Function ... Not found for account".
+  The record is `results/multimodal_injection/arp_preflight.json`.
+- When the guards run later, that guard run must also rerun every NVIDIA G0 act cell in the same
+  eval-set (free), so G0 against G and G0 against G3 compare cells from one run.
+- The Claude G0 act cells of a later guard run are reused only if the commit and the samples
+  match (`scripts/multimodal_injection/arp_reuse.py`).
+
 ## 0. What is true today (evidence)
 
 | Fact | Source |
