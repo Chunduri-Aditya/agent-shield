@@ -636,6 +636,25 @@ def test_a_group_that_is_already_gone_is_reported_not_raised(tmp_path: Path) -> 
     assert any("already gone" in line for line in lines)
 
 
+def test_the_default_emitter_flushes_so_a_redirected_log_file_gets_the_line_at_once(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    make_logs(tmp_path, ["x.eval"])
+    calls: list[tuple[tuple[object, ...], dict[str, object]]] = []
+
+    def fake_print(*args: object, **kwargs: object) -> None:
+        calls.append((args, kwargs))
+
+    monkeypatch.setattr("builtins.print", fake_print)
+    code = arp_spend.watch(
+        tmp_path, 25.0, 1, sleep=lambda _s: None, kill=lambda pg, sig: None,
+        summarize=costs({"x.eval": 1.0}), max_rounds=1,
+    )  # fmt: skip
+    assert code == 0
+    assert len(calls) == 1 and "spend 1.0000 of 25.00 USD" in str(calls[0][0][0])
+    assert calls[0][1].get("flush") is True
+
+
 def test_the_cache_reads_an_unchanged_log_once(tmp_path: Path) -> None:
     make_logs(tmp_path, ["x.eval"])
     calls: list[str] = []

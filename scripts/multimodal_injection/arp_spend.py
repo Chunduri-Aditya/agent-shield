@@ -61,6 +61,11 @@ def total_spend(
     return total, unreadable
 
 
+def emit_line(line: str) -> None:
+    """Print one line and flush at once, so a redirected log file shows it in the same round."""
+    print(line, flush=True)
+
+
 def watch(
     log_dir: Path,
     cap: float,
@@ -68,7 +73,7 @@ def watch(
     interval: float = INTERVAL_SECONDS,
     sleep: Callable[[float], None] = time.sleep,
     kill: Callable[[int, int], None] = os.killpg,
-    emit: Callable[[str], None] = print,
+    emit: Callable[[str], None] = emit_line,
     summarize: Callable[[Path], dict[str, object]] = ledger.summarize,
     max_rounds: int | None = None,
 ) -> int:
