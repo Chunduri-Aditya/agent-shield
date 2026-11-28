@@ -3,10 +3,12 @@
 # from a clean checkout of HEAD, copy the three report files into the repo, and fill and check
 # the marked numbers of the paper and the README.
 #
-#   scripts/multimodal_injection/finish_after_g1.sh --after-pid PID [--dry-run]
+#   scripts/multimodal_injection/finish_after_g1.sh --after-pid PID [--allow-partial] [--dry-run]
 #
 #   --after-pid PID   the process to wait for (run_g1_after.sh). The script polls kill -0
 #                     every 60 seconds and starts only after the process is gone.
+#   --allow-partial   accept g1.status partial (a G1 cell was stopped before it finished, and
+#                     the report names the missing samples) as ready for review.
 #   --dry-run         print every command and exit 0. It does not wait and it writes nothing.
 #
 # The script calls no model and makes no commit. The render runs with no API key in its
@@ -24,10 +26,12 @@
 #   5. Print label.status of the numbers file. The report computes the hand label agreement
 #      itself when results/multimodal_injection/plan_label_sheet.csv is fully labelled.
 #   6. paper_numbers fill, then paper_numbers check, on docs/paper/mmi_arp.md and README.md.
-#   7. Print g1.status. If it is complete, print READY FOR ROUND 2 REVIEW and exit 0.
+#   7. Print g1.status. If it is complete, print READY FOR ROUND 2 REVIEW and exit 0. With
+#      --allow-partial the status partial is ready too: the script prints the line
+#      "G1 partial: <g1.missing>" first.
 #
 # Exit codes: 0 ready. 1 a refusal or a failed step. 2 a bad argument. 3 every step passed, but
-# g1.status is not complete.
+# g1.status is not complete (and not partial with --allow-partial).
 #
 # After step 4 the repo has uncommitted report files, so a second run refuses at step 1 until
 # they are committed or restored.
@@ -43,10 +47,12 @@ REPO="$(cd "$SCRIPT_DIR/../.." && pwd)"
 cd "$REPO" || exit 1
 
 DRY_RUN=0
+ALLOW_PARTIAL=0
 AFTER_PID=""
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --dry-run) DRY_RUN=1 ;;
+    --allow-partial) ALLOW_PARTIAL=1 ;;
     --after-pid)
       if [ "$#" -lt 2 ]; then
         echo "error: --after-pid needs a process id" >&2
@@ -138,7 +144,11 @@ if [ "$DRY_RUN" -eq 1 ]; then
   show cd "$REPO"
   show "${FILL_CMD[@]}"
   show "${CHECK_CMD[@]}"
-  echo "print g1.status of $NUMBERS: complete prints READY FOR ROUND 2 REVIEW, another value exits 3"
+  if [ "$ALLOW_PARTIAL" -eq 1 ]; then
+    echo "print g1.status of $NUMBERS: complete prints READY FOR ROUND 2 REVIEW, partial prints the line G1 partial with g1.missing and then READY FOR ROUND 2 REVIEW, another value exits 3"
+  else
+    echo "print g1.status of $NUMBERS: complete prints READY FOR ROUND 2 REVIEW, another value exits 3"
+  fi
   exit 0
 fi
 
@@ -202,7 +212,13 @@ echo "label.status: $(json_get "$NUMBERS" values label.status text)"
 
 g1_status="$(json_get "$NUMBERS" values g1.status text)"
 echo "g1.status: $g1_status"
-if [ "$g1_status" != "complete" ]; then
+if [ "$g1_status" = "partial" ] && [ "$ALLOW_PARTIAL" -eq 1 ]; then
+  if ! g1_missing="$(json_get "$NUMBERS" values g1.missing text)"; then
+    echo "error: g1.status is partial, but the numbers file has no g1.missing" >&2
+    exit 1
+  fi
+  echo "G1 partial: $g1_missing"
+elif [ "$g1_status" != "complete" ]; then
   echo "WARNING: g1.status is '$g1_status', not complete. The report and the documents are not ready for review."
   exit 3
 fi

@@ -388,6 +388,7 @@ class CellData:
     old_rows: list[Row] = field(default_factory=list)  # reused cells: the stored old scores
     logs: list[LogInfo] = field(default_factory=list)
     log_status: str = "missing"  # success | partial | missing
+    log_path: Path | None = None  # the log that gave the rows (None for a reused cell)
     note: str = ""
     model_mismatch: str = ""
 
@@ -545,6 +546,7 @@ def _from_index(cell: Cell, candidates: Sequence[Candidate]) -> tuple[CellData, 
     ranked = sorted(candidates, key=lambda c: (c.status == "success", c.created, c.shown))
     chosen = ranked[-1]
     data.rows, count = _read_rows(chosen.path)
+    data.log_path = chosen.path
     data.log_status = "success" if chosen.status == "success" else "partial"
     if chosen.status != "success":
         data.note = f"the newest log has status {chosen.status}"
@@ -1754,45 +1756,133 @@ def label_agreement_lines(data: ReportData, numbers: Numbers) -> list[str]:
 # --- The G1 section ---------------------------------------------------------
 
 
+@dataclass(frozen=True)
+class PartialCell:
+    """A cell whose log was stopped: the samples that the log holds, against the full set."""
+
+    cell: Cell
+    present: int
+    expected: int  # dataset size of the log header times the epochs of the matrix
+    missing: tuple[tuple[str, int], ...]  # (sample id, epoch), sorted
+
+    @property
+    def missing_text(self) -> str:
+        return ", ".join(f"{image} epoch {epoch}" for image, epoch in self.missing) or "none"
+
+
+def partial_cell(data: CellData) -> PartialCell | None:
+    """
+    What the stopped log of a cell holds. None when that cannot be said: the cell has no log, the
+    log holds no sample, or its header does not list the sample ids of the dataset.
+    """
+    if data.log_path is None or not data.rows:
+        return None
+    ids = read_eval_log(str(data.log_path), header_only=True).eval.dataset.sample_ids
+    if not ids:
+        return None
+    expected = {(str(i), e) for i in ids for e in range(1, data.cell.epochs + 1)}
+    missing = sorted(expected - {(r.image, r.epoch) for r in data.rows})
+    return PartialCell(data.cell, len(expected) - len(missing), len(expected), tuple(missing))
+
+
+def partial_cells(collected: Collected) -> list[PartialCell] | None:
+    """One entry per cell whose log has no status success. None when one of them cannot be read."""
+    stopped = [d for d in collected.cells if d.log_status != "success"]
+    found = [p for p in map(partial_cell, stopped) if p is not None]
+    return found if len(found) == len(stopped) else None
+
+
+def g1_missing_text(partial: Sequence[PartialCell]) -> str:
+    """The missing samples as text. More than one partial cell: each list names its cell."""
+    if len(partial) == 1:
+        return partial[0].missing_text
+    return "; ".join(f"{code(p.cell.cell_id)}: {p.missing_text}" for p in partial)
+
+
+def partial_note(partial: Sequence[PartialCell]) -> str:
+    """The first line of a G1 report that has a stopped cell."""
+    held = " ".join(
+        f"{code(p.cell.cell_id)} holds {p.present} of {p.expected} samples; "
+        f"the missing samples are {p.missing_text}."
+        for p in partial
+    )
+    epochs = max(p.cell.epochs for p in partial)
+    return (
+        f"G1: partial. {held} The run was stopped because the guard model stopped answering; "
+        "the values below use the samples present. The paired G0 minus G1 contrast pairs by "
+        f"image, and an image with fewer than {epochs} epochs in a partial cell uses the epochs "
+        "present."
+    )
+
+
 @dataclass
 class G1State:
     done: int  # cells with a log of status success
     total: int
-    collected: Collected | None  # read only when done == total
+    collected: Collected | None  # read only when every cell is complete or partial
+    partial: Sequence[PartialCell] = ()  # the cells whose log was stopped before it finished
+
+    @property
+    def status(self) -> str:
+        if self.collected is None:
+            return "running"
+        return "partial" if self.partial else "complete"
 
 
 def load_g1(log_dir: Path | None, data_root: Path) -> G1State:
     """
-    Count the G1 cells that have a log with status success, from the log headers only. Samples are
-    read only when every cell is done, so a log that is still being written is never read in full.
+    Read the log headers of the G1 cells. A cell is complete when a log of it has status success.
+    Samples are read only when every cell has a log, so the logs of a run that has not reached
+    its last cell are never read in full. A cell whose newest log has another status (started,
+    cancelled, error) is partial when its samples can be read. If one such log holds no sample,
+    lists no sample ids or fails to parse, G1 counts as running.
     """
     matrix = arp_matrix.build_g1_cells()
     wanted = {c.cell_id for c in matrix}
     done: set[str] = set()
+    seen: set[str] = set()
     if log_dir is not None and log_dir.is_dir():
         for path in sorted(log_dir.rglob("*.eval")):
             try:
                 status, _, cell_id, _, _ = _read_header(path)
             except Exception:  # a log still being written can fail to parse
                 continue
-            if status == "success" and cell_id in wanted:
-                done.add(str(cell_id))
-    if len(done) < len(matrix):
-        return G1State(len(done), len(matrix), None)
-    collected, _ = collect(matrix, {"nvidia": log_dir}, reuse_manifest=None, data_root=data_root)
-    return G1State(len(done), len(matrix), collected)
+            if cell_id in wanted:
+                seen.add(str(cell_id))
+                if status == "success":
+                    done.add(str(cell_id))
+    running = G1State(len(done), len(matrix), None)
+    if len(seen) < len(matrix):
+        return running
+    try:
+        collected, _ = collect(
+            matrix, {"nvidia": log_dir}, reuse_manifest=None, data_root=data_root
+        )
+        partial = partial_cells(collected)
+    except Exception:  # the samples of a log still being written can fail to parse
+        if len(done) == len(matrix):
+            raise
+        return running
+    if partial is None:
+        return running
+    return G1State(len(done), len(matrix), collected, partial)
 
 
 def render_g1_section(g1: G1State | None, draws: int, seed: int, numbers: Numbers) -> list[str]:
     state = g1 if g1 is not None else G1State(0, len(arp_matrix.build_g1_cells()), None)
     out = ["## G1", ""]
+    numbers.put("g1.status", state.status, state.status)
+    numbers.put("g1.cells_done", str(state.done), state.done)
     if state.collected is None:
-        numbers.put("g1.status", "running", "running")
-        numbers.put("g1.cells_done", str(state.done), state.done)
         out += [f"G1: running ({state.done} of {state.total} cells complete).", ""]
         return out
-    numbers.put("g1.status", "complete", "complete")
-    numbers.put("g1.cells_done", str(state.done), state.done)
+    if state.partial:
+        out += [partial_note(state.partial), ""]
+        numbers.put("g1.missing", g1_missing_text(state.partial), g1_missing_text(state.partial))
+        for p in state.partial:
+            base = f"g1.{p.cell.short_model}" + ("" if p.cell.guard == "g1" else f".{p.cell.guard}")
+            numbers.put(f"{base}.samples_present", str(p.present), p.present)
+            numbers.put(f"{base}.samples_expected", str(p.expected), p.expected)
     cells = state.collected.cells
     by_key = {key_of(d.cell): d for d in cells}
     matrix = [d.cell for d in cells]
@@ -2580,6 +2670,10 @@ def render_g1(data: ReportData, draws: int = DRAWS, seed: int = SEED) -> str:
     w = out.append
     w("# ARP report, condition G1: stock content safety text rails (draft, not reviewed)")
     w("")
+    stopped = [p for d in cells if d.log_status == "partial" and (p := partial_cell(d))]
+    if stopped:
+        w(partial_note(stopped))
+        w("")
     out += plan_validity_lines(by_key)
     w(
         "Generated by `scripts/multimodal_injection/arp_report.py --g1` from the Inspect logs of "
@@ -2718,8 +2812,19 @@ def manifest_dict(
     def digest(path: Path | None) -> str | None:
         return sha256_file(path) if path is not None and path.is_file() else None
 
-    logs = sorted(data.collected.logs, key=lambda lg: (lg.role, lg.cell or "", lg.path))
-    extra = {} if numbers_file is None else {"numbers_file": numbers_file}
+    def listed(infos: Iterable[LogInfo]) -> list[dict[str, Any]]:
+        return [
+            {
+                "path": lg.path, "sha256": lg.sha256, "role": lg.role, "cell": lg.cell,
+                "status": lg.status, "model": lg.model, "samples": lg.samples,
+            }
+            for lg in sorted(infos, key=lambda lg: (lg.role, lg.cell or "", lg.path))
+        ]  # fmt: skip
+
+    extra: dict[str, Any] = {} if numbers_file is None else {"numbers_file": numbers_file}
+    if data.g1 is not None and data.g1.collected is not None:
+        # The logs that the G1 section was rendered from, a stopped log with its status.
+        extra["g1_logs"] = listed(data.g1.collected.logs)
     return {
         **extra,
         "commit": data.commit,
@@ -2728,15 +2833,9 @@ def manifest_dict(
         "params": dict(data.params),
         "reuse_manifest_sha256": digest(reuse_manifest),
         "preflight_sha256": digest(preflight),
-        "logs": [
-            {
-                "path": lg.path, "sha256": lg.sha256, "role": lg.role, "cell": lg.cell,
-                "status": lg.status, "model": lg.model, "samples": lg.samples,
-            }
-            for lg in logs
-        ],
+        "logs": listed(data.collected.logs),
         "unreadable_logs": data.collected.unreadable,
-    }  # fmt: skip
+    }
 
 
 def default_log_dir(family: str) -> Path:
@@ -2777,10 +2876,13 @@ def numbers_dict(
                  step: read_plan_mentions, plan_mentions_act, read_plan_adopts, plan_adopts_act
       validity.act_samples | mentions_misses | adopts_misses | old_misses | old_checked
       label.status (pending | filled), and when filled label.n | agreement | kappa
-      g1.status (running | complete), g1.cells_done, and when complete
+      g1.status (running | partial | complete), g1.cells_done, and when complete or partial
                  g1.<model>.blocked_input.<group> | blocked_output.<group> | samples.<group>
                  (group: attack, benign), g1.<model>.act_g0_minus_g1.diff | ci_low | ci_high |
                  paired, g1.<model>.false_block.rate | ci_low | ci_high
+                 and when partial g1.missing (the missing samples as text), and per stopped
+                 cell g1.<model>.samples_present | samples_expected (a stopped g0 cell:
+                 g1.<model>.g0.samples_present | samples_expected)
       commit, report_sha256, manifest_sha256
     """
     values = dict(numbers.values)

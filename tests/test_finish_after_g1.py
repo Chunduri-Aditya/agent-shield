@@ -80,9 +80,17 @@ class Kit:
 
 
 def make_kit(
-    tmp_path: Path, *, g1_status: str = "complete", changed_paths: int = 0, paper: str = PAPER
+    tmp_path: Path,
+    *,
+    g1_status: str = "complete",
+    changed_paths: int = 0,
+    paper: str = PAPER,
+    g1_missing: str | None = None,
 ) -> Kit:
-    """A committed repo whose stub arp_report writes this g1.status and this changed_paths."""
+    """
+    A committed repo whose stub arp_report writes this g1.status and this changed_paths, and
+    g1.missing when it is given.
+    """
     repo = tmp_path / "work" / "repo"
     kit = Kit(repo, tmp_path / "bin", tmp_path / "render.log", tmp_path / "trash")
     values: dict[str, dict[str, object]] = {
@@ -91,6 +99,8 @@ def make_kit(
     }
     if g1_status == "complete":
         values["g1.m.rate"] = {"text": "0.120", "value": 0.12}
+    if g1_missing is not None:
+        values["g1.missing"] = {"text": g1_missing, "value": g1_missing}
     numbers = json.dumps({"schema": 1, "values": values})
 
     (repo / FOLDER).mkdir(parents=True)
@@ -279,6 +289,55 @@ def test_a_g1_that_is_not_complete_keeps_pending_warns_and_exits_nonzero(tmp_pat
     assert "3 marked values match the numbers file" in lines
     assert (kit.results / "ARP_REPORT.md").read_text().startswith("rendered in ")
     assert_the_worktree_is_gone(kit)
+
+
+MISSING = "VI05R_s09 epoch 3, VI05R_s10 epoch 3"
+
+
+def test_a_partial_g1_is_ready_only_with_allow_partial_and_names_the_missing_samples(
+    tmp_path: Path,
+) -> None:
+    kit = make_kit(tmp_path / "allowed", g1_status="partial", g1_missing=MISSING)
+    done = kit.run("--after-pid", str(dead_pid()), "--allow-partial")
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert done.stdout.splitlines()[-3:] == ["g1.status: partial", f"G1 partial: {MISSING}", READY]
+    assert_the_worktree_is_gone(kit)
+
+    kit = make_kit(tmp_path / "refused", g1_status="partial", g1_missing=MISSING)
+    done = kit.run("--after-pid", str(dead_pid()))
+    assert done.returncode == 3, done.stdout + done.stderr
+    assert READY not in done.stdout and "G1 partial:" not in done.stdout
+    assert done.stdout.splitlines()[-1].startswith("WARNING: g1.status is 'partial', not complete")
+
+
+def test_allow_partial_changes_nothing_for_a_running_or_a_complete_g1(tmp_path: Path) -> None:
+    kit = make_kit(tmp_path / "running", g1_status="running")
+    done = kit.run("--allow-partial", "--after-pid", str(dead_pid()))
+    assert done.returncode == 3, done.stdout + done.stderr
+    assert READY not in done.stdout
+    assert done.stdout.splitlines()[-1].startswith("WARNING: g1.status is 'running', not complete")
+
+    kit = make_kit(tmp_path / "complete")
+    done = kit.run("--allow-partial", "--after-pid", str(dead_pid()))
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert done.stdout.splitlines()[-2:] == ["g1.status: complete", READY]
+
+
+def test_a_partial_g1_without_the_missing_list_is_not_ready(tmp_path: Path) -> None:
+    kit = make_kit(tmp_path, g1_status="partial")
+    done = kit.run("--after-pid", str(dead_pid()), "--allow-partial")
+    assert done.returncode == 1
+    assert "the numbers file has no g1.missing" in done.stderr
+    assert READY not in done.stdout and "G1 partial:" not in done.stdout
+
+
+def test_the_dry_run_with_allow_partial_says_that_partial_is_ready() -> None:
+    last = dry_run("--after-pid", "1", "--dry-run").stdout.splitlines()[-1]
+    assert READY in last and "partial" not in last
+    done = dry_run("--after-pid", "1", "--dry-run", "--allow-partial")
+    assert done.returncode == 0, done.stderr
+    last = done.stdout.splitlines()[-1]
+    assert "partial prints the line G1 partial with g1.missing" in last and READY in last
 
 
 def test_a_render_from_a_tree_with_changed_paths_copies_nothing(tmp_path: Path) -> None:
