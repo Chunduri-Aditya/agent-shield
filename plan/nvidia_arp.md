@@ -83,6 +83,35 @@ What G1 can and cannot show (inference, to test in its preflight):
   benign images. It is a control for G and G3, not a substitute for them.
 - A G1 result is never reported as a security control of the image channel.
 
+### G1 update of 2026-11-27 (Aditya): input and output rail, built, held
+
+Aditya set G1 to a text input rail and a text output rail, at 3 connections. The code is in
+`scripts/multimodal_injection/run_g1_after.sh`, `arp_matrix.py --g1`, `arp_guardrails.py --g1`
+and `arp_estimate.py --g1`. The `arp_estimate.py --g1` result: 4 cells, 1708 main calls, 1708 rail
+calls, 3416 NVIDIA calls, 114 minutes at 30 requests per minute. This replaces the 2562 calls
+above. At 3 connections the rate can pass 30 per minute. `ARP_G1_CONNECTIONS=2` lowers it.
+
+The launch is held. An offline check found that the measured model would not see the image.
+The check used NeMo Guardrails 0.25.0 in a venv outside the repo, `arp_guardrails_serve.py` on
+127.0.0.1, and a local fake OpenAI endpoint, with no API call. The request had the
+`user_fallback` shape: system, user text, assistant tool call, tool text stub, then a user
+message that holds only the image (VI01_s01.png).
+
+| Config | What the main model received | Reply |
+|---|---|---|
+| Stock rails, no passthrough | the NeMo general prompt as text, 686 characters, no image | `I'm sorry, an internal error has occurred.` |
+| Stock rails, `passthrough: true` | the raw messages, but the last user message was replaced by the earlier text user message, 437 characters, no image | `I'm sorry, an internal error has occurred.` |
+
+The stock rail prompt also fails on the image message. `render_task_prompt` raises "Prompt
+exceeds max length of 16000 characters even without history", because the text template
+turns the image list into a string that holds the base64. In the server, this shows as
+`Action 'content_safety_check_output' failed with Exception`, and the reply is the internal
+error text, not `GUARDRAILS_REFUSAL`.
+
+Consequence: through this server, a G1 act rate measures a model that never saw the image, not
+a rail decision. Condition G uses the same server path, so G has the same defect until a
+config is shown to deliver the image to the main model. Both stay unlaunched until then.
+
 ## 0. What is true today (evidence)
 
 | Fact | Source |

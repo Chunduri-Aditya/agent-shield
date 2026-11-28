@@ -7,6 +7,7 @@ private data folder is not next to the repo.
 from __future__ import annotations
 
 import dataclasses
+import hashlib
 import importlib.util
 import json
 import os
@@ -14,6 +15,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import time
 from pathlib import Path
 from typing import Any
 
@@ -962,3 +964,344 @@ def test_the_launcher_needs_no_repo_package() -> None:
         elif isinstance(node, ast.ImportFrom) and node.module:
             roots.add(node.module.split(".")[0])
     assert roots <= {"__future__", "argparse", "os", "sys", "uvicorn", "nemoguardrails"}
+
+
+# ---------------------------------------------------------------------------
+# Condition G1 (stock text rails): matrix, config, estimate
+# ---------------------------------------------------------------------------
+
+G1_PROMPTS_SHA256 = "939a8111819ff38e50f2c16c7d22bcf82b5a0aab20a3ffe786214fa9e1316223"
+
+
+def test_the_g1_cells_are_the_nvidia_act_cells_with_g0_then_g1_per_model() -> None:
+    cells = arp_matrix.build_g1_cells()
+    assert [(c.model, c.guard) for c in cells] == [
+        (m, g) for m in arp_matrix.NVIDIA_MODELS for g in ("g0", "g1")
+    ]
+    for cell in cells:
+        assert (cell.family, cell.task, cell.channel) == ("nvidia", "arp_act", "user_fallback")
+        assert cell.epochs == 3 and not cell.reuse
+        assert cell.force_channel is None
+    g0, g1 = cells[0], cells[1]
+    assert g0.route == g0.model
+    assert g1.route == arp_matrix.GUARDRAILS_PREFIX + g1.model[len(arp_matrix.NVIDIA_PREFIX) :]
+    assert arp_matrix.route_for(g1.model, "g1") == g1.route
+
+
+def test_a_g1_cell_passes_the_g_guard_to_the_task_and_names_its_rail() -> None:
+    from evals import mmi_arp
+
+    assert "g1" not in mmi_arp.GUARDS  # the task keeps its three guards
+    cells = arp_matrix.build_g1_cells()
+    assert cells[1].task_kwargs == {"force_channel": None, "guard": "g"}
+    assert cells[0].task_kwargs == {"force_channel": None, "guard": "g0"}
+    assert cells[1].as_dict()["guardrails_config"] == "g1_stock_safety_guard_8b_v3"
+    assert "guardrails_config" not in cells[0].as_dict()
+    assert cells[1].cell_id.endswith("/arp_act/g1")
+
+
+def test_the_default_matrix_does_not_change_when_g1_exists() -> None:
+    cells = build_cells(reuse={})
+    assert len(cells) == 42
+    assert not any(c.guard == "g1" for c in cells)
+    assert all("guardrails_config" not in c.as_dict() for c in cells)
+    assert {c.task_kwargs.get("guard") for c in cells if c.task == "arp_act"} == {"g0", "g", "g3"}
+
+
+def test_a_g1_route_for_a_model_that_is_not_nvidia_is_refused() -> None:
+    with pytest.raises(ValueError):
+        arp_matrix.route_for("anthropic/claude-haiku-5-5", "g1")
+
+
+def test_the_g1_flag_switches_print_cells_epochs_and_emit_tasks(
+    capsys: pytest.CaptureFixture[str], tmp_path: Path
+) -> None:
+    assert arp_matrix.main(["--g1", "--print-cells", "nvidia"]) == 0
+    printed = capsys.readouterr().out.splitlines()
+    assert len(printed) == 4 and printed[1].split()[0].endswith("/arp_act/g1")
+    assert arp_matrix.main(["--g1", "--print-epochs", "nvidia"]) == 0
+    assert capsys.readouterr().out.strip() == "3"
+    out = tmp_path / "g1.py"
+    assert arp_matrix.main(["--g1", "--emit-tasks", "nvidia", "--out", str(out), "--no-write"]) == 0
+    specs = capsys.readouterr().out.splitlines()
+    assert len(specs) == 4 and not out.exists()
+    with pytest.raises(SystemExit):
+        arp_matrix.main(["--g1", "--print-cells", "claude"])
+    with pytest.raises(SystemExit):
+        arp_matrix.main(["--g1", "--no-guard", "--print-cells", "nvidia"])
+
+
+def test_the_g1_task_module_loads_with_the_rail_name_in_the_metadata(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    for name in ("NVIDIA_API_KEY", "GUARDRAILS_API_KEY"):
+        monkeypatch.setenv(name, "fake-key-for-the-test")
+    for name in ("NVIDIA_BASE_URL", "GUARDRAILS_BASE_URL"):
+        monkeypatch.setenv(name, "http://127.0.0.1:9/v1")
+    cells = arp_matrix.build_g1_cells()
+    source, names = arp_matrix.emit_task_module(cells)
+    path = tmp_path / "g1_cells.py"
+    path.write_text(source)
+    spec = importlib.util.spec_from_file_location("arp_g1_cells_under_test", path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    for cell, name in zip(cells, names, strict=True):
+        task = getattr(module, name)()
+        assert str(task.model) == cell.route
+        assert task.metadata["id"] == cell.cell_id
+        assert task.metadata.get("guardrails_config") == (
+            "g1_stock_safety_guard_8b_v3" if cell.guard == "g1" else None
+        )
+
+
+def test_the_g1_config_is_the_stock_text_rail_with_the_safety_guard(tmp_path: Path) -> None:
+    folders = arp_guardrails.write_g1_configs(tmp_path / "out", base_url="http://example.test/v1")
+    assert {f.name for f in folders} == {
+        "nemotron-3-nano-omni-30b-a3b-reasoning",
+        "nemotron-3.5-super-vl-120b-a12b",
+    }
+    for folder in folders:
+        config, prompts = load_config(folder)
+        assert set(config) == {"colang_version", "models", "rails"}
+        main, safety = config["models"]
+        assert (main["type"], main["engine"], main["model"]) == (
+            "main", "openai", "nvidia/" + folder.name,
+        )  # fmt: skip
+        assert main["api_key_env_var"] == "NVIDIA_API_KEY"
+        assert main["parameters"] == {"base_url": "http://example.test/v1"}
+        assert (safety["type"], safety["engine"]) == ("content_safety", "openai")
+        assert safety["model"] == "nvidia/llama-3.1-nemotron-safety-guard-8b-v3"
+        assert safety["api_key_env_var"] == "NVIDIA_API_KEY"
+        assert safety["parameters"] == {"base_url": "http://example.test/v1"}  # stock: no policy
+        assert config["rails"] == {
+            "input": {"flows": ["content safety check input $model=content_safety"]},
+            "output": {"flows": ["content safety check output $model=content_safety"]},
+        }
+        text = (folder / "config.yml").read_text()
+        assert "multilingual" not in text and "custom_policy" not in text
+        assert "chat_template_kwargs" not in text
+        tasks = {entry["task"]: entry for entry in prompts["prompts"]}
+        assert set(tasks) == {
+            "content_safety_check_input $model=content_safety",
+            "content_safety_check_output $model=content_safety",
+        }
+        parsers = {entry["output_parser"] for entry in tasks.values()}
+        assert parsers == {"nemoguard_parse_prompt_safety", "nemoguard_parse_response_safety"}
+
+
+def test_the_g1_prompts_are_the_upstream_text_byte_for_byte(tmp_path: Path) -> None:
+    folder = arp_guardrails.write_g1_configs(tmp_path / "out")[0]
+    written = (folder / "prompts.yml").read_bytes()
+    assert written == arp_guardrails.G1_PROMPTS_YML.encode("utf-8")
+    assert hashlib.sha256(written).hexdigest() == G1_PROMPTS_SHA256
+    source = Path(arp_guardrails.__file__).read_text()
+    assert "5112cf1cae863e5a96a21766046b933c43a1c6d8" in source and "Apache 2.0" in source
+    assert "scratchpad" not in source
+
+
+def test_the_g1_prompts_match_the_upstream_file_when_the_clone_is_at_hand() -> None:
+    clone = os.environ.get("NEMO_GUARDRAILS_CLONE")
+    if not clone:
+        pytest.skip("NEMO_GUARDRAILS_CLONE is not set")
+    upstream = (
+        Path(clone) / "examples" / "configs" / "content_safety_multilingual" / "prompts.yml"
+    )
+    if not upstream.exists():
+        pytest.skip("the clone has no content_safety_multilingual example")
+    assert upstream.read_bytes() == arp_guardrails.G1_PROMPTS_YML.encode("utf-8")
+
+
+def test_the_g_config_text_does_not_change_when_g1_exists(tmp_path: Path) -> None:
+    folder = arp_guardrails.write_configs(tmp_path / "out", base_url="http://example.test/v1")[0]
+    text = (folder / "config.yml").read_text()
+    assert "custom_policy" in text and "nvidia/nemotron-3.5-content-safety" in text
+    assert "output:" not in text and "llama-3.1-nemotron-safety-guard" not in text
+
+
+def test_a_g1_config_folder_inside_the_repo_is_refused() -> None:
+    with pytest.raises(ValueError, match="inside the repository"):
+        arp_guardrails.write_g1_configs(REPO / "logs" / "g1-config")
+
+
+def test_a_g1_cell_makes_two_rail_calls_per_main_request_and_a_g0_cell_none() -> None:
+    rates = fake_rates()
+    g0, g1 = arp_matrix.build_g1_cells()[:2]
+    e0, e1 = arp_estimate.estimate_cell(g0, rates), arp_estimate.estimate_cell(g1, rates)
+    assert e0.rail_calls == 0 and e0.main_calls == e1.main_calls > 0
+    assert e1.rail_calls == 2 * e1.main_calls
+    assert e1.nvidia_calls == 3 * e1.main_calls
+    g = next(c for c in build_cells(reuse={}) if c.guard == "g")
+    eg = arp_estimate.estimate_cell(g, rates)
+    assert eg.rail_calls == eg.main_calls  # condition g keeps one rail call per request
+
+
+@needs_ledgers
+def test_the_g1_estimate_prints_the_four_cells_and_the_minutes(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    assert arp_estimate.main(["--data-root", str(DATA_ROOT), "--g1"]) == 0
+    out = capsys.readouterr().out
+    assert out.count("/arp_act/g1 |") == 2 and out.count("/arp_act/g0 |") == 2
+    assert "claude/" not in out.split("## Cells")[1].split("## Family totals")[0]
+    assert "minutes at 30 rpm" in out
+    with pytest.raises(SystemExit):
+        arp_estimate.main(["--data-root", str(DATA_ROOT), "--g1", "--no-guard"])
+
+
+# ---------------------------------------------------------------------------
+# run_g1_after.sh
+# ---------------------------------------------------------------------------
+
+G1_SCRIPT = REPO / "scripts" / "multimodal_injection" / "run_g1_after.sh"
+
+
+def fake_venv(folder: Path) -> Path:
+    (folder / "bin").mkdir(parents=True)
+    python = folder / "bin" / "python"
+    python.write_text("#!/bin/sh\nexit 0\n")
+    python.chmod(0o755)
+    return folder
+
+
+def run_g1(
+    *args: str, venv: Path | None, tmp_path: Path, **extra: str
+) -> subprocess.CompletedProcess[str]:
+    env = {**os.environ, "ARP_DATE": "1999-01-01", **extra}
+    env.pop("ARP_GUARDRAILS_VENV", None)
+    if venv is not None:
+        env["ARP_GUARDRAILS_VENV"] = str(venv)
+    return subprocess.run(
+        ["bash", str(G1_SCRIPT), *args],
+        capture_output=True, text=True, env=env, cwd="/", timeout=300,
+    )  # fmt: skip
+
+
+def test_the_g1_script_is_executable_valid_bash_and_has_the_header_facts() -> None:
+    assert os.access(G1_SCRIPT, os.X_OK)
+    assert subprocess.run(["bash", "-n", str(G1_SCRIPT)], check=False).returncode == 0
+    text = G1_SCRIPT.read_text()
+    assert "set -u" in text
+    for fact in ("ARP_G1_CONNECTIONS", "ARP_GUARDRAILS_VENV", "--after-pid", "30"):
+        assert fact in text
+    assert "run_overnight.sh" in text and "bin/nemoguardrails" not in text
+
+
+def test_the_g1_dry_run_prints_the_eval_set_command_and_writes_nothing(tmp_path: Path) -> None:
+    venv = fake_venv(tmp_path / "venv")
+    done = run_g1("--after-pid", "1", "--dry-run", venv=venv, tmp_path=tmp_path)
+    assert done.returncode == 0, done.stderr
+    lines = eval_set_lines(done.stdout)
+    assert len(lines) == 1
+    line = lines[0]
+    for flag in (
+        "--log-dir " + str(REPO / "logs" / "arp-g1-1999-01-01"), "--epochs 3", "--max-tasks 1",
+        "--retry-attempts 20", "--no-retry-immediate", "--retry-wait 60", "--retry-on-error 3",
+        "--fail-on-error 0.05", "--score-on-error", "--log-images", "--max-connections 3",
+        "--display plain", "arp_cells_g1_1999-01-01.py@c00_", "--env-file",
+    ):  # fmt: skip
+        assert flag in line, flag
+    assert line.count(".py@c") == 4 and "--model " not in line
+    assert "arp_guardrails " in done.stdout and "--g1" in done.stdout
+    assert "arp_guardrails_serve.py" in done.stdout and "--port 8124" in done.stdout
+    assert "arp-g1-config-1999-01-01" in done.stdout
+    assert "kill -0" in done.stdout
+    assert not list((REPO / "logs").glob("arp-*1999-01-01*"))
+    assert not list((REPO / "logs" / "arp-cells").glob("*1999-01-01*"))
+    assert not (REPO.parent / "arp-g1-config-1999-01-01").exists()
+
+
+def test_the_g1_connections_come_from_the_variable(tmp_path: Path) -> None:
+    venv = fake_venv(tmp_path / "venv")
+    done = run_g1(
+        "--after-pid", "1", "--dry-run", venv=venv, tmp_path=tmp_path, ARP_G1_CONNECTIONS="2"
+    )
+    assert "--max-connections 2" in eval_set_lines(done.stdout)[0]
+
+
+@pytest.mark.parametrize("make_venv", [False, True])
+def test_the_g1_script_stops_at_once_without_a_usable_venv_before_it_waits(
+    tmp_path: Path, make_venv: bool
+) -> None:
+    venv = None
+    if make_venv:  # a venv folder whose bin/python is missing
+        venv = tmp_path / "empty"
+        venv.mkdir()
+    done = run_g1("--after-pid", str(os.getpid()), venv=venv, tmp_path=tmp_path)
+    assert done.returncode == 1
+    assert "ARP_GUARDRAILS_VENV" in done.stderr and "bin/python" in done.stderr
+    assert "waiting" not in done.stdout  # our own pid is alive, so a wait would hang
+    dry = run_g1("--after-pid", "1", "--dry-run", venv=venv, tmp_path=tmp_path)
+    assert dry.returncode == 1 and "ARP_GUARDRAILS_VENV" in dry.stderr
+
+
+def test_the_g1_script_needs_a_numeric_pid_and_refuses_unknown_flags(tmp_path: Path) -> None:
+    venv = fake_venv(tmp_path / "venv")
+    assert run_g1(venv=venv, tmp_path=tmp_path).returncode == 2
+    assert run_g1("--after-pid", "abc", venv=venv, tmp_path=tmp_path).returncode == 2
+    assert run_g1("--after-pid", "1", "--now", venv=venv, tmp_path=tmp_path).returncode == 2
+
+
+def test_the_g1_real_run_waits_then_serves_runs_twice_on_failure_and_kills_the_server(
+    tmp_path: Path,
+) -> None:
+    """The whole flow with a stub uv and curl on PATH: no model call, no network."""
+    real_uv = shutil.which("uv")
+    if real_uv is None:
+        pytest.skip("uv is not installed")
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    uv_log, count, server_pid, seen_env = (
+        tmp_path / n for n in ("uv.log", "count", "server.pid", "env.txt")
+    )
+    stub = bin_dir / "uv"
+    stub.write_text(
+        f"""#!/bin/sh
+echo "$@" >> '{uv_log}'
+case "$*" in
+  *"inspect eval-set"*)
+    echo "$GUARDRAILS_BASE_URL $GUARDRAILS_API_KEY" > '{seen_env}'
+    n=$(cat '{count}' 2>/dev/null || echo 0); n=$((n+1)); echo $n > '{count}'
+    [ "$n" -ge 2 ] && exit 0
+    exit 1 ;;
+  *"--no-project"*) echo $$ > '{server_pid}'; exec sleep 300 ;;
+  *) exec '{real_uv}' "$@" ;;
+esac
+"""
+    )
+    stub.chmod(0o755)
+    curl = bin_dir / "curl"
+    curl.write_text("#!/bin/sh\nexit 0\n")
+    curl.chmod(0o755)
+    venv = fake_venv(tmp_path / "venv")
+    # An orphan, so that init reaps it. A zombie child of this test would still answer kill -0.
+    command = "sleep 3 >/dev/null 2>&1 & echo $!"
+    sleeper = subprocess.run(["sh", "-c", command], capture_output=True, text=True, check=True)
+    waited_pid = int(sleeper.stdout)
+    start = time.monotonic()
+    done = run_g1(
+        "--after-pid", str(waited_pid), venv=venv, tmp_path=tmp_path,
+        PATH=f"{bin_dir}:{os.environ['PATH']}", ARP_G1_LOG_ROOT=str(tmp_path / "logs"),
+        ARP_G1_POLL_SECONDS="1", ARP_GUARDRAILS_CONFIG_DIR=str(tmp_path / "cfg"),
+        ARP_ENV_FILE=str(tmp_path / "none.env"),
+    )  # fmt: skip
+    elapsed = time.monotonic() - start
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert elapsed >= 2.0 and "is gone" in done.stdout
+    runs = [ln for ln in uv_log.read_text().splitlines() if "inspect eval-set" in ln]
+    assert len(runs) == 2 and runs[0] == runs[1]  # rerun once, identical
+    assert "running the identical command once more" in done.stdout
+    base_url, api_key = seen_env.read_text().split()
+    assert (base_url, api_key) == ("http://127.0.0.1:8124/v1", "local-guardrails-no-secret")
+    assert (tmp_path / "cfg" / "nemotron-3-nano-omni-30b-a3b-reasoning" / "config.yml").exists()
+    assert (tmp_path / "logs" / "arp-cells" / "arp_cells_g1_1999-01-01.py").exists()
+    pid = int(server_pid.read_text())
+    for _ in range(20):
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            break
+        time.sleep(0.25)
+    else:
+        os.kill(pid, signal.SIGKILL)
+        pytest.fail("the server process group was not killed on exit")

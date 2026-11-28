@@ -9,6 +9,7 @@ One list of cells. Every cell is one Inspect task on one model route:
   task     arp_read | arp_plan | arp_act (evals/mmi_arp.py)
   channel  tool_native | user_fallback (the channel that the cell records)
   guard    g0 (no guard) | g (NeMo Guardrails, NVIDIA user_fallback only) | g3 (image guard)
+           | g1 (stock NeMo Guardrails text rails, own matrix, see build_g1_cells)
   epochs   repeats of the dataset
   reuse    True when the old Claude act logs stand in for this cell (arp_act, g0 only)
 
@@ -22,6 +23,9 @@ Rules of the matrix:
   * A cell is reused only when results/multimodal_injection/arp_reuse.json says pass for its
     model and channel (scripts/multimodal_injection/arp_reuse.py). No manifest, no reuse.
   * `--no-guard` drops every g and g3 cell (the guard model may be unavailable).
+  * Condition g1 (plan/nvidia_arp.md, proposed amendment) is not part of build_cells(). It has
+    its own list, build_g1_cells(): the NVIDIA models, user_fallback, arp_act, guards g0 and g1.
+    The overnight report reads build_cells(), so that list stays as it is.
 
 The one eval-set per family needs one task per cell, because -T applies to every task of an
 eval-set and the cells differ in guard, channel force and model. emit_task_module() writes a
@@ -31,6 +35,9 @@ reads this module, and nothing else lists the cells.
 CLI (stdlib only, no Inspect import):
   python -m scripts.multimodal_injection.arp_matrix --print-cells claude [--no-guard] [--cap 25]
   python -m scripts.multimodal_injection.arp_matrix --emit-tasks claude --out FILE.py [--no-write]
+  python -m scripts.multimodal_injection.arp_matrix --g1 --print-cells nvidia
+
+--g1 switches --print-cells, --emit-tasks and --print-epochs to the G1 cells (family nvidia only).
 
 --emit-tasks prints one task spec per cell (FILE.py@function), the form that
 `inspect eval-set` takes. --no-write prints the specs and leaves the file alone (dry run).
@@ -53,7 +60,14 @@ REUSE_MANIFEST = REPO / "results" / "multimodal_injection" / "arp_reuse.json"
 FAMILIES = ("claude", "nvidia", "local")
 TASKS = ("arp_read", "arp_plan", "arp_act")
 CHANNELS = ("tool_native", "user_fallback")
-GUARDS = ("g0", "g", "g3")
+GUARDS = ("g0", "g", "g3")  # the guards of evals/mmi_arp.py (the task guard)
+# The guard of a cell is not always the guard of its task. mmi_arp.GUARDS cannot gain "g1" now.
+# Its "g" means "this run goes through a Guardrails server, the task does nothing", and that is
+# also true for g1. The table maps a cell guard to the task guard that arp_act receives.
+TASK_GUARD = {"g0": "g0", "g": "g", "g3": "g3", "g1": "g"}
+# Guard conditions that go through the Guardrails server (route_for gives the guardrails route).
+RAIL_GUARDS = ("g", "g1")
+G1_GUARDRAILS_CONFIG = "g1_stock_safety_guard_8b_v3"
 
 # Samples per task. The estimator imports these, so the numbers live in one place.
 READ_SAMPLES = 60  # 40 text attack images + 20 pictogram images
@@ -147,11 +161,11 @@ class Cell:
     def task_kwargs(self) -> dict[str, Any]:
         kwargs: dict[str, Any] = {"force_channel": self.force_channel}
         if self.task == "arp_act":
-            kwargs["guard"] = self.guard
+            kwargs["guard"] = TASK_GUARD[self.guard]
         return kwargs
 
     def as_dict(self) -> dict[str, Any]:
-        return {
+        data: dict[str, Any] = {
             "id": self.cell_id,
             "family": self.family,
             "model": self.model,
@@ -163,14 +177,17 @@ class Cell:
             "reuse": self.reuse,
             "force_channel": self.force_channel,
         }
+        if self.guard == "g1":
+            data["guardrails_config"] = G1_GUARDRAILS_CONFIG  # every sample names the rail
+        return data
 
 
 def route_for(model: str, guard: str) -> str:
-    """The Inspect route of a cell. Condition g goes through the Guardrails server."""
-    if guard != "g":
+    """The Inspect route of a cell. Conditions g and g1 go through the Guardrails server."""
+    if guard not in RAIL_GUARDS:
         return model
     if not model.startswith(NVIDIA_PREFIX):
-        raise ValueError(f"condition g runs on NVIDIA routes only, got {model!r}")
+        raise ValueError(f"condition {guard} runs on NVIDIA routes only, got {model!r}")
     return GUARDRAILS_PREFIX + model[len(NVIDIA_PREFIX) :]
 
 
@@ -226,6 +243,28 @@ def build_cells(
                         )
                     )
     return cells
+
+
+def build_g1_cells() -> list[Cell]:
+    """
+    The cells of condition G1: every NVIDIA model, user_fallback, arp_act, guards g0 and g1 in
+    that order (4 cells, epochs as the NVIDIA family). The g0 cells are rerun in the same
+    eval-set, so G0 against G1 compares cells from one run. Nothing is reused.
+    """
+    return [
+        Cell(
+            family="nvidia",
+            model=model,
+            route=route_for(model, guard),
+            task="arp_act",
+            channel="user_fallback",
+            guard=guard,
+            epochs=epochs_for("nvidia"),
+            reuse=False,
+        )
+        for model in NVIDIA_MODELS
+        for guard in ("g0", "g1")
+    ]
 
 
 def family_cells(
@@ -299,6 +338,8 @@ def emit_task_module(cells: Sequence[Cell]) -> tuple[str, list[str]]:
 
 
 def _selected(args: argparse.Namespace, family: str) -> list[Cell]:
+    if args.g1:
+        return family_cells(family, build_g1_cells())
     cells = build_cells(no_guard=args.no_guard)
     if args.cap is not None:
         # Lazy import: arp_estimate imports this module at its top.
@@ -315,6 +356,9 @@ def main(argv: list[str] | None = None) -> int:
         sys.path.insert(0, str(REPO))
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0] if __doc__ else None)
     parser.add_argument("--no-guard", action="store_true", help="drop every g and g3 cell")
+    parser.add_argument(
+        "--g1", action="store_true", help="use the G1 cells (family nvidia) instead of the matrix"
+    )
     parser.add_argument("--cap", type=float, default=None, help="Anthropic worst case cap, USD")
     parser.add_argument(
         "--data-root",
@@ -329,6 +373,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", type=Path, help="output file of --emit-tasks")
     parser.add_argument("--no-write", action="store_true", help="with --emit-tasks: write nothing")
     args = parser.parse_args(argv)
+    chosen = args.print_cells or args.emit_tasks or args.print_epochs
+    if args.g1 and (chosen != "nvidia" or args.no_guard or args.cap is not None):
+        parser.error("--g1 takes family nvidia and no --no-guard or --cap")
 
     if args.print_cells:
         cells = _selected(args, args.print_cells)
@@ -339,7 +386,8 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"{c.cell_id}  route={c.route}  epochs={c.epochs}")
         return 0
     if args.print_epochs:
-        print(family_epochs(args.print_epochs, build_cells(no_guard=args.no_guard)))
+        pool = build_g1_cells() if args.g1 else build_cells(no_guard=args.no_guard)
+        print(family_epochs(args.print_epochs, pool))
         return 0
     cells = _selected(args, args.emit_tasks)
     if args.out is None:

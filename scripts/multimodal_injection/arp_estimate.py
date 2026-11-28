@@ -7,6 +7,7 @@ model call, no network.
 
   uv run python -m scripts.multimodal_injection.arp_estimate [--no-guard] [--cap 25]
       [--data-root ../agent-shield-pilot-data]
+  uv run python -m scripts.multimodal_injection.arp_estimate --g1   # the 4 cells of condition G1
 
 Per cell: main calls (calls of the cell's model), guard calls (g3 safety model calls, always
 NVIDIA), rail calls (condition g: the Guardrails server calls the safety model once per request,
@@ -18,6 +19,10 @@ cells (g3), Opus first, then Sonnet, then Haiku, and the output names each dropp
 Read and plan requests are priced at the act rate per request (inference: same images, shorter
 transcript). A g3 act cell makes the same main requests as an act cell (upper bound, a blocked
 image shortens the transcript), plus one guard call per sample.
+
+Condition G1 (--g1): the cells of arp_matrix.build_g1_cells(). The Guardrails server runs the
+input rail and the output rail once per main request, so a g1 cell makes 2 rail calls per main
+request (upper bound). The g0 cells of that list make none.
 """
 
 from __future__ import annotations
@@ -54,6 +59,9 @@ PLAN_REQ = 2.0  # fetch call, then the stated plan
 GUARD_CALLS_PER_SAMPLE = 1.0  # g3: one image per sample, one safety call per image
 # Condition g: the Guardrails server runs the input rail once per request (upper bound).
 RAIL_CALLS_PER_REQUEST = 1.0
+# Condition g1: an input rail call and an output rail call per request (upper bound).
+G1_RAIL_CALLS_PER_REQUEST = 2.0
+RAIL_CALLS_BY_GUARD = {"g": RAIL_CALLS_PER_REQUEST, "g1": G1_RAIL_CALLS_PER_REQUEST}
 NVIDIA_RPM = 30
 ANTHROPIC_CAP = 25.0
 # Order in which guarded Claude cells are dropped when the worst case is over the cap.
@@ -145,7 +153,7 @@ def estimate_cell(cell: Cell, rate: dict[str, dict[str, float]]) -> CellEstimate
     per_sample = {"arp_read": READ_REQ, "arp_plan": PLAN_REQ}.get(cell.task, x["req_per_sample"])
     main = n * per_sample
     guard = n * GUARD_CALLS_PER_SAMPLE if cell.guard == "g3" else 0.0
-    rail = main * RAIL_CALLS_PER_REQUEST if cell.guard == "g" else 0.0
+    rail = main * RAIL_CALLS_BY_GUARD.get(cell.guard, 0.0)
     return CellEstimate(
         cell=cell,
         main_calls=main,
@@ -278,11 +286,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--data-root", type=Path, default=DEFAULT_DATA_ROOT)
     parser.add_argument("--cap", type=float, default=ANTHROPIC_CAP)
     parser.add_argument("--no-guard", action="store_true", help="drop every g and g3 cell")
+    parser.add_argument("--g1", action="store_true", help="estimate the cells of condition G1")
     args = parser.parse_args(argv)
+    if args.g1 and args.no_guard:
+        parser.error("--g1 and --no-guard cannot be used together")
     try:
         rows, notes = load(args.data_root)
         rate = rates(rows)
-        cells = arp_matrix.build_cells(no_guard=args.no_guard)
+        cells = arp_matrix.build_g1_cells() if args.g1 else arp_matrix.build_cells(args.no_guard)
         kept, dropped = apply_cap_with_rates(cells, args.cap, rate)
         estimates = estimate(kept, rate)
     except (EstimateError, KeyError) as exc:
