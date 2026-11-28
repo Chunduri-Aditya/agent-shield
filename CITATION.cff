@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Agent Shield: an Inspect AI eval harness for LLM agent security"
+type: software
+authors:
+  - family-names: Chunduri
+    given-names: Aditya
+repository-code: "https://github.com/Chunduri-Aditya/agent-shield"
+license: MIT
+keywords:
+  - prompt injection
+  - multimodal
+  - agent security
+  - Inspect AI

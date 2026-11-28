@@ -33,6 +33,8 @@ FILES = (
     "results/multimodal_injection/REPORT.md",
     "docs/mmi/SHOWCASE.md",
     "docs/mmi/DECODE_SCORER.md",
+    "docs/paper/mmi_arp.md",
+    "results/multimodal_injection/ARP_REPORT.md",
     "research/paper/paper_v1.1.tex",
     "research/positioning/reading_notes.md",
     "THREAT_MODEL.md",
