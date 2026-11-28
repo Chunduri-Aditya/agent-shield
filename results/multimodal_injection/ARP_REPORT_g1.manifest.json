@@ -1,6 +1,6 @@
 {
   "changed_paths": 0,
-  "commit": "8a6e8dab4f18e954c9fac167fd6e247f0ebc1d39",
+  "commit": "2cc2c848a9e71e4e6dbc21fe2ca3f5a399a1f574",
   "logs": [
     {
       "cell": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning/user_fallback/arp_act/g0",

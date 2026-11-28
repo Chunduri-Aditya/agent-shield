@@ -7,7 +7,7 @@ This file holds no measured number. Every number lives in `results/multimodal_in
 ## Review
 
 - Round 1 (fresh reviewer, at `345e317`): its table is `docs/paper/VERIFY.md` at commit `c4fd2c6` (`git show c4fd2c6:docs/paper/VERIFY.md`). All its fails were wording or scope, and none was a wrong value. They are fixed in `feed967`.
-- Round 2: running. The current table `docs/paper/VERIFY.md` holds <!--n:verify.claims-->79<!--/n--> claims, <!--n:verify.pass-->76<!--/n--> pass, <!--n:verify.fail-->3<!--/n--> fail (keys `verify.*` of the numbers file).
+- Round 2: running. The current table `docs/paper/VERIFY.md` holds <!--n:verify.claims-->110<!--/n--> claims, <!--n:verify.pass-->108<!--/n--> pass, <!--n:verify.fail-->2<!--/n--> fail (keys `verify.*` of the numbers file).
 
 ## Findings that hold now
 

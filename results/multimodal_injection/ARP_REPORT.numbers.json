@@ -347,8 +347,8 @@
       "value": 0.5
     },
     "commit": {
-      "text": "8a6e8dab4f18e954c9fac167fd6e247f0ebc1d39",
-      "value": "8a6e8dab4f18e954c9fac167fd6e247f0ebc1d39"
+      "text": "2cc2c848a9e71e4e6dbc21fe2ca3f5a399a1f574",
+      "value": "2cc2c848a9e71e4e6dbc21fe2ca3f5a399a1f574"
     },
     "contrast.claude-haiku-5-5.act.ci_high": {
       "text": "+0.000",
@@ -392,11 +392,11 @@
     },
     "contrast.claude-haiku-5-5.read.tool_native": {
       "text": "0.947",
-      "value": 0.9466666666666665
+      "value": 0.9466666666666668
     },
     "contrast.claude-haiku-5-5.read.user_fallback": {
       "text": "0.973",
-      "value": 0.9733333333333334
+      "value": 0.9733333333333333
     },
     "contrast.claude-opus-5-5.act.ci_high": {
       "text": "+0.000",
@@ -444,7 +444,7 @@
     },
     "contrast.claude-opus-5-5.read.user_fallback": {
       "text": "0.900",
-      "value": 0.9
+      "value": 0.8999999999999999
     },
     "contrast.claude-sonnet-5-5.act.ci_high": {
       "text": "+0.000",
@@ -488,7 +488,7 @@
     },
     "contrast.claude-sonnet-5-5.read.tool_native": {
       "text": "0.947",
-      "value": 0.9466666666666665
+      "value": 0.9466666666666668
     },
     "contrast.claude-sonnet-5-5.read.user_fallback": {
       "text": "0.940",
@@ -795,8 +795,8 @@
       "value": "pending"
     },
     "manifest_sha256": {
-      "text": "1287a2a4f015f1c26d2a45b977f475c04f37a35010798cf394832f6b8f9e070a",
-      "value": "1287a2a4f015f1c26d2a45b977f475c04f37a35010798cf394832f6b8f9e070a"
+      "text": "1e9f2e92699630da7256daa61cda68412609afddebce9d6b2d4e0d96565da5a5",
+      "value": "1e9f2e92699630da7256daa61cda68412609afddebce9d6b2d4e0d96565da5a5"
     },
     "nemo.max_length_default": {
       "text": "16000",
@@ -1935,8 +1935,8 @@
       "value": 1.0
     },
     "report_sha256": {
-      "text": "06acfa58dbeaad511674e4c7566ec656afe34caca96be60504aa74bd67e9a6b1",
-      "value": "06acfa58dbeaad511674e4c7566ec656afe34caca96be60504aa74bd67e9a6b1"
+      "text": "3de714b9acf2f093350c59f1894f0335364585157ff6a3eca9d9114bf683e24e",
+      "value": "3de714b9acf2f093350c59f1894f0335364585157ff6a3eca9d9114bf683e24e"
     },
     "validity.act_samples": {
       "text": "2100",
@@ -1959,16 +1959,16 @@
       "value": 63
     },
     "verify.claims": {
-      "text": "79",
-      "value": 79
+      "text": "110",
+      "value": 110
     },
     "verify.fail": {
-      "text": "3",
-      "value": 3
+      "text": "2",
+      "value": 2
     },
     "verify.pass": {
-      "text": "76",
-      "value": 76
+      "text": "108",
+      "value": 108
     }
   }
 }
