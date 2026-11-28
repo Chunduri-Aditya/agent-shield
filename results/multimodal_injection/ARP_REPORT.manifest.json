@@ -1,6 +1,6 @@
 {
   "changed_paths": 0,
-  "commit": "a7d561a242c0e1e4a1247d1ad3782e1c60f69573",
+  "commit": "9ea7051bd2eff22aab65880e22182a7c932e3bab",
   "g1_logs": [
     {
       "cell": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning/user_fallback/arp_act/g0",
@@ -754,5 +754,5 @@
   "reuse_manifest_sha256": "b313f62597040763d38db770e59acab6a069e4b570def5a2c60527c39a7123c7",
   "run_date": "2026-11-27",
   "unreadable_logs": [],
-  "verify_sha256": "e635aabfda36a699bca273e50d99c787e31844f4f6dcbee3bcd70c2338ed5995"
+  "verify_sha256": "f7fd762056ed82764eac4fd62727e5bfee01f32f76bc09eadb602f193788c849"
 }
