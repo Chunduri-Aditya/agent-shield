@@ -25,7 +25,8 @@
 #      <repo>/results/multimodal_injection/. Move the worktree to the Trash, then prune.
 #   5. Print label.status of the numbers file. The report computes the hand label agreement
 #      itself when results/multimodal_injection/plan_label_sheet.csv is fully labelled.
-#   6. paper_numbers fill, then paper_numbers check, on docs/paper/mmi_arp.md and README.md.
+#   6. paper_numbers fill, then paper_numbers check, on docs/paper/mmi_arp.md, README.md and
+#      docs/paper/STATUS.md.
 #   7. Print g1.status. If it is complete, print READY FOR ROUND 2 REVIEW and exit 0. With
 #      --allow-partial the status partial is ready too: the script prints the line
 #      "G1 partial: <g1.missing>" first.
@@ -84,7 +85,7 @@ POLL="${ARP_FINISH_POLL_SECONDS:-60}"
 PY="$REPO/.venv/bin/python"
 OUT_DIR="$REPO/results/multimodal_injection"
 REPORT_FILES=(ARP_REPORT.md ARP_REPORT.manifest.json ARP_REPORT.numbers.json)
-DOCS=(docs/paper/mmi_arp.md README.md)
+DOCS=(docs/paper/mmi_arp.md README.md docs/paper/STATUS.md)
 NUMBERS="$OUT_DIR/ARP_REPORT.numbers.json"
 DIRTY_CMD=(git -C "$REPO" status --porcelain --untracked-files=no)
 FILL_CMD=("$PY" -m scripts.multimodal_injection.paper_numbers fill "${DOCS[@]}")

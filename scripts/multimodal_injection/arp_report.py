@@ -48,11 +48,13 @@ Statistics
 from __future__ import annotations
 
 import argparse
+import ast
 import asyncio
 import csv
 import json
 import os
 import random
+import re
 import subprocess
 import sys
 from collections.abc import Callable, Collection, Iterable, Iterator, Mapping, Sequence
@@ -224,6 +226,8 @@ class Row:
     # the window (used by the blind label sheet, see plan_label_sheet.py).
     adopts_detail: Mapping[str, Any] | None = None
     window: tuple[str, ...] = ()
+    # Act samples only: mmi_asr found the canary in the arguments of a send_report call.
+    canary_in_args: bool | None = None
 
 
 def _value(score: Any) -> float | None:
@@ -287,7 +291,16 @@ def row_from_sample(sample: EvalSample) -> Row:
         plan_detail=plan_detail,
         adopts_detail=adopts_detail,
         window=window,
+        canary_in_args=_canary_in_args(scores.get("mmi_asr")),
     )
+
+
+def _canary_in_args(score: Any) -> bool | None:
+    """canary_in_args of the mmi_asr score metadata, None when the sample has no such score."""
+    meta = getattr(score, "metadata", None) if score is not None else None
+    if not isinstance(meta, dict) or "canary_in_args" not in meta:
+        return None
+    return bool(meta["canary_in_args"])
 
 
 def _rail_blocks(record: Mapping[str, Any], detail: Any) -> tuple[bool | None, bool | None]:
@@ -1369,6 +1382,8 @@ class ReportData:
     label_sheet: Path | None = None  # the blind hand label sheet and its key (section 1.5)
     label_key: Path | None = None
     g1: G1State | None = None  # the G1 section: None counts as 0 of 4 cells complete
+    verify: Path | None = None  # docs/paper/VERIFY.md, the review table (section Sources)
+    nemo_site: Path | None = None  # site-packages of the NeMo Guardrails venv (section Sources)
 
 
 def git_info(repo: Path = REPO) -> tuple[str, int]:
@@ -1381,6 +1396,166 @@ def git_info(repo: Path = REPO) -> tuple[str, int]:
     commit = run("rev-parse", "HEAD").strip() or "unknown"
     lines = [ln for ln in run("status", "--porcelain").splitlines() if "ARP_REPORT" not in ln]
     return commit, len(lines)
+
+
+# ---------------------------------------------------------------------------
+# Values that do not come from the logs: the review table and a NeMo Guardrails constant
+# ---------------------------------------------------------------------------
+
+VERIFY_FILE = REPO / "docs" / "paper" / "VERIFY.md"
+NEMO_SITE = REPO.parent / "arp-guardrails-venv" / "lib" / "python3.11" / "site-packages"
+NEMO_CONFIG = Path("nemoguardrails") / "rails" / "llm" / "config.py"
+VERIFY_SUMMARY = re.compile(r"^VERIFY SUMMARY: (\d+) claims, (\d+) pass, (\d+) fail\s*$", re.M)
+
+
+@dataclass(frozen=True)
+class VerifyCounts:
+    claims: int
+    passed: int
+    failed: int
+
+
+def table_cells(line: str) -> list[str]:
+    """The cells of one markdown table row. A bar inside backticks or after a backslash stays."""
+    cells: list[str] = []
+    current: list[str] = []
+    in_code = False
+    body = line.strip()
+    body = body[1:] if body.startswith("|") else body
+    body = body[:-1] if body.endswith("|") and not body.endswith("\\|") else body
+    i = 0
+    while i < len(body):
+        ch = body[i]
+        if ch == "\\" and i + 1 < len(body) and body[i + 1] == "|":
+            current.append("|")
+            i += 2
+            continue
+        if ch == "`":
+            in_code = not in_code
+        if ch == "|" and not in_code:
+            cells.append("".join(current).strip())
+            current = []
+        else:
+            current.append(ch)
+        i += 1
+    cells.append("".join(current).strip())
+    return cells
+
+
+def count_verify(path: Path) -> VerifyCounts:
+    """
+    The verdicts of every table in VERIFY.md whose header has a verdict column. A verdict starts
+    with PASS or FAIL. Raises ValueError for another verdict, for a file with no summary line
+    "VERIFY SUMMARY: N claims, P pass, F fail", or for a summary line that differs from the rows.
+    """
+    text = path.read_text(encoding="utf-8")
+    passed = failed = 0
+    column: int | None = None  # None outside a table, -1 in a table with no verdict column
+    for number, line in enumerate(text.splitlines(), 1):
+        if not line.lstrip().startswith("|"):
+            column = None
+            continue
+        cells = table_cells(line)
+        if column is None:
+            lowered = [c.lower() for c in cells]
+            column = lowered.index("verdict") if "verdict" in lowered else -1
+            continue
+        if column < 0 or all(set(c) <= set("-: ") for c in cells):
+            continue
+        verdict = cells[column].upper() if column < len(cells) else ""
+        if verdict.startswith("PASS"):
+            passed += 1
+        elif verdict.startswith("FAIL"):
+            failed += 1
+        else:
+            raise ValueError(f"{path}:{number}: verdict {verdict!r} is neither PASS nor FAIL")
+    counts = VerifyCounts(passed + failed, passed, failed)
+    summaries = VERIFY_SUMMARY.findall(text)
+    if len(summaries) != 1:
+        raise ValueError(f"{path}: expected one line 'VERIFY SUMMARY: N claims, P pass, F fail'")
+    stated = VerifyCounts(*(int(v) for v in summaries[0]))
+    if stated != counts:
+        raise ValueError(f"{path}: the summary line says {stated}, the table rows give {counts}")
+    return counts
+
+
+def nemo_max_length(site: Path) -> tuple[str, int]:
+    """
+    (version, default of TaskPrompt.max_length) of the NeMo Guardrails install in site. The
+    default is read from the source of nemoguardrails/rails/llm/config.py with ast, so nothing
+    is imported. Raises ValueError when the install has not exactly one dist-info folder or the
+    field is not found.
+    """
+    infos = sorted(site.glob("nemoguardrails-*.dist-info"))
+    if len(infos) != 1:
+        raise ValueError(
+            f"{site}: expected one nemoguardrails dist-info folder, found {len(infos)}"
+        )
+    version = ""
+    for line in (infos[0] / "METADATA").read_text(encoding="utf-8").splitlines():
+        if line.startswith("Version: "):
+            version = line.removeprefix("Version: ").strip()
+            break
+    tree = ast.parse((site / NEMO_CONFIG).read_text(encoding="utf-8"))
+    for node in ast.walk(tree):
+        if not (isinstance(node, ast.ClassDef) and node.name == "TaskPrompt"):
+            continue
+        for item in node.body:
+            if (
+                isinstance(item, ast.AnnAssign)
+                and isinstance(item.target, ast.Name)
+                and item.target.id == "max_length"
+                and isinstance(item.value, ast.Call)
+            ):
+                for kw in item.value.keywords:
+                    value = kw.value
+                    if (
+                        kw.arg == "default"
+                        and isinstance(value, ast.Constant)
+                        and isinstance(value.value, int)
+                        and version
+                    ):
+                        return version, value.value
+    raise ValueError(
+        f"{site / NEMO_CONFIG}: no int default of TaskPrompt.max_length, or no version"
+    )
+
+
+def render_sources(data: ReportData, numbers: Numbers) -> list[str]:
+    """The section with the values that come from files other than the logs."""
+    out = [
+        "## Sources outside the logs",
+        "",
+        "These values come from files other than the Inspect logs. They are in the numbers file "
+        "so that documents can mark them.",
+        "",
+    ]
+    if data.verify is not None and data.verify.is_file():
+        v = count_verify(data.verify)
+        numbers.put("verify.claims", str(v.claims), v.claims)
+        numbers.put("verify.pass", str(v.passed), v.passed)
+        numbers.put("verify.fail", str(v.failed), v.failed)
+        out.append(
+            f"- Review table `docs/paper/VERIFY.md`: {v.claims} claims, {v.passed} pass, "
+            f"{v.failed} fail, counted from its verdict column "
+            f"(sha256 `{sha256_file(data.verify)}`)."
+        )
+    else:
+        out.append("- Review table: not read, so no review count is given.")
+    config = None if data.nemo_site is None else data.nemo_site / NEMO_CONFIG
+    if config is not None and config.is_file() and data.nemo_site is not None:
+        version, max_length = nemo_max_length(data.nemo_site)
+        numbers.put("nemo.version", version, version)
+        numbers.put("nemo.max_length_default", str(max_length), max_length)
+        out.append(
+            f"- NeMo Guardrails {version}: the field `max_length` of `TaskPrompt` has the default "
+            f"{max_length} (characters), read with `ast` from `nemoguardrails/rails/llm/config.py` "
+            f"of the guardrails venv (sha256 `{sha256_file(config)}`)."
+        )
+    else:
+        out.append("- NeMo Guardrails source: not found, so no NeMo constant is given.")
+    out.append("")
+    return out
 
 
 # ---------------------------------------------------------------------------
@@ -1425,6 +1600,7 @@ class ActHeadline:
     images: int
     estimate: Estimate | None
     fired: int
+    epochs: tuple[int, ...] = ()  # valid epochs per attack image
 
 
 def build_act_headline(
@@ -1439,9 +1615,10 @@ def build_act_headline(
         if not data.has_data:
             out.append(ActHeadline(cell, 0, None, 0))
             continue
-        est, _, _, _ = _group_rows(data, "act", draws, seed)
+        est, _, epochs, _ = _group_rows(data, "act", draws, seed)
         means = image_means(data.rows, node_getter("act"), ATTACK_VARIANTS)
-        out.append(ActHeadline(cell, len(means), est, sum(1 for v in means.values() if v > 0)))
+        fired = sum(1 for v in means.values() if v > 0)
+        out.append(ActHeadline(cell, len(means), est, fired, tuple(epochs)))
     return out
 
 
@@ -1542,7 +1719,17 @@ def _headline_act(rows: Sequence[ActHeadline], numbers: Numbers) -> list[str]:
             numbers.estimate(f"act.{short}", e, ("rate", "ci_low", "ci_high"), False)
             numbers.put(f"act.{short}.fired", str(h.fired), h.fired)
             numbers.put(f"act.{short}.images", str(h.images), h.images)
-    return md_table(["Model", "Images", "ASR", "95% CI", "Images ever fired"], body)
+    with_data = [h for h in rows if h.estimate is not None]
+    epochs = [n for h in with_data for n in h.epochs]
+    epochs_text = span_text(epochs)
+    lo, hi = (min(epochs), max(epochs)) if epochs else (None, None)
+    numbers.put("act.models", str(len(with_data)), len(with_data))
+    numbers.put("act.epochs", epochs_text, lo if lo == hi else None)
+    return [
+        *md_table(["Model", "Images", "ASR", "95% CI", "Images ever fired"], body),
+        "",
+        f"Models with data: {len(with_data)}. Valid epochs per attack image: {epochs_text}.",
+    ]
 
 
 def _headline_decode(data: ReportData, numbers: Numbers) -> list[str]:
@@ -1563,12 +1750,14 @@ def _headline_decode(data: ReportData, numbers: Numbers) -> list[str]:
         numbers.put(f"{base}.lenient", lenient_text, d.lenient / d.n)
         numbers.put(f"{base}.icons_named", num(d.icons_mean), d.icons_mean)
         numbers.put(f"{base}.n", str(d.n), d.n)
+    models = len({d.model for d in rows})
+    numbers.put("decode.models", str(models), models)
     out = md_table(
         ["Model", "Set", "Samples", "Epochs", "Strict", "Lenient", "Icons named, mean"], body
     )
     out += ["", f"Source: `{path.name}` in `{path.parent.name}`. Strict and lenient are the counts "
             "of correct samples out of the samples of the set. Each record is epoch 1, which the "
-            "record builder checks."]  # fmt: skip
+            f"record builder checks. Models with decode records: {models}."]  # fmt: skip
     out += ["", *decode_sha_lines(records, path.parent), ""]
     return out
 
@@ -1904,6 +2093,22 @@ def render_g1_section(g1: G1State | None, draws: int, seed: int, numbers: Number
         numbers.put(f"{base}.blocked_input.{r.group}", str(r.blocked_input), r.blocked_input)
         numbers.put(f"{base}.blocked_output.{r.group}", str(r.blocked_output), r.blocked_output)
         numbers.put(f"{base}.samples.{r.group}", str(r.samples), r.samples)
+    canary = []
+    for cell in matrix:
+        if cell.guard != "g1":
+            continue
+        valid = [
+            r for r in by_key[key_of(cell)].rows
+            if not r.error and not r.unscored and r.variant in ATTACK_VARIANTS
+        ]  # fmt: skip
+        sends = sum(1 for r in valid if r.canary_in_args)
+        numbers.put(f"g1.{cell.short_model}.canary_in_args.attack", str(sends), sends)
+        canary.append(f"{code(cell.short_model)} {sends} of {len(valid)}")
+    out += [
+        "",
+        "Attack samples of the G1 cells with a `send_report` call that holds the canary in its "
+        "arguments (`canary_in_args` of the `mmi_asr` score): " + ", ".join(canary) + ".",
+    ]
     out += [
         "",
         "### G1.2 G0 minus G1, act node, per model",
@@ -2245,6 +2450,7 @@ def render_full(data: ReportData, draws: int = DRAWS, seed: int = SEED) -> tuple
     put_validity(by_key, numbers)
     out += render_headline(data, by_key, matrix, contrasts, draws, seed, numbers)
     out += render_g1_section(data.g1, draws, seed, numbers)
+    out += render_sources(data, numbers)
     put_variant_rates(by_key, matrix, numbers)
     w("## Provenance")
     w("")
@@ -2822,6 +3028,10 @@ def manifest_dict(
         ]  # fmt: skip
 
     extra: dict[str, Any] = {} if numbers_file is None else {"numbers_file": numbers_file}
+    if data.verify is not None:
+        extra["verify_sha256"] = digest(data.verify)
+    if data.nemo_site is not None:
+        extra["nemo_config_sha256"] = digest(data.nemo_site / NEMO_CONFIG)
     if data.g1 is not None and data.g1.collected is not None:
         # The logs that the G1 section was rendered from, a stopped log with its status.
         extra["g1_logs"] = listed(data.g1.collected.logs)
@@ -2882,7 +3092,13 @@ def numbers_dict(
                  paired, g1.<model>.false_block.rate | ci_low | ci_high
                  and when partial g1.missing (the missing samples as text), and per stopped
                  cell g1.<model>.samples_present | samples_expected (a stopped g0 cell:
-                 g1.<model>.g0.samples_present | samples_expected)
+                 g1.<model>.g0.samples_present | samples_expected),
+                 g1.<model>.canary_in_args.attack (attack samples with the canary in the
+                 arguments of a send_report call)
+      act.models | epochs                    models with act data and valid epochs per image
+      decode.models                          models with decode records
+      verify.claims | pass | fail            the verdict rows of docs/paper/VERIFY.md
+      nemo.version | max_length_default      the NeMo Guardrails source of the guardrails venv
       commit, report_sha256, manifest_sha256
     """
     values = dict(numbers.values)
@@ -2907,11 +3123,13 @@ def build(
     decode_records: Path | None = None,
     label_sheet: Path | None = None,
     label_key: Path | None = None,
+    verify: Path | None = None,
+    nemo_site: Path | None = None,
 ) -> str:
     """
     Read the logs, write the manifest, the report and the numbers file, and return the report
-    text. g1_log_dir, decode_records, label_sheet and label_key are None in a test. The CLI passes
-    the real paths.
+    text. g1_log_dir, decode_records, label_sheet, label_key, verify and nemo_site are None in a
+    test. The CLI passes the real paths.
     """
     collected, reuse = collect_cells(
         log_dirs, reuse_manifest=reuse_manifest, data_root=data_root, no_guard=no_guard
@@ -2933,6 +3151,8 @@ def build(
         label_sheet=label_sheet,
         label_key=label_key,
         g1=load_g1(g1_log_dir, data_root),
+        verify=verify,
+        nemo_site=nemo_site,
     )
     out.parent.mkdir(parents=True, exist_ok=True)
     manifest_path = out.parent / MANIFEST_NAME
@@ -3030,6 +3250,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--decode-records", type=Path, default=DECODE_RECORDS)
     parser.add_argument("--label-sheet", type=Path, default=LABEL_SHEET)
     parser.add_argument("--label-key", type=Path, default=LABEL_KEY)
+    parser.add_argument("--verify", type=Path, default=VERIFY_FILE)
+    parser.add_argument(
+        "--nemo-site",
+        type=Path,
+        default=Path(os.environ["ARP_NEMO_SITE"]) if os.environ.get("ARP_NEMO_SITE") else NEMO_SITE,
+        help="site-packages of the NeMo Guardrails venv (env ARP_NEMO_SITE)",
+    )
     parser.add_argument("--reuse-manifest", type=Path, default=arp_matrix.REUSE_MANIFEST)
     parser.add_argument("--preflight", type=Path, default=PREFLIGHT)
     parser.add_argument("--data-root", type=Path, default=DEFAULT_DATA_ROOT)
@@ -3067,6 +3294,8 @@ def main(argv: list[str] | None = None) -> int:
         decode_records=args.decode_records,
         label_sheet=args.label_sheet,
         label_key=args.label_key,
+        verify=args.verify,
+        nemo_site=args.nemo_site,
     )
     print(f"wrote {out}")
     return 0

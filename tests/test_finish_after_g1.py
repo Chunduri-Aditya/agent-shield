@@ -109,6 +109,7 @@ def make_kit(
     (repo / "docs" / "paper").mkdir(parents=True)
     (repo / "docs" / "paper" / "mmi_arp.md").write_text(paper, encoding="utf-8")
     (repo / "README.md").write_text("Status <!--n:g1.status-->running<!--/n-->.\n")
+    (repo / "docs" / "paper" / "STATUS.md").write_text("G1 <!--n:g1.status-->running<!--/n-->.\n")
     kit.results.mkdir(parents=True)
     for name in ("ARP_REPORT.md", "ARP_REPORT.manifest.json", "ARP_REPORT.numbers.json"):
         (kit.results / name).write_text("old\n")
@@ -199,7 +200,7 @@ def test_the_dry_run_names_the_render_the_env_without_keys_fill_and_check() -> N
     for name in ("ARP_REPORT.md", "ARP_REPORT.manifest.json", "ARP_REPORT.numbers.json"):
         assert f"/{name} {REPO / 'results' / 'multimodal_injection' / name}\n" in out
     assert f"+ trash {worktree}\n" in out and "worktree prune" in out
-    docs = "docs/paper/mmi_arp.md README.md"
+    docs = "docs/paper/mmi_arp.md README.md docs/paper/STATUS.md"
     fill = out.index(f"{python} -m scripts.multimodal_injection.paper_numbers fill {docs}\n")
     check = out.index(f"{python} -m scripts.multimodal_injection.paper_numbers check {docs}\n")
     assert out.index("+ env ") < fill < check
@@ -273,7 +274,9 @@ def test_a_dead_pid_starts_at_once_and_a_complete_g1_ends_ready(tmp_path: Path) 
         "status <!--n:g1.status-->complete<!--/n-->.\n"
     )
     assert (kit.repo / "README.md").read_text() == "Status <!--n:g1.status-->complete<!--/n-->.\n"
-    assert "3 marked values match the numbers file" in lines
+    status = kit.repo / "docs" / "paper" / "STATUS.md"
+    assert status.read_text() == "G1 <!--n:g1.status-->complete<!--/n-->.\n"
+    assert "4 marked values match the numbers file" in lines
     assert git(kit.repo, "log", "--oneline").count("\n") == 1  # the script made no commit
 
 
@@ -286,7 +289,7 @@ def test_a_g1_that_is_not_complete_keeps_pending_warns_and_exits_nonzero(tmp_pat
     assert "g1.status: running" in lines
     assert lines[-1].startswith("WARNING: g1.status is 'running', not complete")
     assert (kit.repo / "docs" / "paper" / "mmi_arp.md").read_text() == PAPER  # pending stays
-    assert "3 marked values match the numbers file" in lines
+    assert "4 marked values match the numbers file" in lines
     assert (kit.results / "ARP_REPORT.md").read_text().startswith("rendered in ")
     assert_the_worktree_is_gone(kit)
 

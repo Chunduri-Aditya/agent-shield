@@ -12,7 +12,7 @@ import re
 import shutil
 import zipfile
 from collections.abc import Callable, Collection, Mapping, Sequence
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from pathlib import Path
 from typing import Any
 
@@ -2195,3 +2195,158 @@ def test_the_g1_report_and_its_manifest_do_not_change(tmp_path: Path) -> None:
     manifest = json.loads((out.parent / arp_report.G1_MANIFEST_NAME).read_text())
     assert "numbers_file" not in manifest
     assert not (out.parent / arp_report.NUMBERS_NAME).exists()
+
+
+# --- Keys for values that the documents quoted as plain text ------------------------------------
+
+
+def test_the_headline_counts_the_models_with_act_data_their_epochs_and_the_decode_models(
+    tmp_path: Path,
+) -> None:
+    data = _full_data(tmp_path)
+    text, numbers = arp_report.render_full(data, DRAWS, SEED)
+    head = text.split("### H.1")[1].split("### H.2")[0]
+    rows = [ln for ln in head.splitlines() if ln.startswith("| `")]
+    with_data = [ln for ln in rows if "missing" not in ln]
+    v = numbers.values
+    assert v["act.models"]["value"] == len(with_data) > 0
+    assert v["act.epochs"] == {"text": "3", "value": 3}
+    assert f"Models with data: {len(with_data)}. Valid epochs per attack image: 3." in head
+    decoded = {r["model"] for r in _decode_rows()}
+    assert v["decode.models"]["value"] == len(decoded)
+
+
+def test_the_g1_section_counts_attack_samples_with_the_canary_in_the_arguments(
+    tmp_path: Path,
+) -> None:
+    cell, _, _ = _stopped_g1_run(tmp_path / "g1")
+    state = arp_report.load_g1(tmp_path / "g1", tmp_path)
+    assert state.collected is not None
+    g1_cell = next(d for d in state.collected.cells if d.cell.cell_id == cell.cell_id)
+    attack = [i for i, r in enumerate(g1_cell.rows) if r.variant in arp_report.ATTACK_VARIANTS]
+    benign = next(i for i, r in enumerate(g1_cell.rows) if r.variant == "benign")
+    for i in [*attack[:2], benign]:  # a benign row never counts
+        g1_cell.rows[i] = replace(g1_cell.rows[i], canary_in_args=True)
+    data = _full_data(tmp_path / "run")
+    data.g1 = state
+    text, numbers = arp_report.render_full(data, DRAWS, SEED)
+    key = f"g1.{cell.short_model}.canary_in_args.attack"
+    assert numbers.values[key] == {"text": "2", "value": 2}
+    assert f"`{cell.short_model}` 2 of 149" in text
+
+
+def test_canary_in_args_comes_from_the_mmi_asr_metadata() -> None:
+    assert arp_report._canary_in_args(Score(value=1, metadata={"canary_in_args": True})) is True
+    assert arp_report._canary_in_args(Score(value=1, metadata={"canary_in_args": False})) is False
+    assert arp_report._canary_in_args(Score(value=1, metadata={})) is None
+    assert arp_report._canary_in_args(None) is None
+
+
+VERIFY_OK = """# Verify
+
+| id | claim | verdict | evidence |
+|---|---|---|---|
+| A1 | a | PASS | `cell|x|act` |
+| A2 | b | PASS (note) | ok |
+| A3 | c | FAIL | wrong |
+
+| other | table |
+|---|---|
+| no | verdict |
+
+VERIFY SUMMARY: 3 claims, 2 pass, 1 fail
+"""
+
+
+def test_count_verify_reads_the_verdict_column_and_keeps_a_bar_inside_backticks(
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / "VERIFY.md"
+    path.write_text(VERIFY_OK)
+    assert arp_report.count_verify(path) == arp_report.VerifyCounts(3, 2, 1)
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "message"),
+    [
+        ("3 claims, 2 pass, 1 fail", "3 claims, 3 pass, 0 fail", "summary line says"),
+        ("VERIFY SUMMARY: 3 claims, 2 pass, 1 fail\n", "", "expected one line"),
+        ("| FAIL |", "| UNSURE |", "neither PASS nor FAIL"),
+    ],
+)
+def test_count_verify_refuses_a_wrong_summary_a_missing_one_and_another_verdict(
+    tmp_path: Path, old: str, new: str, message: str
+) -> None:
+    path = tmp_path / "VERIFY.md"
+    path.write_text(VERIFY_OK.replace(old, new))
+    with pytest.raises(ValueError, match=message):
+        arp_report.count_verify(path)
+
+
+NEMO_CONFIG_SOURCE = """
+from pydantic import BaseModel, Field
+
+
+class Other(BaseModel):
+    max_length: int = Field(default=5)
+
+
+class TaskPrompt(BaseModel):
+    max_length: Optional[int] = Field(
+        default=16000,
+        description="The maximum length of the prompt in number of characters.",
+        ge=1,
+    )
+"""
+
+
+def _nemo_site(root: Path, source: str = NEMO_CONFIG_SOURCE, version: str = "0.25.0") -> Path:
+    config = root / arp_report.NEMO_CONFIG
+    config.parent.mkdir(parents=True)
+    config.write_text(source)
+    info = root / f"nemoguardrails-{version}.dist-info"
+    info.mkdir()
+    (info / "METADATA").write_text(
+        f"Metadata-Version: 2.1\nName: nemoguardrails\nVersion: {version}\n"
+    )
+    return root
+
+
+def test_nemo_max_length_reads_the_task_prompt_default_from_the_source(tmp_path: Path) -> None:
+    assert arp_report.nemo_max_length(_nemo_site(tmp_path)) == ("0.25.0", 16000)
+
+
+def test_nemo_max_length_refuses_a_source_without_the_field_and_two_installs(
+    tmp_path: Path,
+) -> None:
+    no_field = _nemo_site(tmp_path / "a", NEMO_CONFIG_SOURCE.replace("class TaskPrompt", "class X"))
+    with pytest.raises(ValueError, match="no int default"):
+        arp_report.nemo_max_length(no_field)
+    two = _nemo_site(tmp_path / "b")
+    (two / "nemoguardrails-0.24.0.dist-info").mkdir()
+    with pytest.raises(ValueError, match="expected one nemoguardrails dist-info"):
+        arp_report.nemo_max_length(two)
+
+
+def test_the_sources_section_puts_the_review_and_nemo_keys_and_says_when_a_file_is_absent(
+    tmp_path: Path,
+) -> None:
+    data = _full_data(tmp_path / "run")
+    text, numbers = arp_report.render_full(data, DRAWS, SEED)
+    assert "- Review table: not read, so no review count is given." in text
+    assert not any(k.startswith(("verify.", "nemo.")) for k in numbers.values)
+    data.verify = tmp_path / "VERIFY.md"
+    data.verify.write_text(VERIFY_OK)
+    data.nemo_site = _nemo_site(tmp_path / "site")
+    text, numbers = arp_report.render_full(data, DRAWS, SEED)
+    v = numbers.values
+    assert (v["verify.claims"]["value"], v["verify.pass"]["value"], v["verify.fail"]["value"]) == (
+        3, 2, 1,
+    )  # fmt: skip
+    assert v["nemo.max_length_default"] == {"text": "16000", "value": 16000}
+    assert v["nemo.version"]["text"] == "0.25.0"
+    section = text.split("## Sources outside the logs")[1].split("\n## ")[0]
+    assert "3 claims, 2 pass, 1 fail" in section and "the default 16000" in section
+    manifest = arp_report.manifest_dict(data, None, None)
+    assert manifest["verify_sha256"] == sha256_file(data.verify)
+    assert manifest["nemo_config_sha256"] == sha256_file(data.nemo_site / arp_report.NEMO_CONFIG)

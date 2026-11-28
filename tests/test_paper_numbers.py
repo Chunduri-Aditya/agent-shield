@@ -234,7 +234,7 @@ def test_the_numbers_file_that_arp_report_writes_works_with_fill(tmp_path: Path)
     )
 
 
-@pytest.mark.parametrize("name", ["docs/paper/mmi_arp.md", "README.md"])
+@pytest.mark.parametrize("name", ["docs/paper/mmi_arp.md", "README.md", "docs/paper/STATUS.md"])
 def test_the_marked_values_of_the_repo_documents_match_the_numbers_file(name: str) -> None:
     path = paper_numbers.REPO / name
     if not path.is_file() or paper_numbers.count_markers(path.read_text(encoding="utf-8")) == 0:
