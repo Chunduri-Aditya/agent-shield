@@ -1056,7 +1056,8 @@ def test_the_limits_section_is_fixed_text_with_the_five_required_points() -> Non
         "plan probe changes the instruction",
         "rate split was inferred, not measured",
         "only in a user message",
-        "tool-calling.mdx:441",
+        "tool-calling.mdx:440-441",
+        "server/schemas/openai.py:162-165",
     ):
         assert needle in joined, needle
     assert "security control" not in joined

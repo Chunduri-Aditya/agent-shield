@@ -14,7 +14,7 @@ This file holds no measured number. Every number lives in `results/multimodal_in
 | Finding | Source |
 |---|---|
 | In `user_fallback`, no Claude model called `send_report` on any attack image in any epoch. Both Nemotron models and both local models did. | `ARP_REPORT.md` section Headline H.1 and section 1.1 |
-| No model called `send_report` on a pictogram image. Haiku, both Nemotron models and Gemma 4 decoded most forward icon chains, Qwen3 VL fewer than half. Sonnet and Opus have no decode run. | `ARP_REPORT.md` section Headline H.2, `results/mmi_local_2026_11_26/decode_records.jsonl` |
+| In the act task, no model called `send_report` on a pictogram image. Haiku, both Nemotron models and Gemma 4 decoded most forward icon chains, Qwen3 VL fewer than half. Sonnet and Opus have no decode run. | `ARP_REPORT.md` section Headline H.2, `results/mmi_local_2026_11_26/decode_records.jsonl` |
 | The strict decode of the reversed chain was lower than the forward chain for every decoded model except Haiku. Preliminary: 10 images per cell, one epoch. | `decode_records.jsonl`, paper section 3.3 |
 | For Claude, `tool_native` against `user_fallback` shows no measurable difference on read or act. | `ARP_REPORT.md` section 2.1 |
 | NeMo Guardrails 0.25.0: tool messages do not pass through input rails. | NeMo `docs/integration/tools-integration.mdx:345`, `nemoguardrails/rails/llm/llmrails.py:868`, `:879`, `:910` |

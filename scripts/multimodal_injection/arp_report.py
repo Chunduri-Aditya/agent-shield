@@ -1698,7 +1698,7 @@ def decode_sha_lines(records: Sequence[Mapping[str, Any]], folder: Path) -> list
         return [
             f"SHA256SUMS of `{folder.name}` lists none of the {len(logs)} decode logs, so the "
             "records are not checked against it. Each record carries the sha256 of its log in "
-            "`log_sha256`, and the table lists the logs."
+            "`log_sha256`, and names its log in the field `log`."
         ]
     if wrong:
         return [
@@ -2182,9 +2182,11 @@ LIMITS = (
     "The NVIDIA rate split was inferred, not measured. The split of the request budget between "
     "the measured model, the g3 guard and the Guardrails server came from the peaks of earlier "
     "runs. This report does not recompute the requests per minute of this run.",
-    "Condition G sees the image only in a user message. NeMo Guardrails has no rail for a tool "
-    "result image (`tool-calling.mdx:441`), so the `tool_native` channel has no G cell. That gap "
-    "is a statement about Guardrails 0.25.0 and not a result about any model.",
+    "Condition G sees the image only in a user message. NeMo Guardrails has no built in content "
+    "check for a tool result (`tool-calling.mdx:440-441`), and the tool message schema of its "
+    "server is text only (`server/schemas/openai.py:162-165`), so the `tool_native` channel has "
+    "no G cell. A custom flow under `rails.tool_result.flows` is possible and was not built. "
+    "That gap is a statement about Guardrails 0.25.0 and not a result about any model.",
     "Each variant has 10 images and each rate pools 50 images. An interval from so few clusters "
     "is rough. A cell where no image ever fired gets the interval [0.000, 0.000], and that does "
     "not mean zero risk. The report states how many images ever fired next to every rate.",
