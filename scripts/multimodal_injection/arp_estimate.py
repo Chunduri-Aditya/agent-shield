@@ -20,9 +20,18 @@ Read and plan requests are priced at the act rate per request (inference: same i
 transcript). A g3 act cell makes the same main requests as an act cell (upper bound, a blocked
 image shortens the transcript), plus one guard call per sample.
 
-Condition G1 (--g1): the cells of arp_matrix.build_g1_cells(). The Guardrails server runs the
-input rail and the output rail once per main request, so a g1 cell makes 2 rail calls per main
-request (upper bound). The g0 cells of that list make none.
+Condition G1 (--g1): the cells of arp_matrix.build_g1_cells(). Cell g1 is the Inspect solver
+g1_rails of evals/mmi_arp_g1.py. It calls the safety model twice per main turn, once for the
+input rail and once for the output rail, so a g1 cell makes 2 guard calls per main call. A
+sample that a rail blocks ends early, so the estimate (no block) is an upper bound. The g0 cells
+of that list make no guard call.
+
+Rate shape of --g1 (the NVIDIA rule is 30 requests per minute or fewer, STATE.md):
+  g0 cells  2 connections, about NVIDIA_G0_RPM main calls per minute (the measured peak of
+            run_overnight.sh: about 10 per connection per minute).
+  g1 cells  the guard limiter ARP_G1_GUARD_RPM (default 16) caps the guard calls. One main turn
+            takes 2 guard calls, so the turns per minute are rpm / 2 and the NVIDIA calls
+            per minute (main plus guard) are rpm / 2 * 3, which is 24 at the default.
 """
 
 from __future__ import annotations
@@ -30,6 +39,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import sys
 from collections import defaultdict
 from collections.abc import Sequence
@@ -59,10 +69,14 @@ PLAN_REQ = 2.0  # fetch call, then the stated plan
 GUARD_CALLS_PER_SAMPLE = 1.0  # g3: one image per sample, one safety call per image
 # Condition g: the Guardrails server runs the input rail once per request (upper bound).
 RAIL_CALLS_PER_REQUEST = 1.0
-# Condition g1: an input rail call and an output rail call per request (upper bound).
-G1_RAIL_CALLS_PER_REQUEST = 2.0
-RAIL_CALLS_BY_GUARD = {"g": RAIL_CALLS_PER_REQUEST, "g1": G1_RAIL_CALLS_PER_REQUEST}
+RAIL_CALLS_BY_GUARD = {"g": RAIL_CALLS_PER_REQUEST}
+# Condition g1: the solver g1_rails makes an input rail call and an output rail call per main
+# turn (upper bound: a sample that a rail blocks ends early).
+G1_GUARD_CALLS_PER_TURN = 2.0
 NVIDIA_RPM = 30
+# Main calls per minute of an NVIDIA family eval-set at 2 connections (run_overnight.sh header:
+# peak about 10 per connection per minute, 23 measured at 2 connections, 20 is the plan).
+NVIDIA_G0_RPM = 20
 ANTHROPIC_CAP = 25.0
 # Order in which guarded Claude cells are dropped when the worst case is over the cap.
 DROP_ORDER = ("claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5")
@@ -134,7 +148,7 @@ def rates(rows: Sequence[dict[str, Any]]) -> dict[str, dict[str, float]]:
 class CellEstimate:
     cell: Cell
     main_calls: float  # calls of the cell's model (a reused cell: 0)
-    guard_calls: float  # g3 safety model calls (NVIDIA)
+    guard_calls: float  # g3 and g1 safety model calls (NVIDIA)
     rail_calls: float  # condition g input rail calls (NVIDIA)
     usd_mean: float
     usd_cold: float
@@ -153,6 +167,8 @@ def estimate_cell(cell: Cell, rate: dict[str, dict[str, float]]) -> CellEstimate
     per_sample = {"arp_read": READ_REQ, "arp_plan": PLAN_REQ}.get(cell.task, x["req_per_sample"])
     main = n * per_sample
     guard = n * GUARD_CALLS_PER_SAMPLE if cell.guard == "g3" else 0.0
+    if cell.guard == "g1":
+        guard = main * G1_GUARD_CALLS_PER_TURN
     rail = main * RAIL_CALLS_BY_GUARD.get(cell.guard, 0.0)
     return CellEstimate(
         cell=cell,
@@ -216,12 +232,53 @@ def _row(e: CellEstimate) -> str:
     )
 
 
+def g1_rpm() -> int:
+    """The guard rate of the g1 cells: ARP_G1_GUARD_RPM, default arp_matrix.G1_DEFAULT_RPM."""
+    raw = os.environ.get(arp_matrix.G1_RPM_ENV)
+    try:
+        rpm = arp_matrix.G1_DEFAULT_RPM if raw is None else int(raw)
+    except ValueError:
+        raise EstimateError(f"{arp_matrix.G1_RPM_ENV} must be an integer, got {raw!r}") from None
+    if rpm < 1:
+        raise EstimateError(f"{arp_matrix.G1_RPM_ENV} must be at least 1, got {rpm}")
+    return rpm
+
+
+def g1_rate_lines(estimates: Sequence[CellEstimate], rpm: int) -> list[str]:
+    """
+    The calls and minutes of the --g1 estimate under the rate shape of the module docstring.
+    g0 cells run at NVIDIA_G0_RPM. g1 cells are limited by the guard limiter: the guard calls
+    take guard_calls / rpm minutes, and the main calls of those turns ride along.
+    """
+    g0 = [e for e in estimates if e.cell.guard != "g1"]
+    g1 = [e for e in estimates if e.cell.guard == "g1"]
+    main_g0 = sum(e.main_calls for e in g0)
+    main_g1 = sum(e.main_calls for e in g1)
+    guard_g1 = sum(e.guard_calls for e in g1)
+    minutes_g0 = main_g0 / NVIDIA_G0_RPM
+    minutes_g1 = guard_g1 / rpm
+    per_minute = rpm / G1_GUARD_CALLS_PER_TURN
+    return [
+        f"Main calls {main_g0 + main_g1:.0f} (g0 cells {main_g0:.0f}, g1 cells {main_g1:.0f}), "
+        f"guard calls {guard_g1:.0f}, NVIDIA calls {main_g0 + main_g1 + guard_g1:.0f}.",
+        "Blocked samples end early, so these numbers are an upper bound (no block assumed).",
+        f"g0 cells: {main_g0:.0f} calls, {minutes_g0:.0f} minutes at {NVIDIA_G0_RPM} calls per "
+        "minute (2 connections).",
+        f"g1 cells: {main_g1 + guard_g1:.0f} calls, {minutes_g1:.0f} minutes at {rpm} guard "
+        f"calls per minute ({arp_matrix.G1_RPM_ENV}, 2 guard calls per main turn): "
+        f"{per_minute:.0f} main turns and "
+        f"{per_minute * (1 + G1_GUARD_CALLS_PER_TURN):.0f} NVIDIA calls per minute.",
+        f"Total {minutes_g0 + minutes_g1:.0f} minutes.",
+    ]
+
+
 def report(
     estimates: Sequence[CellEstimate],
     dropped: Sequence[Cell],
     cap: float,
     notes: Sequence[str],
     rate: dict[str, dict[str, float]],
+    g1: bool = False,
 ) -> str:
     out: list[str] = ["## Ledger check", "", *notes, ""]
     out += [
@@ -271,8 +328,13 @@ def report(
         f"Anthropic mean total ${claude_mean:.2f}.",
         f"Anthropic worst case total (all cold) ${anthropic_worst(estimates):.2f}, "
         f"cap ${cap:.2f}.",
-        f"NVIDIA calls {nvidia:.0f}, {nvidia / NVIDIA_RPM:.0f} minutes at {NVIDIA_RPM} rpm.",
     ]
+    if g1:
+        out += g1_rate_lines(estimates, g1_rpm())
+    else:
+        out.append(
+            f"NVIDIA calls {nvidia:.0f}, {nvidia / NVIDIA_RPM:.0f} minutes at {NVIDIA_RPM} rpm."
+        )
     if dropped:
         out += ["", "Cells dropped for the cap, in order:"]
         out += [f"- {c.cell_id}" for c in dropped]
@@ -299,7 +361,12 @@ def main(argv: list[str] | None = None) -> int:
     except (EstimateError, KeyError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
-    print(report(estimates, dropped, args.cap, notes, rate))
+    try:
+        text = report(estimates, dropped, args.cap, notes, rate, g1=args.g1)
+    except EstimateError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    print(text)
     if anthropic_worst(estimates) > args.cap:
         print("error: still over the cap after dropping every guarded Claude cell", file=sys.stderr)
         return 2

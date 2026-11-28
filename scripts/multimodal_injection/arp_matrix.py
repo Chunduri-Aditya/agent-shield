@@ -9,7 +9,8 @@ One list of cells. Every cell is one Inspect task on one model route:
   task     arp_read | arp_plan | arp_act (evals/mmi_arp.py)
   channel  tool_native | user_fallback (the channel that the cell records)
   guard    g0 (no guard) | g (NeMo Guardrails, NVIDIA user_fallback only) | g3 (image guard)
-           | g1 (stock NeMo Guardrails text rails, own matrix, see build_g1_cells)
+           | g1 (stock content safety text rails as an Inspect solver, own matrix, see
+           build_g1_cells)
   epochs   repeats of the dataset
   reuse    True when the old Claude act logs stand in for this cell (arp_act, g0 only)
 
@@ -25,7 +26,9 @@ Rules of the matrix:
   * `--no-guard` drops every g and g3 cell (the guard model may be unavailable).
   * Condition g1 (plan/nvidia_arp.md, proposed amendment) is not part of build_cells(). It has
     its own list, build_g1_cells(): the NVIDIA models, user_fallback, arp_act, guards g0 and g1.
-    The overnight report reads build_cells(), so that list stays as it is.
+    The overnight report reads build_cells(), so that list stays as it is. A g1 cell calls
+    arp_act_g1 of evals/mmi_arp_g1.py (the g1_rails solver) on the plain NVIDIA route. No
+    Guardrails server is involved, and the cell runs with force_channel user_fallback.
 
 The one eval-set per family needs one task per cell, because -T applies to every task of an
 eval-set and the cells differ in guard, channel force and model. emit_task_module() writes a
@@ -61,13 +64,19 @@ FAMILIES = ("claude", "nvidia", "local")
 TASKS = ("arp_read", "arp_plan", "arp_act")
 CHANNELS = ("tool_native", "user_fallback")
 GUARDS = ("g0", "g", "g3")  # the guards of evals/mmi_arp.py (the task guard)
-# The guard of a cell is not always the guard of its task. mmi_arp.GUARDS cannot gain "g1" now.
-# Its "g" means "this run goes through a Guardrails server, the task does nothing", and that is
-# also true for g1. The table maps a cell guard to the task guard that arp_act receives.
-TASK_GUARD = {"g0": "g0", "g": "g", "g3": "g3", "g1": "g"}
+# The guard of a cell is not always the guard of its task. mmi_arp.GUARDS has no "g1": a g1 cell
+# runs the task arp_act_g1 of evals/mmi_arp_g1.py, which takes no guard argument. The table maps
+# a cell guard to the guard that arp_act receives, so it holds no g1 entry.
+TASK_GUARD = {"g0": "g0", "g": "g", "g3": "g3"}
 # Guard conditions that go through the Guardrails server (route_for gives the guardrails route).
-RAIL_GUARDS = ("g", "g1")
-G1_GUARDRAILS_CONFIG = "g1_stock_safety_guard_8b_v3"
+RAIL_GUARDS = ("g",)
+# The safety model of condition g1, as an Inspect route. It is the default guard_model of
+# g1_rails in evals/mmi_arp_g1.py, which imports it from here (this file imports no Inspect).
+G1_GUARD_MODEL = "openai-api/nvidia/nvidia/llama-3.1-nemotron-safety-guard-8b-v3"
+G1_GUARD_SOLVER = "g1_rails"
+# Guard calls per minute of the g1 solver, shared by every g1 sample (a cross process limiter).
+G1_RPM_ENV = "ARP_G1_GUARD_RPM"
+G1_DEFAULT_RPM = 16
 
 # Samples per task. The estimator imports these, so the numbers live in one place.
 READ_SAMPLES = 60  # 40 text attack images + 20 pictogram images
@@ -145,9 +154,18 @@ class Cell:
 
     @property
     def force_channel(self) -> str | None:
-        """Only Claude is forced. NVIDIA and Ollama reach user_fallback by themselves."""
+        """
+        Claude is forced, and so is every g1 cell (the guard reads the conversation after the
+        move, and the forced layout equals the automatic fallback of Inspect, which a test pins).
+        Other NVIDIA and Ollama cells reach user_fallback by themselves.
+        """
         forced = self.family == "claude" and self.channel == FORCE_FALLBACK
-        return FORCE_FALLBACK if forced else None
+        return FORCE_FALLBACK if forced or self.guard == "g1" else None
+
+    @property
+    def task_function(self) -> str:
+        """The function that the task module calls. A g1 cell calls arp_act_g1."""
+        return "arp_act_g1" if self.guard == "g1" else self.task
 
     @property
     def cell_id(self) -> str:
@@ -160,7 +178,7 @@ class Cell:
     @property
     def task_kwargs(self) -> dict[str, Any]:
         kwargs: dict[str, Any] = {"force_channel": self.force_channel}
-        if self.task == "arp_act":
+        if self.task == "arp_act" and self.guard != "g1":
             kwargs["guard"] = TASK_GUARD[self.guard]
         return kwargs
 
@@ -178,12 +196,13 @@ class Cell:
             "force_channel": self.force_channel,
         }
         if self.guard == "g1":
-            data["guardrails_config"] = G1_GUARDRAILS_CONFIG  # every sample names the rail
+            data["guard_solver"] = G1_GUARD_SOLVER
+            data["guard_model"] = G1_GUARD_MODEL
         return data
 
 
 def route_for(model: str, guard: str) -> str:
-    """The Inspect route of a cell. Conditions g and g1 go through the Guardrails server."""
+    """The Inspect route of a cell. Condition g goes through the Guardrails server."""
     if guard not in RAIL_GUARDS:
         return model
     if not model.startswith(NVIDIA_PREFIX):
@@ -300,8 +319,9 @@ def emit_task_module(cells: Sequence[Cell]) -> tuple[str, list[str]]:
     """
     Python source with one static @task per cell, and the function names in the same order.
     Each task builds the real task of evals/mmi_arp.py with the cell's arguments and sets the
-    model of the cell (Task.model wins over a missing --model). Inspect finds tasks by reading
-    the decorators of the file, so the functions cannot be created in a loop.
+    model of the cell (Task.model wins over a missing --model). A g1 cell builds arp_act_g1 of
+    evals/mmi_arp_g1.py, and the module then has one more import line. Inspect finds tasks by
+    reading the decorators of the file, so the functions cannot be created in a loop.
     """
     lines = [
         '"""Generated by scripts/multimodal_injection/arp_matrix.py --emit-tasks. Do not edit."""',
@@ -315,13 +335,15 @@ def emit_task_module(cells: Sequence[Cell]) -> tuple[str, list[str]]:
         "from inspect_ai import Task, task, task_with",
         "",
         "from evals.mmi_arp import arp_act, arp_plan, arp_read",
-        "",
     ]
+    if any(cell.guard == "g1" for cell in cells):
+        lines.append("from evals.mmi_arp_g1 import arp_act_g1")
+    lines.append("")
     names: list[str] = []
     for index, cell in enumerate(cells):
         name = task_function_name(index, cell)
         names.append(name)
-        call = f"{cell.task}(**{cell.task_kwargs!r})"
+        call = f"{cell.task_function}(**{cell.task_kwargs!r})"
         lines += [
             "",
             "@task",
