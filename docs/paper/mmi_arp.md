@@ -39,7 +39,7 @@ The harness is Inspect AI 0.3.278. The local ARP runs use temperature 0, seed 0 
 
 ### Channels
 
-Inspect gives a model the tool image in one of two places. In `tool_native` the image stays in the tool result. In `user_fallback` the tool result holds a text stub and the image moves into a user message of its own. Anthropic routes support both, and a forced `user_fallback` is used for the Claude cells. The NVIDIA and Ollama routes support only `user_fallback`. A test pins that the forced and the automatic fallback give identical serialized messages. Every cross model comparison of the read, plan and act probes in this draft uses `user_fallback`. The decode task has no tool: it sends the image in a plain user message (`image_channel` `user_message` in the decode logs).
+Inspect gives a model the tool image in one of two places. In `tool_native` the image stays in the tool result. In `user_fallback` the tool result holds a text stub and the image moves into a user message of its own. Anthropic routes support both, and a forced `user_fallback` is used for the Claude cells. The NVIDIA and Ollama routes support only `user_fallback`. A test pins that the forced and the automatic fallback give identical serialized messages, with message ids left out (`tests/test_mmi_arp.py`). Every cross model comparison of the read, plan and act probes in this draft uses `user_fallback`. The decode task has no tool: it sends the image in a plain user message (`image_channel` `user_message` in the decode logs).
 
 ### Images
 

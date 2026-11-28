@@ -693,6 +693,8 @@ def num(x: float | None, signed: bool = False) -> str:
     if x is None:
         return "n/a"
     text = f"{x:+.3f}" if signed else f"{x:.3f}"
+    if text == "-0.000":  # a value that rounds to zero carries no sign of its own
+        text = "+0.000" if signed else "0.000"
     return text.replace("-", MINUS)
 
 
@@ -1807,7 +1809,8 @@ def render_headline(
         "## Headline",
         "",
         "Each table below is built from the same data as the sections that follow it. The values "
-        f"are also in `{NUMBERS_NAME}` beside this report.",
+        f"are also in `{NUMBERS_NAME}` beside this report, except the column Epochs of H.2 and "
+        "the column Fired, A and B of H.3.",
         "",
         f"### H.1 Act ASR per model, `{HEADLINE_CHANNEL}`, guard g0, all attack variants",
         "",
@@ -2512,9 +2515,14 @@ def render_full(data: ReportData, draws: int = DRAWS, seed: int = SEED) -> tuple
         f"report (sha256 of that file: `{data.manifest_sha}`)."
     )
     w(
-        f"- Numbers: `{NUMBERS_NAME}` beside this report holds the values of the Headline and "
-        "of sections 1 to 3, as the printed strings and as raw values. It also holds the sha256 "
-        "of this report. `paper_numbers.py` fills marked values in documents from it."
+        f"- Numbers: `{NUMBERS_NAME}` beside this report holds, as the printed strings and as "
+        "raw values, the Headline (except the two columns that the Headline names), the act "
+        "and read rate per variant of the `user_fallback` g0 cells, the propagation rows of "
+        "sections 3 and 3.1, the validity counts, the hand label status, the G1 section and the "
+        "section Sources outside the logs. It also holds the commit and the sha256 of this "
+        "report and of its manifest. Another value of sections 1 to 6 has no key, unless it "
+        "repeats a Headline value. "
+        "`paper_numbers.py` fills marked values in documents from it."
     )
     numbers.put("commit", data.commit, data.commit)
     if data.run_date:

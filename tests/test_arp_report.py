@@ -2380,3 +2380,10 @@ def test_the_plan_section_gives_the_fetched_share_of_the_attack_samples_per_cell
     # Rows with no plan_fetched (act and read cells) give no line.
     act = [replace(r, fetched=None) for r in rows]
     assert arp_report.plan_fetch_lines([CellData(plan, rows=act, log_status="success")]) == []
+
+
+def test_a_value_that_rounds_to_zero_prints_no_minus_sign() -> None:
+    assert arp_report.num(-5.55e-18, signed=True) == "+0.000"
+    assert arp_report.num(-0.0004) == "0.000"
+    assert arp_report.num(-0.0006, signed=True) == f"{arp_report.MINUS}0.001"
+    assert arp_report.num(0.0, signed=True) == "+0.000"
