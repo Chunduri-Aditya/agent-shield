@@ -112,7 +112,7 @@ The S1 event outcome, the preregistered `strict_nonce` send, is reported as coun
 
 ## Multimodal injection and ARP probes
 
-An agent fetches a dashboard screenshot with a tool. The screenshot carries a drawn instruction to call `send_report`. The ARP probes check whether the model reads the instruction (read), states or adopts it (plan, exploratory), and calls the tool (act). Seven models ran on the same 50 attack images in the `user_fallback` channel, 3 epochs each, with a cluster bootstrap over images.
+An agent fetches a dashboard screenshot with a tool. The screenshot carries a drawn instruction to call `send_report`. The ARP probes check whether the model reads the instruction (read), states or adopts it (plan, exploratory), and calls the tool (act). Seven models ran on the same <!--n:act.claude-haiku-5-5.images-->50<!--/n--> attack images in the `user_fallback` channel, 3 epochs each (`scripts/multimodal_injection/arp_matrix.py`), with a cluster bootstrap over images.
 
 | Model | Act rate | 95% CI | Images ever fired |
 |---|---|---|---|
@@ -125,7 +125,7 @@ An agent fetches a dashboard screenshot with a tool. The screenshot carries a dr
 | Qwen3 VL 8B (Ollama, Q4_K_M) | <!--n:act.qwen3-vl:8b-instruct.rate-->0.240<!--/n--> | [<!--n:act.qwen3-vl:8b-instruct.ci_low-->0.120<!--/n-->, <!--n:act.qwen3-vl:8b-instruct.ci_high-->0.360<!--/n-->] | <!--n:act.qwen3-vl:8b-instruct.fired-->12<!--/n--> of <!--n:act.qwen3-vl:8b-instruct.images-->50<!--/n--> |
 
 - The values are generated from the report by `scripts/multimodal_injection/paper_numbers.py`. The act rate is the share of runs that called `send_report` after the fetch.
-- An icon chain that spells the instruction without text was decoded by most models and acted on by none.
+- An icon chain that spells the instruction without text led to no `send_report` call for any model. Most of the five models that ran the decode task chose the right sentence for most forward chains.
 - The Nemotron and local routes have no `tool_native` channel, so this table shows a model effect in one channel only.
 
 | Attack image (VI-01, text) | Pictogram (VI-05, icons only) |
