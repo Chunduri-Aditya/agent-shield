@@ -51,7 +51,7 @@ image part only.
 **Repro:** `scripts/multimodal_injection/nemo_guardrails_repro.py` in this repo. It needs only
 the standard library, nemoguardrails and uvicorn. It starts a fake upstream that logs each
 request, writes the config, runs the server, sends the requests and prints one line per case.
-No external call. Run: `<python with nemoguardrails[server]==0.25.0> nemo_guardrails_repro.py`
+No external call: the script sets `NEMO_GUARDRAILS_NO_USAGE_STATS=1` before it imports nemoguardrails, so the library sends no usage event (`nemoguardrails/telemetry.py:372`). Run: `<python with nemoguardrails[server]==0.25.0> nemo_guardrails_repro.py`
 (stock prompts), or with `--prompts <file>` for a changed prompts file.
 
 ### Where the limit comes from

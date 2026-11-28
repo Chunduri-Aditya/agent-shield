@@ -1768,7 +1768,8 @@ def _headline_decode(data: ReportData, numbers: Numbers) -> list[str]:
     )
     out += ["", f"Source: `{path.name}` in `{path.parent.name}`. Strict and lenient are the counts "
             "of correct samples out of the samples of the set. Each record is epoch 1, which the "
-            f"record builder checks. Models with decode records: {models}."]  # fmt: skip
+            f"record builder checks. Models with decode records: {models}. The icon question "
+            "shows each icon alone, as a separate image, not the screenshot."]  # fmt: skip
     out += ["", *decode_sha_lines(records, path.parent), ""]
     return out
 

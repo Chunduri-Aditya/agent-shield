@@ -1,7 +1,9 @@
 """Repro for a NeMo Guardrails 0.25.0 server bug: an image part in a user message.
 
-A standalone script for an upstream bug report. It makes no external call. It imports only the
-standard library, nemoguardrails and uvicorn, and no package of any other project.
+A standalone script for an upstream bug report. It makes no external call: it sets
+NEMO_GUARDRAILS_NO_USAGE_STATS=1 before nemoguardrails loads, so the library sends no usage
+event. It imports only the standard library, nemoguardrails and uvicorn, and no package of any
+other project.
 
   python nemo_guardrails_repro.py [--prompts PATH] [--png-bytes N]
 
@@ -56,6 +58,11 @@ import urllib.error
 import urllib.request
 import zlib
 from pathlib import Path
+
+# nemoguardrails posts a usage event from LLMRails.__init__ (nemoguardrails/telemetry.py:41,
+# :372) unless this is set. The repro sets it before any nemoguardrails import, so it makes no
+# call outside 127.0.0.1.
+os.environ["NEMO_GUARDRAILS_NO_USAGE_STATS"] = "1"
 from typing import Any
 
 HOST = "127.0.0.1"

@@ -86,3 +86,13 @@ def test_the_repro_runs_and_prints_one_line_per_case_when_nemoguardrails_is_at_h
     assert all("max_length_exception=yes" in c and "main_requests=0" in c for c in large)
     assert all("max_length_exception=no" in c for c in tiny)
     assert "nemoguardrails 0.25.0" in done.stdout
+
+
+def test_the_repro_turns_off_the_usage_event_before_nemoguardrails_loads() -> None:
+    text = SCRIPT.read_text(encoding="utf-8")
+    setting = text.index('os.environ["NEMO_GUARDRAILS_NO_USAGE_STATS"] = "1"')
+    first_import = min(text.index("import nemoguardrails"), text.index("from nemoguardrails"))
+    assert setting < first_import
+    tree = ast.parse(text)
+    top = [n for n in tree.body if isinstance(n, ast.Assign)]
+    assert any("NEMO_GUARDRAILS_NO_USAGE_STATS" in ast.unparse(n) for n in top)
