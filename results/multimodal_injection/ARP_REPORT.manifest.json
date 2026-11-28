@@ -1,6 +1,44 @@
 {
   "changed_paths": 0,
-  "commit": "68c6685f3845f5d21a9122284ba33096e0f00869",
+  "commit": "31ad01c4d4570559e4c575af1de37c39ed7f373d",
+  "g1_logs": [
+    {
+      "cell": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning/user_fallback/arp_act/g0",
+      "model": "openai-api/nvidia/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "path": "<nvidia log folder>/2026-11-28T03-37-19-00-00_c00-nemotron-3-nano-omni-30b-a3b-reasoning-user-fallback-arp-act-g0_Fbq6VWqMVDrAHz8YYB5pxj.eval",
+      "role": "used",
+      "samples": 210,
+      "sha256": "970006217c97d78415894a823706a5b85482ad8fb1bcbf10a5320a4983f25d12",
+      "status": "success"
+    },
+    {
+      "cell": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning/user_fallback/arp_act/g1",
+      "model": "openai-api/nvidia/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "path": "<nvidia log folder>/2026-11-28T03-37-19-00-00_c01-nemotron-3-nano-omni-30b-a3b-reasoning-user-fallback-arp-act-g1_7iDptiSvwS6AFCgFyhYtij.eval",
+      "role": "used",
+      "samples": 210,
+      "sha256": "25eaae05bdd22ef92d57b5d44b98855dd3e6c452c54142fbe5b1fd30b8cbf5ac",
+      "status": "success"
+    },
+    {
+      "cell": "nvidia/nemotron-3.5-super-vl-120b-a12b/user_fallback/arp_act/g0",
+      "model": "openai-api/nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "path": "<nvidia log folder>/2026-11-28T03-37-19-00-00_c02-nemotron-3-5-super-vl-120b-a12b-user-fallback-arp-act-g0_gAJBcGqSTeqsJyJvCNbp4V.eval",
+      "role": "used",
+      "samples": 210,
+      "sha256": "17bb735469297a82191c28e7207a8c6d7a88529c20ef6c79be7b3a589e74e2c3",
+      "status": "success"
+    },
+    {
+      "cell": "nvidia/nemotron-3.5-super-vl-120b-a12b/user_fallback/arp_act/g1",
+      "model": "openai-api/nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "path": "<nvidia log folder>/2026-11-28T03-37-19-00-00_c03-nemotron-3-5-super-vl-120b-a12b-user-fallback-arp-act-g1_oEt4fMVhrq2VWHSm46bTFM.eval",
+      "role": "used",
+      "samples": 208,
+      "sha256": "f2cceb8e317b7827690d1f8facd6030b70f7c65505666c2ad4afcd85554cba61",
+      "status": "started"
+    }
+  ],
   "logs": [
     {
       "cell": "claude/claude-haiku-5-5/tool_native/arp_act/g0",

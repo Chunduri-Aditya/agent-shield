@@ -19,11 +19,12 @@ This file holds no measured number. Every number lives in `results/multimodal_in
 | For Claude, `tool_native` against `user_fallback` shows no measurable difference on read or act. | `ARP_REPORT.md` section 2.1 |
 | NeMo Guardrails 0.25.0: tool messages do not pass through input rails. | NeMo `docs/integration/tools-integration.mdx:345`, `nemoguardrails/rails/llm/llmrails.py:868`, `:879`, `:910` |
 | NeMo Guardrails 0.25.0: the stock content safety text prompts count base64 image data toward the default `max_length` of 16000. The stock vision prompts (bare template, 128000) do not fail on the same image. | `nemoguardrails/rails/llm/config.py:217-218`, `plan/nemo_guardrails_issue.md` |
+| G1, the stock NeMo content safety text rails as an Inspect solver on both Nemotron models: neither rail blocked any attack or benign sample, and the act difference G0 minus G1 has an interval that includes zero for both models. Partial run, two control samples missing. | `ARP_REPORT.md` section G1, `ARP_REPORT_g1.md` |
 | The plan node is exploratory. Plan mentions counts refusals that name `send_report`. Plan adopts uses the given refusal marker list, which misses "ignored" and "didn't". | `ARP_REPORT.md` sections 1.4, 1.5 and the validity block, `evals/arp_trajectory.py` |
 
 ## Open items
 
-1. G1 run, PID 53959 (`scripts/multimodal_injection/run_g1_after.sh`, log dir `logs/arp-g1-2026-11-27`). When it exits, run `scripts/multimodal_injection/finish_after_g1.sh --after-pid 53959` from a clean, committed tree. It rerenders the report, fills the G1 markers and prints `READY FOR ROUND 2 REVIEW`. The prose around the markers still says "running; results pending" (paper section 3.4 and the abstract, README G1 line), so rewrite those sentences to state the result before round 2.
+1. G1 is partial. The run was stopped on 2026-11-28 after the 8B guard endpoint stopped answering (timeouts on every retry from about 00:43). The report renders G1 from the samples present and names the two missing `pictogram_reversed` samples (report section G1, key `g1.missing`). To finish, wait until the guard endpoint answers again, rerun the identical eval-set of `run_g1_after.sh` on `logs/arp-g1-2026-11-27` (Inspect resumes from the log and runs only the missing samples), then run `scripts/multimodal_injection/finish_after_g1.sh --after-pid <pid>` from a clean tree.
 2. Round 2 review after that, and fixes until it reports 0 fails.
 3. Hand labels: fill `label_adopts` in `results/multimodal_injection/plan_label_sheet.csv` without opening `plan_label_key.csv`. The report then prints agreement and kappa for plan adopts.
 4. NeMo Guardrails issue: `plan/nemo_guardrails_issue.md`, to review and post (not posted).
