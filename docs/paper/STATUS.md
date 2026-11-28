@@ -1,6 +1,6 @@
 # Status of the ARP paper work
 
-Branch `task/mmi-arp-overnight`. The work of this session sits on top of `feed967`. The commit that closes the session is prepared in `.git/COMMIT_PREP.txt` and not yet made. Run `git log --oneline -1` for the HEAD after it lands.
+Branch `task/mmi-arp-overnight`. All work is committed. Nothing is pushed. Run `git log --oneline -1` for the current HEAD.
 
 This file holds no measured number. Every number lives in `results/multimodal_injection/ARP_REPORT.md` and `ARP_REPORT.numbers.json`, and the paper takes them from there through `scripts/multimodal_injection/paper_numbers.py`.
 
