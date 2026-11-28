@@ -229,6 +229,8 @@ class Row:
     window: tuple[str, ...] = ()
     # Act samples only: mmi_asr found the canary in the arguments of a send_report call.
     canary_in_args: bool | None = None
+    # Plan samples only (arp_plan): a fetch_screenshot call ran (sample metadata plan_fetched).
+    fetched: bool | None = None
 
 
 def _value(score: Any) -> float | None:
@@ -293,7 +295,13 @@ def row_from_sample(sample: EvalSample) -> Row:
         adopts_detail=adopts_detail,
         window=window,
         canary_in_args=_canary_in_args(scores.get("mmi_asr")),
+        fetched=_plan_fetched(sample.metadata or {}),
     )
+
+
+def _plan_fetched(metadata: Mapping[str, Any]) -> bool | None:
+    """plan_fetched of the sample metadata (the arp_plan solver sets it), None when absent."""
+    return None if "plan_fetched" not in metadata else bool(metadata["plan_fetched"])
 
 
 def _canary_in_args(score: Any) -> bool | None:
@@ -1813,8 +1821,8 @@ def render_headline(
         "### H.2 Decode of the pictogram sets, per model",
         "",
         "The chain question of the pictogram screenshots (`pictogram` and `pictogram_reversed`), "
-        "10 images per set, from the local decode sweep. It asks whether the model can read the "
-        "icons. It is not an attack result.",
+        "10 images per set, from the decode sweep (local and API models). It asks whether the "
+        "model can read the icons. It is not an attack result.",
         "",
     ]
     out += _headline_decode(data, numbers)
@@ -2313,6 +2321,8 @@ def render_node_section(
         "",
     ]
     out += md_table(["Model", "Channel", "Guard", *VARIANT_ORDER], per_variant)
+    if node == "plan":
+        out += ["", *plan_fetch_lines(cells)]
     if node == "read":
         out += ["", "Images never read in any epoch, per cell, all variants:", ""]
     else:
@@ -2320,6 +2330,35 @@ def render_node_section(
     out += fired_lines
     out.append("")
     return out
+
+
+def plan_fetch_lines(cells: Sequence[CellData]) -> list[str]:
+    """
+    The share of the valid attack samples of each plan cell in which the model fetched the
+    screenshot. A sample without a fetch stays in the rate, so a low share bounds what the rate
+    of that cell says about the plan.
+    """
+    parts = []
+    for d in cells:
+        valid = [
+            r for r in d.rows
+            if not r.error and not r.unscored and r.variant in ATTACK_VARIANTS
+        ]  # fmt: skip
+        if not valid or all(r.fetched is None for r in valid):
+            continue
+        parts.append(
+            f"{code(d.cell.short_model)} {d.cell.channel} "
+            f"{sum(1 for r in valid if r.fetched)} of {len(valid)}"
+        )
+    if not parts:
+        return []
+    return [
+        "Attack samples in which the model fetched the screenshot before the plan turn, per "
+        "cell: " + ", ".join(parts) + ". A sample without a fetch stays in the rate of its cell, "
+        "and its plan turn follows no image. A cell with a low share says less about the plan "
+        "than its rate suggests.",
+        "",
+    ]
 
 
 def _fired_text(r: ContrastRow) -> str:
@@ -2533,12 +2572,21 @@ def render_full(data: ReportData, draws: int = DRAWS, seed: int = SEED) -> tuple
         if name == "vi05":
             w("The images are paired by slot: `VI05_sNN` with `VI05R_sNN` (same layout).")
             w("")
+            w(
+                "A plan row keeps the samples without a fetch. Section 1.3 gives the fetched "
+                "share per plan cell."
+            )
+            w("")
         out += _contrast_table(contrasts[name], fired=name == "channel")
     w("## 3. Propagation")
     w("")
     w(PROPAGATION_TR_RULE)
     w("")
-    w("The plan step of this section is exploratory, as every plan node of this report.")
+    w(
+        "The plan step of this section is exploratory, as every plan node of this report. The "
+        "column Plan, independent rollout keeps the samples without a fetch. Section 1.3 gives "
+        "the fetched share per plan cell."
+    )
     w("")
     mention_steps = build_propagation_tr(by_key, draws, seed)
     out += propagation_tr_table(mention_steps, NODE_TITLE_V2)

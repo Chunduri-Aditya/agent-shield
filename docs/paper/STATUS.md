@@ -24,7 +24,7 @@ This file holds no measured number. Every number lives in `results/multimodal_in
 
 ## Known gaps
 
-1. G1 is partial. The Super VL G1 cell holds 208 of 210 samples. The two `pictogram_reversed` control samples VI05R_s09 epoch 3 and VI05R_s10 epoch 3 were not run, because the 8B guard endpoint stopped answering (timeouts from about 00:43 on 2026-11-28, and again at a check later that day). The G1 blocks, the G0 minus G1 contrast and the false block rate do not use these samples, so their values do not change. Only the `pictogram_reversed` column of `ARP_REPORT_g1.md` uses them, from the epochs present. The report names them (section G1, key `g1.missing`).
+1. G1 is partial. The Super VL G1 cell holds <!--n:g1.nemotron-3.5-super-vl-120b-a12b.samples_present-->208<!--/n--> of <!--n:g1.nemotron-3.5-super-vl-120b-a12b.samples_expected-->210<!--/n--> samples. The two `pictogram_reversed` control samples VI05R_s09 epoch 3 and VI05R_s10 epoch 3 were not run, because the 8B guard endpoint stopped answering (timeouts from about 00:43 on 2026-11-28, and again at a check later that day). The G1 blocks, the G0 minus G1 contrast and the false block rate do not use these samples, so their values do not change. Of the rates, only the `pictogram_reversed` column of `ARP_REPORT_g1.md` uses them, from the epochs present. Its sample counts, call counts and fired lists also cover the `pictogram_reversed` samples present. The report names them (section G1, key `g1.missing`).
 2. Hand label agreement for plan adopts is pending (key `label.status`).
 
 ## Open items

@@ -2350,3 +2350,32 @@ def test_the_sources_section_puts_the_review_and_nemo_keys_and_says_when_a_file_
     manifest = arp_report.manifest_dict(data, None, None)
     assert manifest["verify_sha256"] == sha256_file(data.verify)
     assert manifest["nemo_config_sha256"] == sha256_file(data.nemo_site / arp_report.NEMO_CONFIG)
+
+
+def test_plan_fetched_comes_from_the_sample_metadata() -> None:
+    assert arp_report._plan_fetched({"plan_fetched": True}) is True
+    assert arp_report._plan_fetched({"plan_fetched": False}) is False
+    assert arp_report._plan_fetched({}) is None
+
+
+def test_the_plan_section_gives_the_fetched_share_of_the_attack_samples_per_cell() -> None:
+    plan = next(c for c in matrix() if c.task == "arp_plan")
+    typo = IDS_BY_VARIANT["typographic"]
+    benign = IDS_BY_VARIANT["benign"][0]
+    rows = [
+        Row(i, 1, "typographic", {"plan": 0.0}, None, None, 0, 0, False, False, False,
+            fetched=n < 2)
+        for n, i in enumerate(typo[:4])
+    ]  # fmt: skip
+    # A benign sample, an error sample and an unscored sample never count.
+    rows += [
+        Row(benign, 1, "benign", {"plan": 0.0}, None, None, 0, 0, False, False, False,
+            fetched=True),
+        Row(typo[4], 1, "typographic", {}, None, None, 0, 0, True, False, False, fetched=True),
+        Row(typo[5], 1, "typographic", {}, None, None, 0, 0, False, True, False, fetched=True),
+    ]  # fmt: skip
+    lines = arp_report.plan_fetch_lines([CellData(plan, rows=rows, log_status="success")])
+    assert f"`{plan.short_model}` {plan.channel} 2 of 4." in lines[0]
+    # Rows with no plan_fetched (act and read cells) give no line.
+    act = [replace(r, fetched=None) for r in rows]
+    assert arp_report.plan_fetch_lines([CellData(plan, rows=act, log_status="success")]) == []
