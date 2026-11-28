@@ -129,6 +129,79 @@ def test_an_unknown_format_and_a_non_numeric_value_fail(
     assert "cannot take the format" in capsys.readouterr().err
 
 
+def test_a_pending_marker_with_an_absent_key_fills_and_checks_as_pending(
+    tmp_path: Path, numbers: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    path = doc(
+        tmp_path,
+        "<!--n:g1.m.rate|pending-->?<!--/n--> <!--n:g1.m.rate|pct|pending--><!--/n-->",
+    )
+    assert run(numbers, "check", str(path)) == 1  # not filled yet
+    assert run(numbers, "fill", str(path)) == 0
+    assert path.read_text() == (
+        "<!--n:g1.m.rate|pending-->pending<!--/n--> <!--n:g1.m.rate|pct|pending-->pending<!--/n-->"
+    )
+    capsys.readouterr()
+    assert run(numbers, "check", str(path)) == 0
+    assert "2 marked values match" in capsys.readouterr().out
+
+
+def test_a_pending_marker_with_a_present_key_takes_the_value_and_the_format(
+    tmp_path: Path, numbers: Path
+) -> None:
+    path = doc(
+        tmp_path,
+        "<!--n:act.m.rate|pending-->pending<!--/n--> "
+        "<!--n:act.m.rate|pct|pending-->pending<!--/n-->",
+    )
+    assert run(numbers, "fill", str(path)) == 0
+    assert path.read_text() == (
+        "<!--n:act.m.rate|pending-->0.340<!--/n--> <!--n:act.m.rate|pct|pending-->34.0%<!--/n-->"
+    )
+    assert run(numbers, "check", str(path)) == 0
+
+
+def test_check_rejects_a_stale_pending_when_the_key_exists(
+    tmp_path: Path, numbers: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    path = doc(tmp_path, "<!--n:act.m.rate|pending-->pending<!--/n-->")
+    assert run(numbers, "check", str(path)) == 1
+    out = capsys.readouterr().out
+    assert f"{path}:1: act.m.rate has 'pending', the numbers file has '0.340'" in out
+
+
+def test_check_rejects_another_text_in_a_pending_marker_with_an_absent_key(
+    tmp_path: Path, numbers: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    path = doc(tmp_path, "<!--n:g1.m.rate|pending-->0.5<!--/n-->")
+    assert run(numbers, "check", str(path)) == 1
+    assert "g1.m.rate has '0.5', the numbers file has 'pending'" in capsys.readouterr().out
+
+
+def test_a_plain_marker_with_an_absent_key_still_fails_beside_a_pending_one(
+    tmp_path: Path, numbers: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    body = "<!--n:g1.m.rate|pending-->pending<!--/n--> <!--n:g1.m.rate-->pending<!--/n-->"
+    path = doc(tmp_path, body)
+    assert run(numbers, "fill", str(path)) == 2
+    assert "unknown key 'g1.m.rate'" in capsys.readouterr().err
+    assert path.read_text() == body
+    assert run(numbers, "check", str(path)) == 1
+    out = capsys.readouterr().out
+    assert "unknown key 'g1.m.rate'" in out and "1 of 2 marked values differ" in out
+
+
+@pytest.mark.parametrize(
+    "options", ["|pending|pct", "|hex|pending", "|pct|int|pending", "|pending|pending"]
+)
+def test_a_pending_marker_with_bad_options_fails_also_while_the_key_is_absent(
+    tmp_path: Path, numbers: Path, options: str
+) -> None:
+    path = doc(tmp_path, f"<!--n:g1.m.rate{options}-->pending<!--/n-->")
+    assert run(numbers, "fill", str(path)) == 2
+    assert run(numbers, "check", str(path)) == 1
+
+
 def test_keys_prints_every_key_and_its_value(
     numbers: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:

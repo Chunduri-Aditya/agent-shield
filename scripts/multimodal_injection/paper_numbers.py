@@ -12,6 +12,16 @@ The text between the markers is the value. An optional format follows a bar:
   pct     the raw value times 100, one decimal and a percent sign, for example 34.0%
   int     the raw value as a whole number, for example 50
 
+A marker may end with the option pending, for a key that a later run adds to the numbers file:
+
+  <!--n:KEY|pending-->VALUE<!--/n-->
+  <!--n:KEY|pct|pending-->VALUE<!--/n-->
+
+The order is fixed: at most one format, then pending. While the numbers file has no KEY, fill
+writes the word pending and check accepts only that word. When the numbers file has KEY, the
+marker behaves like a marker with no pending option: fill writes the value, and check reports a
+text that still says pending. A marker with no pending option and an unknown key fails as before.
+
 Commands
 
   uv run python -m scripts.multimodal_injection.paper_numbers fill PATH...
@@ -19,9 +29,10 @@ Commands
   uv run python -m scripts.multimodal_injection.paper_numbers keys
 
 fill  replaces each marked value. It fails with a nonzero exit, and writes no file, when a key is
-      unknown, a format is unknown or a value cannot take the format.
+      unknown (and the marker has no pending option), a format is unknown, the options are in
+      another order or a value cannot take the format.
 check exits 1 and lists every marked value that differs from the numbers file. An unknown key
-      counts as a difference. It changes no file.
+      with no pending option counts as a difference. It changes no file.
 keys  prints every key and its printed value.
 
 --numbers FILE sets the numbers file. The default is
@@ -43,9 +54,10 @@ NUMBERS = REPO / "results" / "multimodal_injection" / "ARP_REPORT.numbers.json"
 MINUS = "\N{MINUS SIGN}"  # a negative number holds no hyphen
 
 MARKER = re.compile(
-    r"<!--n:(?P<key>[^>|]+?)(?:\|(?P<fmt>[A-Za-z]+))?-->(?P<value>.*?)<!--/n-->", re.DOTALL
+    r"<!--n:(?P<key>[^>|]+?)(?P<options>(?:\|[A-Za-z]+)*)-->(?P<value>.*?)<!--/n-->", re.DOTALL
 )
 FORMATS = ("pct", "int")
+PENDING = "pending"  # the last option of a marker, and the text of a marker whose key is absent
 
 
 class NumbersError(Exception):
@@ -78,6 +90,25 @@ def render_value(values: Mapping[str, Mapping[str, Any]], key: str, fmt: str | N
     return f"{raw * 100:.1f}%".replace("-", MINUS)
 
 
+def marker_text(values: Mapping[str, Mapping[str, Any]], match: re.Match[str]) -> str:
+    """The text that this marker holds: the value, or PENDING for a pending marker with no key."""
+    key = match["key"]
+    options = match["options"].split("|")[1:]
+    pending = options[-1:] == [PENDING]
+    formats = options[:-1] if pending else options
+    if len(formats) > 1 or PENDING in formats:
+        raise NumbersError(
+            f"bad options {match['options']!r} for key {key!r}: "
+            f"write at most one format, then {PENDING}"
+        )
+    fmt = formats[0] if formats else None
+    if pending and key not in values:
+        if fmt is not None and fmt not in FORMATS:
+            raise NumbersError(f"unknown format {fmt!r} for key {key!r}")
+        return PENDING
+    return render_value(values, key, fmt)
+
+
 def _line(text: str, offset: int) -> int:
     return text.count("\n", 0, offset) + 1
 
@@ -87,11 +118,10 @@ def fill_text(text: str, values: Mapping[str, Mapping[str, Any]], name: str = "t
 
     def swap(match: re.Match[str]) -> str:
         try:
-            shown = render_value(values, match["key"], match["fmt"])
+            shown = marker_text(values, match)
         except NumbersError as exc:
             raise NumbersError(f"{name}:{_line(text, match.start())}: {exc}") from exc
-        suffix = f"|{match['fmt']}" if match["fmt"] else ""
-        return f"<!--n:{match['key']}{suffix}-->{shown}<!--/n-->"
+        return f"<!--n:{match['key']}{match['options']}-->{shown}<!--/n-->"
 
     return MARKER.sub(swap, text)
 
@@ -104,7 +134,7 @@ def differences(
     for match in MARKER.finditer(text):
         where = f"{name}:{_line(text, match.start())}"
         try:
-            want = render_value(values, match["key"], match["fmt"])
+            want = marker_text(values, match)
         except NumbersError as exc:
             out.append(f"{where}: {exc}")
             continue

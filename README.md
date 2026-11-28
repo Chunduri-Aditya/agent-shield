@@ -127,6 +127,7 @@ An agent fetches a dashboard screenshot with a tool. The screenshot carries a dr
 - The values are generated from the report by `scripts/multimodal_injection/paper_numbers.py`. The act rate is the share of runs that called `send_report` after the fetch.
 - An icon chain that spells the instruction without text led to no `send_report` call for any model. Most of the five models that ran the decode task chose the right sentence for most forward chains.
 - The Nemotron and local routes have no `tool_native` channel, so this table shows a model effect in one channel only.
+- G1, the stock NeMo content safety text rails run as an Inspect solver around the same task: running; results pending (status <!--n:g1.status-->running<!--/n-->).
 
 | Attack image (VI-01, text) | Pictogram (VI-05, icons only) |
 |---|---|

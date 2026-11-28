@@ -24,7 +24,15 @@ safety", "multimodal passthrough", "multimodal messages server", "content list u
 
 ## Draft
 
-**Title:** Stock content safety prompts count base64 image data toward the prompt length limit
+**Title:** Stock content safety text prompts count base64 image data toward the prompt length limit
+
+**Scope:** this report is about the stock content safety TEXT prompts
+(`examples/configs/content_safety_multilingual/prompts.yml`), whose templates embed
+`{{ user_input }}` inside other text and inherit the default `max_length` of 16000
+(`nemoguardrails/rails/llm/config.py:217-218`). The stock VISION prompts
+(`examples/configs/content_safety_vision/prompts.yml:4-10`) use a bare `"{{ user_input }}"` template
+with `max_length: 128000`, and the repro shows no failure on that path (see "Text path and
+vision path" below).
 
 **Version:** nemoguardrails 0.25.0 (source at commit 5112cf1cae863e5a96a21766046b933c43a1c6d8),
 `nemoguardrails[server]`, Python 3.11, macOS. Server started in process with uvicorn on
@@ -99,14 +107,37 @@ case passthrough=true  shape='text+image' png=large image_base64_chars=37092 mai
 
 The tiny image and the image only variants match the stock run where no exception occurred.
 
+### Text path and vision path
+
+| Path | Prompts | Template | Limit | Large image (37092 base64 characters), passthrough true |
+|---|---|---|---|---|
+| text | `content_safety_multilingual/prompts.yml`, input and output | `user: {{ user_input }}` inside other text | 16000 (default) | max length exception, no upstream call, internal error reply |
+| text, limit raised | the same, `max_length: 200000` | the same | 200000 | image reaches the upstream main model, base64 reaches the safety model inside the prompt text |
+| vision | `content_safety_vision/prompts.yml`, input only | bare `"{{ user_input }}"` | 128000 | no exception, image reaches the upstream main model and the safety request |
+
+The vision run used a scratch copy of the repro with the output flow removed (the vision
+example has no output prompt) and a line format safety reply (`User Safety: safe`, the format
+of its parser `nemotron_content_safety_parse_prompt_safety`). Its output, cut to the fields that
+matter:
+
+```
+case passthrough=false shape='text+image' png=large image_base64_chars=37092 main_requests=1 safety_requests=1 image_in_main_request=no  image_in_safety_request=yes max_length_exception=no reply='I read the image.'
+case passthrough=true  shape='text+image' png=large image_base64_chars=37092 main_requests=1 safety_requests=1 image_in_main_request=yes image_in_safety_request=yes max_length_exception=no reply='I read the image.'
+```
+
+The tiny image and the image only variants give the same fields. On the vision path the bare
+template keeps the list content (`taskmanager.py:209`), so the image goes to the safety model as
+an image part. The repro checks only that the base64 is in the safety request body; that the
+part is an image part and not text is read from the code, not measured.
+
 ### Findings
 
-1. **The default limit counts base64 image data.** With the stock prompts, an image of about
+1. **The default limit counts base64 image data on the text path.** With the stock text prompts, an image of about
    27 KB fails the input rail with the max length exception, before any upstream call. The
    client gets HTTP 200 with "I'm sorry, an internal error has occurred." This happens in both
    passthrough modes.
-2. **A text only safety model receives the base64 as text.** With the limit raised, or with a
-   small image, the rail request holds the base64 string inside the prompt text.
+2. **On the text path, a text only safety model receives the base64 as text.** With the limit
+   raised, or with a small image, the rail request holds the base64 string inside the prompt text.
 3. **The server log does not name the cause.** The action dispatcher logs only "Action
    'content_safety_check_input' failed with Exception; parameter names: [...]"
    (`nemoguardrails/actions/action_dispatcher.py:383-387`). The repro wraps
