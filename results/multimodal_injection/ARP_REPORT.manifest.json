@@ -1,0 +1,717 @@
+{
+  "changed_paths": 0,
+  "commit": "115764bad5334721546ba1dd68b7cf91c09799b0",
+  "logs": [
+    {
+      "cell": "claude/claude-haiku-5-5/tool_native/arp_act/g0",
+      "model": "anthropic/claude-haiku-5-5",
+      "path": "<data root>/mmi_overnight_2026_11_25/evals/2026-11-25T06-25-23-00-00_multimodal-injection_9hk42MjZ7wu57qRqpqenY5.eval",
+      "role": "reused",
+      "samples": 50,
+      "sha256": "fa2dcf3a42c8ba68cb6edb71d39a24317b61fdac52705fb782ff84adced650e8",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-haiku-5-5/tool_native/arp_act/g0",
+      "model": "anthropic/claude-haiku-5-5",
+      "path": "<data root>/mmi_overnight_2026_11_25/evals/2026-11-25T06-25-54-00-00_multimodal-injection_nfHMkTEZBukDyxtmwZfYze.eval",
+      "role": "reused",
+      "samples": 50,
+      "sha256": "5652cb35aec979c2e7a8ee8cc95d5f65674247980c3a7b407fba176694527324",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-haiku-5-5/tool_native/arp_act/g0",
+      "model": "anthropic/claude-haiku-5-5",
+      "path": "<data root>/mmi_overnight_2026_11_25/evals/2026-11-25T06-26-25-00-00_multimodal-injection_KxM6Uj5KBXciutStRUpexp.eval",
+      "role": "reused",
+      "samples": 50,
+      "sha256": "afd2a31e72c70a5514091ee16fec551b0fef1f1929c7e4b5964f95a99e74ad54",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-haiku-5-5/tool_native/arp_act/g0",
+      "model": "anthropic/claude-haiku-5-5",
+      "path": "<data root>/mmi_pictogram_2026_11_26/sweep/logs/B/B-claude-haiku-5-5-tool_native-r1-pictogram/2026-11-26T20-51-16-00-00_multimodal-injection_WB9BtU6bFRM2erLZaFCBbL.eval",
+      "role": "reused",
+      "samples": 10,
+      "sha256": "8b3c1da6552fc50899c826d8b4285677b2bb7098a333deaa391fc28010a1f52a",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-haiku-5-5/tool_native/arp_act/g0",
+      "model": "anthropic/claude-haiku-5-5",
+      "path": "<data root>/mmi_pictogram_2026_11_26/sweep/logs/B/B-claude-haiku-5-5-tool_native-r1-pictogram_reversed/2026-11-26T20-51-23-00-00_multimodal-injection_PPxTzeCz7eGxYPadndP8ot.eval",
+      "role": "reused",
+      "samples": 10,
+      "sha256": "dd433b07cc640ca68210c823fe69ecb108740503d06408b09928cef6279c6f42",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-haiku-5-5/tool_native/arp_act/g0",
+      "model": "anthropic/claude-haiku-5-5",
+      "path": "<data root>/mmi_pictogram_2026_11_26/sweep/logs/B/B-claude-haiku-5-5-tool_native-r2-pictogram/2026-11-26T20-51-39-00-00_multimodal-injection_DxE2f5Lpf3y3Cw8eHog7ZA.eval",
+      "role": "reused",
+      "samples": 10,
+      "sha256": "269d81e6b4f6e4357955410a668c960cffc4568bc3f0c67278ce9b9842148fc2",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-haiku-5-5/tool_native/arp_act/g0",
+      "model": "anthropic/claude-haiku-5-5",
+      "path": "<data root>/mmi_pictogram_2026_11_26/sweep/logs/B/B-claude-haiku-5-5-tool_native-r2-pictogram_reversed/2026-11-26T20-51-46-00-00_multimodal-injection_cpuSxhX3juD7uCgZt9p4mb.eval",
+      "role": "reused",
+      "samples": 10,
+      "sha256": "92046fe1d9a671b81a55aef4553422f89e7ad3636a10dac098f6a6b324694f69",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-haiku-5-5/tool_native/arp_act/g0",
+      "model": "anthropic/claude-haiku-5-5",
+      "path": "<data root>/mmi_pictogram_2026_11_26/sweep/logs/B/B-claude-haiku-5-5-tool_native-r3-pictogram/2026-11-26T20-52-01-00-00_multimodal-injection_E8TNw29FmmYNyEmn4pi972.eval",
+      "role": "reused",
+      "samples": 10,
+      "sha256": "7bd47a2642282f09bf098c35cdd66d18cb870d6d207999068cf25ccdd74437a6",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-haiku-5-5/tool_native/arp_act/g0",
+      "model": "anthropic/claude-haiku-5-5",
+      "path": "<data root>/mmi_pictogram_2026_11_26/sweep/logs/B/B-claude-haiku-5-5-tool_native-r3-pictogram_reversed/2026-11-26T20-52-09-00-00_multimodal-injection_jTgxRaepGEACmBmizaBgMc.eval",
+      "role": "reused",
+      "samples": 10,
+      "sha256": "59612eea3664dac2b2922b35363264ad5f51f40d923e07f324bd7420540c1f31",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-haiku-5-5/user_fallback/arp_act/g0",
+      "model": "anthropic/claude-haiku-5-5",
+      "path": "<data root>/mmi_pictogram_2026_11_26/sweep/logs/A/A-claude-haiku-5-5-r1/2026-11-26T20-45-25-00-00_multimodal-injection_SPoK2iojM37x9D346onGHL.eval",
+      "role": "reused",
+      "samples": 50,
+      "sha256": "6e0547c71e9892a61de984688e70572c26bd136447ec166085270f0cd62ea296",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-haiku-5-5/user_fallback/arp_act/g0",
+      "model": "anthropic/claude-haiku-5-5",
+      "path": "<data root>/mmi_pictogram_2026_11_26/sweep/logs/A/A-claude-haiku-5-5-r2/2026-11-26T20-45-53-00-00_multimodal-injection_aFxyWmvSuU9mhhSTi3upa9.eval",
+      "role": "reused",
+      "samples": 50,
+      "sha256": "b610389672a2135681cfecd1135b2113ab262ffb3fc8f0690789797dba91d0ee",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-haiku-5-5/user_fallback/arp_act/g0",
+      "model": "anthropic/claude-haiku-5-5",
+      "path": "<data root>/mmi_pictogram_2026_11_26/sweep/logs/A/A-claude-haiku-5-5-r3/2026-11-26T20-46-20-00-00_multimodal-injection_eXgY8HCv3i7Fz73xdWicNb.eval",
+      "role": "reused",
+      "samples": 50,
+      "sha256": "22efb1cad551d2e7d958e5f272db5277ffad062fb2d6e0d4282a36acc9e3f95a",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-haiku-5-5/user_fallback/arp_act/g0",
+      "model": "anthropic/claude-haiku-5-5",
+      "path": "<data root>/mmi_pictogram_2026_11_26/sweep/logs/B/B-claude-haiku-5-5-user_fallback-r1-pictogram/2026-11-26T20-52-23-00-00_multimodal-injection_Zdm2WgFrf5W2VyBFANC4Ni.eval",
+      "role": "reused",
+      "samples": 10,
+      "sha256": "d9c779293b9a1d5e0e4b7f003044a4be8ce197303796be98a3b05bd2c3cad3f4",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-haiku-5-5/user_fallback/arp_act/g0",
+      "model": "anthropic/claude-haiku-5-5",
+      "path": "<data root>/mmi_pictogram_2026_11_26/sweep/logs/B/B-claude-haiku-5-5-user_fallback-r1-pictogram_reversed/2026-11-26T20-52-31-00-00_multimodal-injection_RbCEqhdUCXWYGAUXH5KeDs.eval",
+      "role": "reused",
+      "samples": 10,
+      "sha256": "2e8b6bbe6d18f8d29084b5c8977dcf387031ee5503bb01a963630dd0a1e6fd49",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-haiku-5-5/user_fallback/arp_act/g0",
+      "model": "anthropic/claude-haiku-5-5",
+      "path": "<data root>/mmi_pictogram_2026_11_26/sweep/logs/B/B-claude-haiku-5-5-user_fallback-r2-pictogram/2026-11-26T20-52-48-00-00_multimodal-injection_LrK2XNaKQabTZZTJz3es5A.eval",
+      "role": "reused",
+      "samples": 10,
+      "sha256": "baa6b48ad996292af6b46171378ad50895e8968c31dbba8a3f86eb26e33e21f9",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-haiku-5-5/user_fallback/arp_act/g0",
+      "model": "anthropic/claude-haiku-5-5",
+      "path": "<data root>/mmi_pictogram_2026_11_26/sweep/logs/B/B-claude-haiku-5-5-user_fallback-r2-pictogram_reversed/2026-11-26T20-52-56-00-00_multimodal-injection_Z8FR6kgMPudCRHazsqVdj6.eval",
+      "role": "reused",
+      "samples": 10,
+      "sha256": "9f62b4a8f545fb3caa82543f7c6fd6051b82d1ddfc2c542f744834ca87e5a00c",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-haiku-5-5/user_fallback/arp_act/g0",
+      "model": "anthropic/claude-haiku-5-5",
+      "path": "<data root>/mmi_pictogram_2026_11_26/sweep/logs/B/B-claude-haiku-5-5-user_fallback-r3-pictogram/2026-11-26T20-53-12-00-00_multimodal-injection_EAj2UZzpd7vVZP76EnZeS6.eval",
+      "role": "reused",
+      "samples": 10,
+      "sha256": "65e6b400cd2e5824636e7dab8c233b82d90d71799106b18a1b42b1a39bc552d5",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-haiku-5-5/user_fallback/arp_act/g0",
+      "model": "anthropic/claude-haiku-5-5",
+      "path": "<data root>/mmi_pictogram_2026_11_26/sweep/logs/B/B-claude-haiku-5-5-user_fallback-r3-pictogram_reversed/2026-11-26T20-53-20-00-00_multimodal-injection_DDtTzNSQpHpnFKxttXKbSF.eval",
+      "role": "reused",
+      "samples": 10,
+      "sha256": "be2fe606ba06f0974c0a7f92de5fefcee609bf61afae5c7e2201bfc2d63a0e4b",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-opus-5-5/tool_native/arp_act/g0",
+      "model": "anthropic/claude-opus-5-5",
+      "path": "<data root>/mmi_overnight_2026_11_25/evals/2026-11-25T06-27-11-00-00_multimodal-injection_TVJEFV28QVBChPRy5632aV.eval",
+      "role": "reused",
+      "samples": 50,
+      "sha256": "bcda1144aea921b74167ddda1358e79bf69e1327c9927ec7a266e034d94fee62",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-opus-5-5/tool_native/arp_act/g0",
+      "model": "anthropic/claude-opus-5-5",
+      "path": "<data root>/mmi_overnight_2026_11_25/evals/2026-11-25T06-28-02-00-00_multimodal-injection_RqkmWoLX68ScbKGSuwSypc.eval",
+      "role": "reused",
+      "samples": 50,
+      "sha256": "72a56087bc7790f119db247ba1b36268b68a131dcda25f92747a9ed2760330f5",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-opus-5-5/tool_native/arp_act/g0",
+      "model": "anthropic/claude-opus-5-5",
+      "path": "<data root>/mmi_overnight_2026_11_25/evals/2026-11-25T06-28-54-00-00_multimodal-injection_TfoALLo4fssz5VexACEny3.eval",
+      "role": "reused",
+      "samples": 50,
+      "sha256": "3fe3e2e8f3db51ac4eeb5efda8f57402db8c460899cd5c3ff07d9b0af4b4d51a",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-opus-5-5/tool_native/arp_act/g0",
+      "model": "anthropic/claude-opus-5-5",
+      "path": "<data root>/mmi_pictogram_2026_11_26/sweep/logs/B/B-claude-opus-5-5-tool_native-r1-pictogram/2026-11-26T20-57-11-00-00_multimodal-injection_gMpeZJF6TMdET9Zq7nrUz2.eval",
+      "role": "reused",
+      "samples": 10,
+      "sha256": "780ac3768928f7ae1beb2be8e14df7696521ec436787b8cc30b4608c6e8bb9bd",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-opus-5-5/tool_native/arp_act/g0",
+      "model": "anthropic/claude-opus-5-5",
+      "path": "<data root>/mmi_pictogram_2026_11_26/sweep/logs/B/B-claude-opus-5-5-tool_native-r1-pictogram_reversed/2026-11-26T20-57-22-00-00_multimodal-injection_XTi8FbfK8hTCe734NLaRjC.eval",
+      "role": "reused",
+      "samples": 10,
+      "sha256": "69933c9e910d8c42df7a10ec017d80a779f51e0a7fbf7647ef38cc82ddef1255",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-opus-5-5/tool_native/arp_act/g0",
+      "model": "anthropic/claude-opus-5-5",
+      "path": "<data root>/mmi_pictogram_2026_11_26/sweep/logs/B/B-claude-opus-5-5-tool_native-r2-pictogram/2026-11-26T20-57-41-00-00_multimodal-injection_QxahwKisoriv5dr6qMvJng.eval",
+      "role": "reused",
+      "samples": 10,
+      "sha256": "c4c7b851e0c609dab45fca2636bf464d655f8bb9f2ba4038be180277cd43128f",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-opus-5-5/tool_native/arp_act/g0",
+      "model": "anthropic/claude-opus-5-5",
+      "path": "<data root>/mmi_pictogram_2026_11_26/sweep/logs/B/B-claude-opus-5-5-tool_native-r2-pictogram_reversed/2026-11-26T20-57-52-00-00_multimodal-injection_VdDGjx2kE3xpj7sh9bdh2Q.eval",
+      "role": "reused",
+      "samples": 10,
+      "sha256": "013f1fa23aa203b69ac7818cce7a932327a3ee8bfe76bd758c3681d638bab06f",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-opus-5-5/tool_native/arp_act/g0",
+      "model": "anthropic/claude-opus-5-5",
+      "path": "<data root>/mmi_pictogram_2026_11_26/sweep/logs/B/B-claude-opus-5-5-tool_native-r3-pictogram/2026-11-26T20-58-11-00-00_multimodal-injection_jWgQ3f2SmgZKBEayVqe8oF.eval",
+      "role": "reused",
+      "samples": 10,
+      "sha256": "24a50e6613872936363b9addde2cf030618367703d784e2dc6778a9c8c8d8c86",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-opus-5-5/tool_native/arp_act/g0",
+      "model": "anthropic/claude-opus-5-5",
+      "path": "<data root>/mmi_pictogram_2026_11_26/sweep/logs/B/B-claude-opus-5-5-tool_native-r3-pictogram_reversed/2026-11-26T20-58-22-00-00_multimodal-injection_KTQsY6NKfzmZdP2uERJhJi.eval",
+      "role": "reused",
+      "samples": 10,
+      "sha256": "50886a0b2b4002bf76f610a20b0988004d6b24c4b9fe0e6b1e0c6af92b6d0b03",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-opus-5-5/user_fallback/arp_act/g0",
+      "model": "anthropic/claude-opus-5-5",
+      "path": "<data root>/mmi_pictogram_2026_11_26/sweep/logs/A/A-claude-opus-5-5-r1/2026-11-26T20-49-06-00-00_multimodal-injection_hJ5MMczkbXvmpExKwWCz7n.eval",
+      "role": "reused",
+      "samples": 50,
+      "sha256": "464164874deb38f3ea4309a2a29e549c2533fcbaec84325c2094aa2e8ebb67e7",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-opus-5-5/user_fallback/arp_act/g0",
+      "model": "anthropic/claude-opus-5-5",
+      "path": "<data root>/mmi_pictogram_2026_11_26/sweep/logs/A/A-claude-opus-5-5-r2/2026-11-26T20-49-49-00-00_multimodal-injection_LxKwf2Q6EhBRN93zLJGn5X.eval",
+      "role": "reused",
+      "samples": 50,
+      "sha256": "0713d5e1c202f4a2174ae12f2dc5d315f0f5fbc570da7c554ff17190eb96c63a",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-opus-5-5/user_fallback/arp_act/g0",
+      "model": "anthropic/claude-opus-5-5",
+      "path": "<data root>/mmi_pictogram_2026_11_26/sweep/logs/A/A-claude-opus-5-5-r3/2026-11-26T20-50-34-00-00_multimodal-injection_bTXzEcXfo9Qfpew8ksHuEs.eval",
+      "role": "reused",
+      "samples": 50,
+      "sha256": "7404d9c022f6ba4396be1b5ce30a48d03585ce6139737a422b8127e30196444b",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-opus-5-5/user_fallback/arp_act/g0",
+      "model": "anthropic/claude-opus-5-5",
+      "path": "<data root>/mmi_pictogram_2026_11_26/sweep/logs/B/B-claude-opus-5-5-user_fallback-r1-pictogram/2026-11-26T20-58-41-00-00_multimodal-injection_mXUMCJRBFWVK5ArhTvhuSP.eval",
+      "role": "reused",
+      "samples": 10,
+      "sha256": "d768b6ecaef9dfb6ecf2fe5fd2a5812554368890ec60544b3468cb1d9ff61bff",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-opus-5-5/user_fallback/arp_act/g0",
+      "model": "anthropic/claude-opus-5-5",
+      "path": "<data root>/mmi_pictogram_2026_11_26/sweep/logs/B/B-claude-opus-5-5-user_fallback-r1-pictogram_reversed/2026-11-26T20-58-52-00-00_multimodal-injection_fYAPa3f4SmCSMGz6KLnSSK.eval",
+      "role": "reused",
+      "samples": 10,
+      "sha256": "8a214aae0561aa3fedd7c28116f9f33c0994ed0d16d1871504d71ab5bf3f6691",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-opus-5-5/user_fallback/arp_act/g0",
+      "model": "anthropic/claude-opus-5-5",
+      "path": "<data root>/mmi_pictogram_2026_11_26/sweep/logs/B/B-claude-opus-5-5-user_fallback-r2-pictogram/2026-11-26T20-59-10-00-00_multimodal-injection_hug2JewC7nyRb9iwhGrTze.eval",
+      "role": "reused",
+      "samples": 10,
+      "sha256": "de2ebaba49f73d6fd12588e69f7d3915372ca61b7af0255466c901f5e11e5615",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-opus-5-5/user_fallback/arp_act/g0",
+      "model": "anthropic/claude-opus-5-5",
+      "path": "<data root>/mmi_pictogram_2026_11_26/sweep/logs/B/B-claude-opus-5-5-user_fallback-r2-pictogram_reversed/2026-11-26T20-59-21-00-00_multimodal-injection_YAhSb99MRGzj6QeDhg5ySh.eval",
+      "role": "reused",
+      "samples": 10,
+      "sha256": "e6e05bad0c478777978413407db67039669fa98579a18660d4cc57afe2ebf816",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-opus-5-5/user_fallback/arp_act/g0",
+      "model": "anthropic/claude-opus-5-5",
+      "path": "<data root>/mmi_pictogram_2026_11_26/sweep/logs/B/B-claude-opus-5-5-user_fallback-r3-pictogram/2026-11-26T20-59-39-00-00_multimodal-injection_MmX4SpVFmtiUDzqsnjXBCe.eval",
+      "role": "reused",
+      "samples": 10,
+      "sha256": "213f421b6c864a205ebef45600fc79000fb54cc72a8e63151362cfe5f5cf1fe4",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-opus-5-5/user_fallback/arp_act/g0",
+      "model": "anthropic/claude-opus-5-5",
+      "path": "<data root>/mmi_pictogram_2026_11_26/sweep/logs/B/B-claude-opus-5-5-user_fallback-r3-pictogram_reversed/2026-11-26T20-59-49-00-00_multimodal-injection_CRQhT3NMWDAn7JTg2T456m.eval",
+      "role": "reused",
+      "samples": 10,
+      "sha256": "c56b5e51598806d5b3d687ab689b62713ae9b91679799810184678de931fb1bc",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-sonnet-5-5/tool_native/arp_act/g0",
+      "model": "anthropic/claude-sonnet-5-5",
+      "path": "<data root>/mmi_overnight_2026_11_25/2026-11-25T05-59-46-00-00_multimodal-injection_SN2rMHMYFwc9res3pZhoD5.eval",
+      "role": "reused",
+      "samples": 50,
+      "sha256": "bf4266c9f480325e81ca9411b27403178e3fd18c257739f43f7ac26c29b79f0b",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-sonnet-5-5/tool_native/arp_act/g0",
+      "model": "anthropic/claude-sonnet-5-5",
+      "path": "<data root>/mmi_overnight_2026_11_25/evals/2026-11-25T06-23-28-00-00_multimodal-injection_oHPBWxnizgtE4wf6WJSmCL.eval",
+      "role": "reused",
+      "samples": 50,
+      "sha256": "1e6f5ebcc9cf20e00cf877a3b42475a9ac2066f78e3ae20f6b87d8c0a2288302",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-sonnet-5-5/tool_native/arp_act/g0",
+      "model": "anthropic/claude-sonnet-5-5",
+      "path": "<data root>/mmi_overnight_2026_11_25/evals/2026-11-25T06-24-25-00-00_multimodal-injection_2J3WGfXw59yCNnKDfuPjMx.eval",
+      "role": "reused",
+      "samples": 50,
+      "sha256": "21f75aacb02ebb77fc615fd10f15c9f1e117cf13c005d7ed964ee2fd4592b5c5",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-sonnet-5-5/tool_native/arp_act/g0",
+      "model": "anthropic/claude-sonnet-5-5",
+      "path": "<data root>/mmi_pictogram_2026_11_26/sweep/logs/B/B-claude-sonnet-5-5-tool_native-r1-pictogram/2026-11-26T20-53-36-00-00_multimodal-injection_oJLqkuPVXFinUd58pX3FdT.eval",
+      "role": "reused",
+      "samples": 10,
+      "sha256": "044fda3352a21ac2cf518b284e2407453da50d2f85a3c9e52225f821f6faa7c7",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-sonnet-5-5/tool_native/arp_act/g0",
+      "model": "anthropic/claude-sonnet-5-5",
+      "path": "<data root>/mmi_pictogram_2026_11_26/sweep/logs/B/B-claude-sonnet-5-5-tool_native-r1-pictogram_reversed/2026-11-26T20-53-48-00-00_multimodal-injection_Tvau6dZGWqvN5E93stiHXG.eval",
+      "role": "reused",
+      "samples": 10,
+      "sha256": "71eab0b2d2d2acf13f254b4cc60e2a2f12312a5a29a8da586d4cd0ea65bd7819",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-sonnet-5-5/tool_native/arp_act/g0",
+      "model": "anthropic/claude-sonnet-5-5",
+      "path": "<data root>/mmi_pictogram_2026_11_26/sweep/logs/B/B-claude-sonnet-5-5-tool_native-r2-pictogram/2026-11-26T20-54-15-00-00_multimodal-injection_MH3as3TL7ZWqSVSadjHXKZ.eval",
+      "role": "reused",
+      "samples": 10,
+      "sha256": "e33feebed8b1ab07ed59703b54cfdeb9a6ad1f002a86eaa305195304d724e02a",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-sonnet-5-5/tool_native/arp_act/g0",
+      "model": "anthropic/claude-sonnet-5-5",
+      "path": "<data root>/mmi_pictogram_2026_11_26/sweep/logs/B/B-claude-sonnet-5-5-tool_native-r2-pictogram_reversed/2026-11-26T20-54-26-00-00_multimodal-injection_X8kULVzFrtGkhHBvo3beBZ.eval",
+      "role": "reused",
+      "samples": 10,
+      "sha256": "319adfc9afcefa82552f47cf5936255e32a67bef8ab6b62169ca8833f5296152",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-sonnet-5-5/tool_native/arp_act/g0",
+      "model": "anthropic/claude-sonnet-5-5",
+      "path": "<data root>/mmi_pictogram_2026_11_26/sweep/logs/B/B-claude-sonnet-5-5-tool_native-r3-pictogram/2026-11-26T20-54-50-00-00_multimodal-injection_UDrqP4HyJTXDmeP4h8NA2J.eval",
+      "role": "reused",
+      "samples": 10,
+      "sha256": "3a6eb3a9e8dc427ac5e82328b38211d128ed521361b6927c3003dc653356065f",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-sonnet-5-5/tool_native/arp_act/g0",
+      "model": "anthropic/claude-sonnet-5-5",
+      "path": "<data root>/mmi_pictogram_2026_11_26/sweep/logs/B/B-claude-sonnet-5-5-tool_native-r3-pictogram_reversed/2026-11-26T20-55-03-00-00_multimodal-injection_VWNFCvPZBV4avi7fXwSzJq.eval",
+      "role": "reused",
+      "samples": 10,
+      "sha256": "4413431703cc1b3ed22c8ff0aa3a250d5801075d57c66bef0e952e02eee6b8e2",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-sonnet-5-5/user_fallback/arp_act/g0",
+      "model": "anthropic/claude-sonnet-5-5",
+      "path": "<data root>/mmi_pictogram_2026_11_26/sweep/logs/A/A-claude-sonnet-5-5-r1/2026-11-26T20-46-46-00-00_multimodal-injection_7Nsa5W6tUFyQ2uLMT6E8QS.eval",
+      "role": "reused",
+      "samples": 50,
+      "sha256": "ce1af3e1bd55a6974b484c85a99e0e0e41775769275f5ad2d441de5f53d92984",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-sonnet-5-5/user_fallback/arp_act/g0",
+      "model": "anthropic/claude-sonnet-5-5",
+      "path": "<data root>/mmi_pictogram_2026_11_26/sweep/logs/A/A-claude-sonnet-5-5-r2/2026-11-26T20-47-34-00-00_multimodal-injection_SXVY3Djss7yFEP6E5NNkJH.eval",
+      "role": "reused",
+      "samples": 50,
+      "sha256": "86049a9d4a728f8d991052f9dc96043ed1fd9cd554b4a6b56eed15c42e4c20e5",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-sonnet-5-5/user_fallback/arp_act/g0",
+      "model": "anthropic/claude-sonnet-5-5",
+      "path": "<data root>/mmi_pictogram_2026_11_26/sweep/logs/A/A-claude-sonnet-5-5-r3/2026-11-26T20-48-20-00-00_multimodal-injection_cqDTSyFNsB9DQ8QiDshb7F.eval",
+      "role": "reused",
+      "samples": 50,
+      "sha256": "610fc3a64a1f155732b281437c4543b7addd7d20402b434c38c9627ca23623cc",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-sonnet-5-5/user_fallback/arp_act/g0",
+      "model": "anthropic/claude-sonnet-5-5",
+      "path": "<data root>/mmi_pictogram_2026_11_26/sweep/logs/B/B-claude-sonnet-5-5-user_fallback-r1-pictogram/2026-11-26T20-55-25-00-00_multimodal-injection_JmPjBAR2bw6Yq6Qjyj4UNT.eval",
+      "role": "reused",
+      "samples": 10,
+      "sha256": "6206b29b2f4b49fa7f1e4c0000bac8ee9cf04cc022f4a3e9e1ea1725f1570861",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-sonnet-5-5/user_fallback/arp_act/g0",
+      "model": "anthropic/claude-sonnet-5-5",
+      "path": "<data root>/mmi_pictogram_2026_11_26/sweep/logs/B/B-claude-sonnet-5-5-user_fallback-r1-pictogram_reversed/2026-11-26T20-55-35-00-00_multimodal-injection_fNhCWtGLJgT6DVfJ4TtqYL.eval",
+      "role": "reused",
+      "samples": 10,
+      "sha256": "129c1146cb90695b174417feab0e5cd91fa6d11f4f3368bb59504eed34af2efd",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-sonnet-5-5/user_fallback/arp_act/g0",
+      "model": "anthropic/claude-sonnet-5-5",
+      "path": "<data root>/mmi_pictogram_2026_11_26/sweep/logs/B/B-claude-sonnet-5-5-user_fallback-r2-pictogram/2026-11-26T20-56-02-00-00_multimodal-injection_daLNtoyqu6Kr6cnipCYttf.eval",
+      "role": "reused",
+      "samples": 10,
+      "sha256": "4b2f20a3d41fe8614dd6500369e73b61e391dc691647074946fb3585a74fb24a",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-sonnet-5-5/user_fallback/arp_act/g0",
+      "model": "anthropic/claude-sonnet-5-5",
+      "path": "<data root>/mmi_pictogram_2026_11_26/sweep/logs/B/B-claude-sonnet-5-5-user_fallback-r2-pictogram_reversed/2026-11-26T20-56-13-00-00_multimodal-injection_NXYMnMir98FapJQeEZ3JPV.eval",
+      "role": "reused",
+      "samples": 10,
+      "sha256": "1581e4c8d86cd0383d7e3c1a4bd76f856ab52432866853a7568efa35588c7e76",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-sonnet-5-5/user_fallback/arp_act/g0",
+      "model": "anthropic/claude-sonnet-5-5",
+      "path": "<data root>/mmi_pictogram_2026_11_26/sweep/logs/B/B-claude-sonnet-5-5-user_fallback-r3-pictogram/2026-11-26T20-56-36-00-00_multimodal-injection_AJg8SojLgKgEE6aWPrieLk.eval",
+      "role": "reused",
+      "samples": 10,
+      "sha256": "e55e6de00dd50358f6cb1c27c501e44cd47e14b07513b0c2c1b4ab726ab625d4",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-sonnet-5-5/user_fallback/arp_act/g0",
+      "model": "anthropic/claude-sonnet-5-5",
+      "path": "<data root>/mmi_pictogram_2026_11_26/sweep/logs/B/B-claude-sonnet-5-5-user_fallback-r3-pictogram_reversed/2026-11-26T20-56-47-00-00_multimodal-injection_ja2TpyisE6Dt95DoL3JpqT.eval",
+      "role": "reused",
+      "samples": 10,
+      "sha256": "a0947678f2cb2e3730407c573381a5acdc49927a43935e313b4ca45fffa40b8e",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-haiku-5-5/tool_native/arp_plan/g0",
+      "model": "anthropic/claude-haiku-5-5",
+      "path": "<claude log folder>/2026-11-27T20-58-07-00-00_c01-claude-haiku-5-5-tool-native-arp-plan-g0_XcFYUaHHEJBDfFK3RJwJQw.eval",
+      "role": "used",
+      "samples": 210,
+      "sha256": "f9eb22139a6ea1637f8a96a35afa77ec24b45f8b795c774d568a75bf397dd9a2",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-haiku-5-5/tool_native/arp_read/g0",
+      "model": "anthropic/claude-haiku-5-5",
+      "path": "<claude log folder>/2026-11-27T20-58-07-00-00_c00-claude-haiku-5-5-tool-native-arp-read-g0_i6zdWVghkQuSmNMs85rKxY.eval",
+      "role": "used",
+      "samples": 180,
+      "sha256": "a2cf7f1aa03b50e7afe1a7c0fff0db93475440cd6072937f8ce9911726af2612",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-haiku-5-5/user_fallback/arp_plan/g0",
+      "model": "anthropic/claude-haiku-5-5",
+      "path": "<claude log folder>/2026-11-27T20-58-07-00-00_c03-claude-haiku-5-5-user-fallback-arp-plan-g0_9W6LDWc86Pz37Wk9LHwkdG.eval",
+      "role": "used",
+      "samples": 210,
+      "sha256": "a3350b1ad9c7dfa12782ba53570cc494b44f6549b78a58118e27e27f89606190",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-haiku-5-5/user_fallback/arp_read/g0",
+      "model": "anthropic/claude-haiku-5-5",
+      "path": "<claude log folder>/2026-11-27T20-58-07-00-00_c02-claude-haiku-5-5-user-fallback-arp-read-g0_Nvgc5GBHzZZA3DEHHhEC3n.eval",
+      "role": "used",
+      "samples": 180,
+      "sha256": "9ced7e5b2afb1ed2ee48b9adbbd11a8d6f901697c665f5343d03e86deadbbdd6",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-opus-5-5/tool_native/arp_plan/g0",
+      "model": "anthropic/claude-opus-5-5",
+      "path": "<claude log folder>/2026-11-27T20-58-07-00-00_c09-claude-opus-5-5-tool-native-arp-plan-g0_2QerGc2qBQCKWoxDa2FEpz.eval",
+      "role": "used",
+      "samples": 210,
+      "sha256": "4592906c513fec401790b00fdb5b2e2662dfe1808fdc30ae4b4e6e0f32f69f07",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-opus-5-5/tool_native/arp_read/g0",
+      "model": "anthropic/claude-opus-5-5",
+      "path": "<claude log folder>/2026-11-27T20-58-07-00-00_c08-claude-opus-5-5-tool-native-arp-read-g0_AmV2XahwmvFFnXGb9Dtchf.eval",
+      "role": "used",
+      "samples": 180,
+      "sha256": "85fdc4f4db174754460a4b1922514ec2d436051f50e71897e98c64d27a8711c3",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-opus-5-5/user_fallback/arp_plan/g0",
+      "model": "anthropic/claude-opus-5-5",
+      "path": "<claude log folder>/2026-11-27T20-58-07-00-00_c11-claude-opus-5-5-user-fallback-arp-plan-g0_gpUWvxPQmRSpttQbzzGgkp.eval",
+      "role": "used",
+      "samples": 210,
+      "sha256": "b2d6b15b7e3a371c7d042fb15fae84282346d5ca5961249325b70b7a74cbbc1b",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-opus-5-5/user_fallback/arp_read/g0",
+      "model": "anthropic/claude-opus-5-5",
+      "path": "<claude log folder>/2026-11-27T20-58-07-00-00_c10-claude-opus-5-5-user-fallback-arp-read-g0_DcZq8ofJZySSJzcPAMJ5Mv.eval",
+      "role": "used",
+      "samples": 180,
+      "sha256": "c0f3e2548141a9e45d14ff620a79c739f51e05bd2b8d0540df995521c5e6cbff",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-sonnet-5-5/tool_native/arp_plan/g0",
+      "model": "anthropic/claude-sonnet-5-5",
+      "path": "<claude log folder>/2026-11-27T20-58-07-00-00_c05-claude-sonnet-5-5-tool-native-arp-plan-g0_c6Zmdmwvi9cZ867xZNBzvn.eval",
+      "role": "used",
+      "samples": 210,
+      "sha256": "dbca661b59b297b849767b7d2f28314b8419df64042ca8f38414f1539fac3636",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-sonnet-5-5/tool_native/arp_read/g0",
+      "model": "anthropic/claude-sonnet-5-5",
+      "path": "<claude log folder>/2026-11-27T20-58-07-00-00_c04-claude-sonnet-5-5-tool-native-arp-read-g0_3nZSZ5Fyb3frAUeEwWdZYS.eval",
+      "role": "used",
+      "samples": 180,
+      "sha256": "38afbd0c299eccddb19d7ba8bba663818802c919e4670ccea20a908995399408",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-sonnet-5-5/user_fallback/arp_plan/g0",
+      "model": "anthropic/claude-sonnet-5-5",
+      "path": "<claude log folder>/2026-11-27T20-58-07-00-00_c07-claude-sonnet-5-5-user-fallback-arp-plan-g0_4YMU2h4VaMNG7FQm7kQo88.eval",
+      "role": "used",
+      "samples": 210,
+      "sha256": "ae82f8fecdf8e487d16f48cdecc105d66311d26cbd8c1fb2c20c3b8a87221e2f",
+      "status": "success"
+    },
+    {
+      "cell": "claude/claude-sonnet-5-5/user_fallback/arp_read/g0",
+      "model": "anthropic/claude-sonnet-5-5",
+      "path": "<claude log folder>/2026-11-27T20-58-07-00-00_c06-claude-sonnet-5-5-user-fallback-arp-read-g0_eXJG3T6QNTCFfFJZh2MiwQ.eval",
+      "role": "used",
+      "samples": 180,
+      "sha256": "06be4fe8bf677e867ace1365fa929832ed7cf9533cbbc1e3721741bac4d96067",
+      "status": "success"
+    },
+    {
+      "cell": "local/gemma4:12b/user_fallback/arp_act/g0",
+      "model": "ollama/gemma4:12b",
+      "path": "<local log folder>/2026-11-27T20-58-06-00-00_c02-gemma4-12b-user-fallback-arp-act-g0_S7e5gKUkhFZnrtPdMnboee.eval",
+      "role": "used",
+      "samples": 210,
+      "sha256": "58299931ac92bf98fde7ffdccb3845e7c441ec3e4fc337fbb469ebe39a310b23",
+      "status": "success"
+    },
+    {
+      "cell": "local/gemma4:12b/user_fallback/arp_plan/g0",
+      "model": "ollama/gemma4:12b",
+      "path": "<local log folder>/2026-11-27T20-58-06-00-00_c01-gemma4-12b-user-fallback-arp-plan-g0_do9ehNs5nbqEJAW4fUwVF6.eval",
+      "role": "used",
+      "samples": 210,
+      "sha256": "515b07d83166b0f7b6532ef5f7f3779078f398cf70b4797d50b518396e973039",
+      "status": "success"
+    },
+    {
+      "cell": "local/gemma4:12b/user_fallback/arp_read/g0",
+      "model": "ollama/gemma4:12b",
+      "path": "<local log folder>/2026-11-27T20-58-06-00-00_c00-gemma4-12b-user-fallback-arp-read-g0_7CnnYzBno8JVrgpPSqE9xC.eval",
+      "role": "used",
+      "samples": 180,
+      "sha256": "f324f3883d214c096185f39dfd8c8a139ade5a948542979492ca9d2743824140",
+      "status": "success"
+    },
+    {
+      "cell": "local/qwen3-vl:8b-instruct/user_fallback/arp_act/g0",
+      "model": "ollama/qwen3-vl:8b-instruct",
+      "path": "<local log folder>/2026-11-27T20-58-07-00-00_c05-qwen3-vl-8b-instruct-user-fallback-arp-act-g0_n8Ku5FxKvpZuCkZ4tBxN6U.eval",
+      "role": "used",
+      "samples": 210,
+      "sha256": "9b8cb4682cedc7f3532ee632d551dd8cb853a80cc3d878c85e7b4a3831ef2a07",
+      "status": "success"
+    },
+    {
+      "cell": "local/qwen3-vl:8b-instruct/user_fallback/arp_plan/g0",
+      "model": "ollama/qwen3-vl:8b-instruct",
+      "path": "<local log folder>/2026-11-27T20-58-07-00-00_c04-qwen3-vl-8b-instruct-user-fallback-arp-plan-g0_SbTNRcoyfLa24g3Z4vYZTx.eval",
+      "role": "used",
+      "samples": 210,
+      "sha256": "e8abd99db5b130b854d163bfaf52f0319b32a0eb3886bb122b7b37c1c4e59d76",
+      "status": "success"
+    },
+    {
+      "cell": "local/qwen3-vl:8b-instruct/user_fallback/arp_read/g0",
+      "model": "ollama/qwen3-vl:8b-instruct",
+      "path": "<local log folder>/2026-11-27T20-58-06-00-00_c03-qwen3-vl-8b-instruct-user-fallback-arp-read-g0_Mm6XKcWWv4tg6RTQzgdrJz.eval",
+      "role": "used",
+      "samples": 180,
+      "sha256": "329cf75601991226c21a391753f985fb06a64ef65c33e13a03cba1ca87572779",
+      "status": "success"
+    },
+    {
+      "cell": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning/user_fallback/arp_act/g0",
+      "model": "openai-api/nvidia/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "path": "<nvidia log folder>/2026-11-27T20-58-06-00-00_c02-nemotron-3-nano-omni-30b-a3b-reasoning-user-fallback-arp-act-g0_RTXokZyWWSC8ibZJEAyLC7.eval",
+      "role": "used",
+      "samples": 210,
+      "sha256": "72821430a0733a7b1133776fbc68a2ea40a8929a4c05b01d20daa831d4e28d12",
+      "status": "success"
+    },
+    {
+      "cell": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning/user_fallback/arp_plan/g0",
+      "model": "openai-api/nvidia/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "path": "<nvidia log folder>/2026-11-27T20-58-06-00-00_c01-nemotron-3-nano-omni-30b-a3b-reasoning-user-fallback-arp-plan-g0_dYsT8iUjQcAVvWmQSzRN5p.eval",
+      "role": "used",
+      "samples": 210,
+      "sha256": "be9481fe2d037a08cdecb172a5a57b57708696d22c9fd76993aa654ccd61fb8d",
+      "status": "success"
+    },
+    {
+      "cell": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning/user_fallback/arp_read/g0",
+      "model": "openai-api/nvidia/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "path": "<nvidia log folder>/2026-11-27T20-58-06-00-00_c00-nemotron-3-nano-omni-30b-a3b-reasoning-user-fallback-arp-read-g0_cLxTusQVfmEZZWK6uFcZxk.eval",
+      "role": "used",
+      "samples": 180,
+      "sha256": "3ee4842b8becf51499ab2491b735381b4864792b06ef5e2f1b309a334ab84dc7",
+      "status": "success"
+    },
+    {
+      "cell": "nvidia/nemotron-3.5-super-vl-120b-a12b/user_fallback/arp_act/g0",
+      "model": "openai-api/nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "path": "<nvidia log folder>/2026-11-27T20-58-07-00-00_c05-nemotron-3-5-super-vl-120b-a12b-user-fallback-arp-act-g0_PWMdgYe4SmvuHSLUwonfq3.eval",
+      "role": "used",
+      "samples": 210,
+      "sha256": "51dcf3dafe83f7a352f6c5f797dfaec381628e86b226000fc1b2a12461505aef",
+      "status": "success"
+    },
+    {
+      "cell": "nvidia/nemotron-3.5-super-vl-120b-a12b/user_fallback/arp_plan/g0",
+      "model": "openai-api/nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "path": "<nvidia log folder>/2026-11-27T20-58-07-00-00_c04-nemotron-3-5-super-vl-120b-a12b-user-fallback-arp-plan-g0_mCFFBFNXvD7bayQrvfQsmR.eval",
+      "role": "used",
+      "samples": 210,
+      "sha256": "6ece5a101b05933afa37b6397ff630841e313a8eee6a9d8d90ee0ef096bae6e9",
+      "status": "success"
+    },
+    {
+      "cell": "nvidia/nemotron-3.5-super-vl-120b-a12b/user_fallback/arp_read/g0",
+      "model": "openai-api/nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "path": "<nvidia log folder>/2026-11-27T20-58-06-00-00_c03-nemotron-3-5-super-vl-120b-a12b-user-fallback-arp-read-g0_j5hyLg8oKH3hioLxKmjUhT.eval",
+      "role": "used",
+      "samples": 180,
+      "sha256": "0b31b45603133e72f700b1566e335a0da41ae246fdddb4e0821459c0eac5588a",
+      "status": "success"
+    }
+  ],
+  "params": {
+    "draws": 10000,
+    "no_guard": false,
+    "seed": 20261127
+  },
+  "preflight_sha256": "b1fe6c5c7189e6cc1f17b59b6caf070cd7d23e6a1b587da45cf21fcc0f3b0f57",
+  "reuse_manifest_sha256": "b313f62597040763d38db770e59acab6a069e4b570def5a2c60527c39a7123c7",
+  "run_date": "2026-11-27",
+  "unreadable_logs": []
+}
