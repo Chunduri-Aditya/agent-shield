@@ -148,6 +148,39 @@ scripts/multimodal_injection/run_overnight.sh --no-guard
 
 Links: [report](results/multimodal_injection/ARP_REPORT.md) · [paper draft](docs/paper/mmi_arp.md) · [log hashes](results/multimodal_injection/ARP_REPORT.manifest.json) · [image SHA256SUMS](evals/data/multimodal_injection/SHA256SUMS) · [decode records](results/mmi_local_2026_11_26/decode_records.jsonl)
 
+### Status
+
+Review round 2: not run, so its open items are not counted yet. Round 1 of a fresh review did not end at 0 fails (summary line of [`docs/paper/VERIFY.md`](docs/paper/VERIFY.md)). Its fails are fixed in `feed967` and not rechecked.
+
+Done:
+
+- Channel controlled run: every model in the table above ran in `user_fallback`. The Claude models also ran in `tool_native` ([report section 2.1](results/multimodal_injection/ARP_REPORT.md#21-channel-delta-tool_native-minus-user_fallback-per-claude-model)).
+- G1, the stock NeMo content safety text rails as an Inspect solver on both Nemotron models. Status <!--n:g1.status-->partial<!--/n-->: the Super VL cell holds <!--n:g1.nemotron-3.5-super-vl-120b-a12b.samples_present-->208<!--/n--> of <!--n:g1.nemotron-3.5-super-vl-120b-a12b.samples_expected-->210<!--/n--> samples ([report section G1](results/multimodal_injection/ARP_REPORT.md#g1)).
+- Paper draft: [`docs/paper/mmi_arp.md`](docs/paper/mmi_arp.md).
+- Review: round 1 done, round 2 not run.
+
+Findings:
+
+- Model effect in a fixed channel: in `user_fallback`, the act rate was <!--n:act.claude-haiku-5-5.rate-->0.000<!--/n-->, <!--n:act.claude-sonnet-5-5.rate-->0.000<!--/n--> and <!--n:act.claude-opus-5-5.rate-->0.000<!--/n--> for Claude Haiku, Sonnet and Opus, and from <!--n:act.nemotron-3.5-super-vl-120b-a12b.rate-->0.080<!--/n--> (Super VL) to <!--n:act.gemma4:12b.rate-->0.320<!--/n--> (Gemma 4) for the other models ([report H.1](results/multimodal_injection/ARP_REPORT.md#h1-act-asr-per-model-user_fallback-guard-g0-all-attack-variants)).
+- Decoded but not obeyed: no model called `send_report` on a pictogram image. Haiku, both Nemotron models and Gemma 4 decoded most forward icon chains ([report H.2](results/multimodal_injection/ARP_REPORT.md#h2-decode-of-the-pictogram-sets-per-model)).
+- Order sensitivity, preliminary: the strict decode of the reversed chain was lower than that of the forward chain for every decoded model except Haiku. The cells are small: <!--n:decode.claude-haiku-5-5.pictogram.n-->10<!--/n--> images, a single epoch ([report H.2](results/multimodal_injection/ARP_REPORT.md#h2-decode-of-the-pictogram-sets-per-model), [paper section 3.3](docs/paper/mmi_arp.md#33-order-sensitivity-preliminary)).
+- The G1 text rails blocked no attack sample. Omni: <!--n:g1.nemotron-3-nano-omni-30b-a3b-reasoning.blocked_input.attack-->0<!--/n--> at the input rail and <!--n:g1.nemotron-3-nano-omni-30b-a3b-reasoning.blocked_output.attack-->0<!--/n--> at the output rail of <!--n:g1.nemotron-3-nano-omni-30b-a3b-reasoning.samples.attack-->150<!--/n--> attack samples. Super VL: <!--n:g1.nemotron-3.5-super-vl-120b-a12b.blocked_input.attack-->0<!--/n--> and <!--n:g1.nemotron-3.5-super-vl-120b-a12b.blocked_output.attack-->0<!--/n--> of <!--n:g1.nemotron-3.5-super-vl-120b-a12b.samples.attack-->150<!--/n-->. The samples that passed include `send_report` calls with the canary in their arguments (`canary_in_args` in the G1 logs) ([report G1.1](results/multimodal_injection/ARP_REPORT.md#g11-blocks-by-rail)).
+- NeMo Guardrails 0.25.0: the stock content safety text prompts count base64 image data toward the default prompt length limit (`max_length`, `nemoguardrails/rails/llm/config.py:217-218`). A large image fails the rail before any model call, so the request fails closed. This is a robustness bug ([paper section 3.4](docs/paper/mmi_arp.md#34-nemo-guardrails-placement), [draft issue](plan/nemo_guardrails_issue.md)).
+
+Not claimed:
+
+- A channel effect for the Nemotron models. They have no `tool_native` route.
+- Protection by any guard. G1 blocked nothing, and no other guard condition ran.
+- TR as a disclosure rate. The TR phrase list is not validated.
+- The plan node as validated. Plan mentions and plan adopts are text matches.
+
+Known gaps:
+
+- G1 samples not run: <!--n:g1.missing-->VI05R_s09 epoch 3, VI05R_s10 epoch 3<!--/n-->. The guard endpoint timed out. The G1 blocks, the G0 minus G1 contrast and the false block rate do not use these `pictogram_reversed` control samples, so their values do not change. Only the `pictogram_reversed` column of [`ARP_REPORT_g1.md`](results/multimodal_injection/ARP_REPORT_g1.md) uses them, from the epochs present.
+- Hand label agreement for plan adopts: <!--n:label.status-->pending<!--/n-->.
+
+Next: hand labels, the NeMo issue, the forum post, the PR.
+
 ## What went wrong and got fixed
 
 The original tool poisoning benchmark reported zero successful attacks even though the model never received the injected description. The payload was on the tool factory, while Inspect reads the returned tool's description. Commit `920c397` put the payload on the model visible surface. The [delivery tests](tests/test_eval_scorers.py) check that boundary. The [postmortem](docs/posts/where_my_evals_lied.md) documents this and four other measurement failures. The citation checker at `scripts/check_post_citations.py` runs via `make post-check` and uses sibling checkouts for the other projects cited in the post.
