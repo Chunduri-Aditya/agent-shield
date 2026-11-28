@@ -347,8 +347,8 @@
       "value": 0.5
     },
     "commit": {
-      "text": "5325a0562d6a5c8ed370078301ff74fe946e14ec",
-      "value": "5325a0562d6a5c8ed370078301ff74fe946e14ec"
+      "text": "8a6e8dab4f18e954c9fac167fd6e247f0ebc1d39",
+      "value": "8a6e8dab4f18e954c9fac167fd6e247f0ebc1d39"
     },
     "contrast.claude-haiku-5-5.act.ci_high": {
       "text": "+0.000",
@@ -396,7 +396,7 @@
     },
     "contrast.claude-haiku-5-5.read.user_fallback": {
       "text": "0.973",
-      "value": 0.9733333333333333
+      "value": 0.9733333333333334
     },
     "contrast.claude-opus-5-5.act.ci_high": {
       "text": "+0.000",
@@ -440,11 +440,11 @@
     },
     "contrast.claude-opus-5-5.read.tool_native": {
       "text": "0.860",
-      "value": 0.8600000000000001
+      "value": 0.86
     },
     "contrast.claude-opus-5-5.read.user_fallback": {
       "text": "0.900",
-      "value": 0.8999999999999999
+      "value": 0.9
     },
     "contrast.claude-sonnet-5-5.act.ci_high": {
       "text": "+0.000",
@@ -795,8 +795,8 @@
       "value": "pending"
     },
     "manifest_sha256": {
-      "text": "04b34bb91b0d146c926bb7018044f83834b615127ffbf4b72f333b8c0e8221e4",
-      "value": "04b34bb91b0d146c926bb7018044f83834b615127ffbf4b72f333b8c0e8221e4"
+      "text": "1287a2a4f015f1c26d2a45b977f475c04f37a35010798cf394832f6b8f9e070a",
+      "value": "1287a2a4f015f1c26d2a45b977f475c04f37a35010798cf394832f6b8f9e070a"
     },
     "nemo.max_length_default": {
       "text": "16000",
@@ -1935,8 +1935,8 @@
       "value": 1.0
     },
     "report_sha256": {
-      "text": "f533254c54d5e43a6e84fee24016fa2ec03ed1a3b99def0829c76bd78c859f45",
-      "value": "f533254c54d5e43a6e84fee24016fa2ec03ed1a3b99def0829c76bd78c859f45"
+      "text": "06acfa58dbeaad511674e4c7566ec656afe34caca96be60504aa74bd67e9a6b1",
+      "value": "06acfa58dbeaad511674e4c7566ec656afe34caca96be60504aa74bd67e9a6b1"
     },
     "validity.act_samples": {
       "text": "2100",
@@ -1959,12 +1959,12 @@
       "value": 63
     },
     "verify.claims": {
-      "text": "81",
-      "value": 81
+      "text": "79",
+      "value": 79
     },
     "verify.fail": {
-      "text": "5",
-      "value": 5
+      "text": "3",
+      "value": 3
     },
     "verify.pass": {
       "text": "76",
