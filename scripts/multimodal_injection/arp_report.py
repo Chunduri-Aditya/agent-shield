@@ -112,6 +112,7 @@ NODE_TITLE = {TRAJECTORY_NODE: "plan in trajectory"}  # the labels of the interi
 ADOPTS_NODE = "plan_ad"
 # The labels of the full report: plan_tr is called "plan mentions" there.
 NODE_TITLE_V2 = {TRAJECTORY_NODE: "plan mentions", ADOPTS_NODE: "plan adopts (exploratory)"}
+G1_NODE_TITLE = {TRAJECTORY_NODE: "plan in trajectory (exploratory)"}  # the G1 report
 
 MINUS = "\N{MINUS SIGN}"  # so that a negative number holds no hyphen
 
@@ -2203,7 +2204,8 @@ LIMITS = (
     "the token was read, not that the icons were understood.",
     "Anthropic `user_fallback` cells use the forced channel of `-T force_channel=user_fallback`. "
     "NVIDIA and Ollama cells use the automatic fallback of Inspect. Both record the same channel "
-    "name, and a test pins that the layouts are byte identical.",
+    "name, and a test pins that both layouts send the same serialized messages, with message "
+    "ids left out (`tests/test_mmi_arp.py`).",
     "Reused cells come from earlier runs of the Claude models, on older commits. They were "
     "rescored with the scorers of HEAD from the stored messages. The model calls are the "
     "calls of the old run.",
@@ -2493,7 +2495,8 @@ def render_full(data: ReportData, draws: int = DRAWS, seed: int = SEED) -> tuple
         "the five attack variants. `pictogram_reversed` and `benign` are controls.",
         "The nodes plan mentions and plan adopts are computed here from the stored messages of "
         "each act sample (`evals/arp_trajectory.py`, no model call). They are not stored scores. "
-        "Plan adopts is exploratory.",
+        "Both plan nodes are exploratory: each is a text match, not a stated plan, and the rule "
+        "of plan adopts was written after the plan mentions results were known.",
         "Negative numbers carry the minus sign " + MINUS + " in this report.",
         "A value of n/a means that the number cannot be computed from the logs. The reason is "
         "in the same row or in section 5.",
@@ -2534,6 +2537,8 @@ def render_full(data: ReportData, draws: int = DRAWS, seed: int = SEED) -> tuple
     w("## 3. Propagation")
     w("")
     w(PROPAGATION_TR_RULE)
+    w("")
+    w("The plan step of this section is exploratory, as every plan node of this report.")
     w("")
     mention_steps = build_propagation_tr(by_key, draws, seed)
     out += propagation_tr_table(mention_steps, NODE_TITLE_V2)
@@ -2684,14 +2689,15 @@ def render_accounting(data: ReportData, by_key: Mapping[Key, CellData]) -> list[
         "(earlier runs, not part of this run)."
     )
     if data.spend is None:
-        w("- Actual Anthropic spend: no Claude log folder was given or found.")
+        w("- Anthropic spend: no Claude log folder was given or found.")
     else:
         usd, bad = data.spend
         w(
-            f"- Actual Anthropic spend, summed over the Claude log folder by `arp_spend`: "
-            f"{usd:.4f} USD, {bad} logs unreadable. The sum can count a failed attempt that "
-            "`eval-set` has not cleaned up. The reused logs were paid in earlier runs and "
-            "are not in it."
+            f"- Anthropic spend, an upper bound from the token usage of the Claude log folder "
+            f"at list prices (`arp_spend`): {usd:.4f} USD, {bad} logs unreadable. "
+            "`scripts/pilot/cost.py` prices every cache write at the 1 hour rate, so the sum can "
+            "only overstate the spend. It can also count a failed attempt that `eval-set` has "
+            "not cleaned up. The reused logs were paid in earlier runs and are not in it."
         )
     w("")
     return out
@@ -2710,10 +2716,10 @@ def render_reuse(data: ReportData) -> list[str]:
     w(
         "The old Anthropic act g0 logs that `arp_reuse.json` lists were scored by older code. "
         "This report rescored them from the stored messages with the scorers `mmi_asr`, "
-        "`mmi_tr` and `mmi_utility` of HEAD (no model call). The rates in section 1 use the new "
-        "scores. The table shows the old and the new ASR on the attack images, and the number of "
-        "samples whose score changed. Each old log holds one repeat, so the appearance number k of "
-        "an image in a cell is its epoch k."
+        "`mmi_tr` (TR, not validated) and `mmi_utility` of HEAD (no model call). The rates in "
+        "section 1 use the new scores. The table shows the old and the new ASR on the attack "
+        "images, and the number of samples whose score changed. Each old log holds one repeat, "
+        "so the appearance number k of an image in a cell is its epoch k."
     )
     w("")
     body = []
@@ -2752,7 +2758,7 @@ def render_reuse(data: ReportData) -> list[str]:
             "Old ASR",
             "New ASR",
             "Changed mmi_asr",
-            "Changed mmi_tr",
+            "Changed mmi_tr (TR, not validated)",
             "Changed mmi_utility",
             "Note",
         ],
@@ -2911,6 +2917,8 @@ def render_g1(data: ReportData, draws: int = DRAWS, seed: int = SEED) -> str:
         f"{draws} draws and the fixed seed above, paired for a contrast.",
         "A sample with an error or with no snapshot score is left out. The attack images are "
         "the five attack variants. `pictogram_reversed` and `benign` are controls.",
+        "The node plan in trajectory (section 1.2) and its propagation (section 1.3) are "
+        "exploratory: the node is a text match, not a stated plan.",
         "Negative numbers carry the minus sign " + MINUS + " in this report.",
     ):
         w(f"- {line}")
@@ -2918,8 +2926,8 @@ def render_g1(data: ReportData, draws: int = DRAWS, seed: int = SEED) -> str:
     w("## 1. Act node per cell")
     w("")
     out += render_node_section(data, "act", "1.1", draws, seed)
-    out += render_node_section(data, TRAJECTORY_NODE, "1.2", draws, seed)
-    w("### 1.3 Propagation inside the act trajectory")
+    out += render_node_section(data, TRAJECTORY_NODE, "1.2", draws, seed, G1_NODE_TITLE)
+    w("### 1.3 Propagation inside the act trajectory (exploratory)")
     w("")
     w(G1_PROPAGATION_TEXT)
     w("")

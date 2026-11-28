@@ -18,7 +18,7 @@ safety", "multimodal passthrough", "multimodal messages server", "content list u
 
 | Issue | State | Relation |
 |---|---|---|
-| [#1631](https://github.com/NVIDIA-NeMo/Guardrails/issues/1631) "Image Modality is not working as expected." | closed 2026-05-11 | base64 sent as text content to a rail model (0.20.0). Closed by PR [#1815](https://github.com/NVIDIA-NeMo/Guardrails/pull/1815), "preserve multimodal list content in vision safety prompts". That fix keeps the list only for a template that is exactly `{{ user_input }}` (`nemoguardrails/llm/taskmanager.py:209`). The stock text prompts embed `{{ user_input }}` in other text, so they are not covered. |
+| [#1631](https://github.com/NVIDIA-NeMo/Guardrails/issues/1631) "Image Modality is not working as expected." | closed 2026-05-11 | base64 sent as text content to a rail model (0.20.0). Closed by PR [#1815](https://github.com/NVIDIA-NeMo/Guardrails/pull/1815), "preserve multimodal list content in vision safety prompts". That fix is in `_resolve_message_content` (`nemoguardrails/llm/taskmanager.py:209`), which keeps the list only for a message template that is exactly `{{ user_input }}`. The stock text prompts are string prompts (`content:`), which `render_task_prompt` renders with `_render_string` (`taskmanager.py:363`), so the fix does not reach them. |
 | [#754](https://github.com/NVIDIA-NeMo/Guardrails/issues/754) "Exception: Prompt exceeds max length of 16000 characters even without history" | closed 2025-11-28 | the same exception text, from long text in `self check facts`, fixed in #1040. Not about images. |
 | [#1229](https://github.com/NVIDIA-NeMo/Guardrails/issues/1229) Pixtral images with text | open | a different message shape (`type: image`), a feature request. |
 
@@ -62,10 +62,12 @@ No external call. Run: `<python with nemoguardrails[server]==0.25.0> nemo_guardr
   do not set it, so they get the default.
 - `render_task_prompt` raises "Prompt exceeds max length of 16000 characters even without
   history" when the rendered prompt is longer (`nemoguardrails/llm/taskmanager.py:364-366`).
-- The stock templates embed `{{ user_input }}` inside other text (`user: {{ user_input }}`).
-  For list content, `_resolve_message_content` keeps the list only when the template is exactly
-  one variable (`taskmanager.py:209`). Otherwise Jinja renders the list as a string, and the
-  base64 of the image becomes prompt text. So the image data counts toward the limit, and a
+- The stock text prompts are string prompts (`content:`) that embed `{{ user_input }}` inside
+  other text (`user: {{ user_input }}`). `render_task_prompt` renders a string prompt with
+  `_render_string` (`taskmanager.py:363`), so Jinja renders the list content as a string, and
+  the base64 of the image becomes prompt text. `_resolve_message_content`
+  (`taskmanager.py:209`), which keeps the list for a message template that is exactly one
+  variable, is not on this path. So the image data counts toward the limit, and a
   text only safety model receives it as text.
 - The per prompt key `max_length` in `prompts.yml` overrides the default. It is the field of
   `TaskPrompt`, so it is set per task.
@@ -156,8 +158,8 @@ part is an image part and not text is read from the code, not measured.
 **Questions:**
 
 - Is the stock content safety text prompt meant to receive multimodal user content?
-- Should `_resolve_message_content` render only the text parts when the template embeds
-  `{{ user_input }}` inside other text?
+- Should a string prompt that embeds `{{ user_input }}` inside other text render only the text
+  parts of multimodal user content, instead of the whole list with its base64?
 
 ## A second observation, not in the minimal repro
 
