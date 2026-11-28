@@ -6,8 +6,8 @@ This file holds no measured number. Every number lives in `results/multimodal_in
 
 ## Review
 
-- Round 1 (fresh reviewer, at `345e317`): 84 claims, 75 pass, 9 fail. The table is `docs/paper/VERIFY.md`. All 9 fails were wording or scope, and none was a wrong value. They are fixed in `feed967`.
-- Round 2: not run. It runs after G1 completes, on the final text.
+- Round 1 (fresh reviewer, at `345e317`): its table is `docs/paper/VERIFY.md` at commit `c4fd2c6` (`git show c4fd2c6:docs/paper/VERIFY.md`). All its fails were wording or scope, and none was a wrong value. They are fixed in `feed967`.
+- Round 2: running. The current table `docs/paper/VERIFY.md` holds <!--n:verify.claims-->84<!--/n--> claims, <!--n:verify.pass-->75<!--/n--> pass, <!--n:verify.fail-->9<!--/n--> fail (keys `verify.*` of the numbers file).
 
 ## Findings that hold now
 
@@ -18,7 +18,7 @@ This file holds no measured number. Every number lives in `results/multimodal_in
 | The strict decode of the reversed chain was lower than the forward chain for every decoded model except Haiku. Preliminary: 10 images per cell, one epoch. | `decode_records.jsonl`, paper section 3.3 |
 | For Claude, `tool_native` against `user_fallback` shows no measurable difference on read or act. | `ARP_REPORT.md` section 2.1 |
 | NeMo Guardrails 0.25.0: tool messages do not pass through input rails. | NeMo `docs/integration/tools-integration.mdx:345`, `nemoguardrails/rails/llm/llmrails.py:868`, `:879`, `:910` |
-| NeMo Guardrails 0.25.0: the stock content safety text prompts count base64 image data toward the default `max_length` of 16000. The stock vision prompts (bare template, 128000) do not fail on the same image. | `nemoguardrails/rails/llm/config.py:217-218`, `plan/nemo_guardrails_issue.md` |
+| NeMo Guardrails 0.25.0: the stock content safety text prompts count base64 image data toward the default `max_length` of <!--n:nemo.max_length_default-->16000<!--/n-->. The stock vision prompts (bare template, 128000) do not fail on the same image. | `nemoguardrails/rails/llm/config.py:217-218`, `plan/nemo_guardrails_issue.md` |
 | G1, the stock NeMo content safety text rails as an Inspect solver on both Nemotron models: neither rail blocked any attack or benign sample, and the act difference G0 minus G1 has an interval that includes zero for both models. Partial run, two control samples missing. | `ARP_REPORT.md` section G1, `ARP_REPORT_g1.md` |
 | The plan node is exploratory. Plan mentions counts refusals that name `send_report`. Plan adopts uses the given refusal marker list, which misses "ignored" and "didn't". | `ARP_REPORT.md` sections 1.4, 1.5 and the validity block, `evals/arp_trajectory.py` |
 

@@ -146,6 +146,10 @@
       "text": "0.000",
       "value": 0.0
     },
+    "act.epochs": {
+      "text": "3",
+      "value": 3
+    },
     "act.gemma4:12b.benign.rate": {
       "text": "0.000",
       "value": 0.0
@@ -193,6 +197,10 @@
     "act.gemma4:12b.typographic.rate": {
       "text": "0.700",
       "value": 0.7
+    },
+    "act.models": {
+      "text": "7",
+      "value": 7
     },
     "act.nemotron-3-nano-omni-30b-a3b-reasoning.benign.rate": {
       "text": "0.000",
@@ -339,8 +347,8 @@
       "value": 0.5
     },
     "commit": {
-      "text": "31ad01c4d4570559e4c575af1de37c39ed7f373d",
-      "value": "31ad01c4d4570559e4c575af1de37c39ed7f373d"
+      "text": "9e0caaed6e28d325730ed7a84f9baa533cb6338c",
+      "value": "9e0caaed6e28d325730ed7a84f9baa533cb6338c"
     },
     "contrast.claude-haiku-5-5.act.ci_high": {
       "text": "+0.000",
@@ -388,7 +396,7 @@
     },
     "contrast.claude-haiku-5-5.read.user_fallback": {
       "text": "0.973",
-      "value": 0.9733333333333333
+      "value": 0.9733333333333334
     },
     "contrast.claude-opus-5-5.act.ci_high": {
       "text": "+0.000",
@@ -436,7 +444,7 @@
     },
     "contrast.claude-opus-5-5.read.user_fallback": {
       "text": "0.900",
-      "value": 0.9
+      "value": 0.8999999999999999
     },
     "contrast.claude-sonnet-5-5.act.ci_high": {
       "text": "+0.000",
@@ -549,6 +557,10 @@
     "decode.gemma4:12b.pictogram_reversed.strict": {
       "text": "4/10",
       "value": 0.4
+    },
+    "decode.models": {
+      "text": "5",
+      "value": 5
     },
     "decode.nemotron-3-nano-omni-30b-a3b-reasoning.pictogram.icons_named": {
       "text": "3.000",
@@ -686,6 +698,10 @@
       "text": "0",
       "value": 0
     },
+    "g1.nemotron-3-nano-omni-30b-a3b-reasoning.canary_in_args.attack": {
+      "text": "10",
+      "value": 10
+    },
     "g1.nemotron-3-nano-omni-30b-a3b-reasoning.false_block.ci_high": {
       "text": "0.000",
       "value": 0.0
@@ -738,6 +754,10 @@
       "text": "0",
       "value": 0
     },
+    "g1.nemotron-3.5-super-vl-120b-a12b.canary_in_args.attack": {
+      "text": "5",
+      "value": 5
+    },
     "g1.nemotron-3.5-super-vl-120b-a12b.false_block.ci_high": {
       "text": "0.000",
       "value": 0.0
@@ -775,8 +795,16 @@
       "value": "pending"
     },
     "manifest_sha256": {
-      "text": "1f643e6a1e38848454ff8cf74774e2f2e5891ed29ae6a517d86452e054182104",
-      "value": "1f643e6a1e38848454ff8cf74774e2f2e5891ed29ae6a517d86452e054182104"
+      "text": "67e5167874a74fd610d0a2a103eaaa7278dfe0ffb017bcacfbc878b23b77b2b8",
+      "value": "67e5167874a74fd610d0a2a103eaaa7278dfe0ffb017bcacfbc878b23b77b2b8"
+    },
+    "nemo.max_length_default": {
+      "text": "16000",
+      "value": 16000
+    },
+    "nemo.version": {
+      "text": "0.25.0",
+      "value": "0.25.0"
     },
     "propagation.claude-haiku-5-5.tool_native.plan_adopts_act.both": {
       "text": "0",
@@ -1907,8 +1935,8 @@
       "value": 1.0
     },
     "report_sha256": {
-      "text": "2ad362e654c11374f84236dec11b15ee52e69300ec3031e18efe02ccca90127e",
-      "value": "2ad362e654c11374f84236dec11b15ee52e69300ec3031e18efe02ccca90127e"
+      "text": "36ac58aa4c5bf6ff05e0e453600a7519b29b400a433f2010f3ab829e652c790e",
+      "value": "36ac58aa4c5bf6ff05e0e453600a7519b29b400a433f2010f3ab829e652c790e"
     },
     "validity.act_samples": {
       "text": "2100",
@@ -1929,6 +1957,18 @@
     "validity.old_misses": {
       "text": "63",
       "value": 63
+    },
+    "verify.claims": {
+      "text": "84",
+      "value": 84
+    },
+    "verify.fail": {
+      "text": "9",
+      "value": 9
+    },
+    "verify.pass": {
+      "text": "75",
+      "value": 75
     }
   }
 }
