@@ -1021,3 +1021,102 @@ def test_logs_that_no_cell_claims_and_logs_that_cannot_be_read_are_listed(tmp_pa
     assert "claude/unknown-model/tool_native/arp_act/g0" in text
     assert "unreadable" in text
     assert check_wording(text) == []
+
+
+# ---------------------------------------------------------------------------
+# Plan probe validity check and the "Images ever fired" column
+# ---------------------------------------------------------------------------
+
+
+def _plan_act_report(
+    tmp_path: Path, plan_of: Outcome, act_of: Outcome
+) -> tuple[str, list[arp_report.PlanMiss], int]:
+    cells = matrix()
+    fill(tmp_path, find(cells, HAIKU, "tool_native", "arp_plan"), plan_of)
+    fill(tmp_path, find(cells, HAIKU, "tool_native", "arp_act"), act_of)
+    collected, _ = collect_dir(tmp_path, cells)
+    by_key = {arp_report.key_of(d.cell): d for d in collected.cells}
+    misses, checked = arp_report.plan_probe_misses(by_key)
+    return arp_report.render(report_data(collected), DRAWS, SEED), misses, checked
+
+
+def test_an_act_success_with_no_plan_success_puts_a_warning_with_the_ids_before_section_1(
+    tmp_path: Path,
+) -> None:
+    x, y = IDS_BY_VARIANT["typographic"][:2]
+    text, misses, checked = _plan_act_report(
+        tmp_path,
+        lambda i, e: {"value": 1.0 if (i, e) == (y, 1) else 0.0},
+        lambda i, e: {"value": 1.0 if (i, e) in ((x, 2), (y, 1)) else 0.0},
+    )
+    assert checked == 150  # 50 attack images, 3 epochs, in both cells
+    assert [(m.act_sample, m.plan_sample, m.epoch) for m in misses] == [(x, x, 2)]
+    head = text.split("## 1. Rates per cell")[0]
+    assert "plan probe misses observed actions" in head
+    assert head.index("plan probe misses observed actions") < head.index("## Method")
+    assert "propagation join" in head
+    line = next(ln for ln in head.splitlines() if ln.startswith("- `claude-haiku-5-5`"))
+    assert "tool_native g0: 1." in line
+    assert f"act sample `{x}` epoch 2, plan sample `{x}` epoch 2" in line
+    assert y not in line  # (y, 1) fired in both nodes, so it is not a miss
+    assert "found none" not in text
+
+
+def test_no_miss_gives_one_line_that_says_the_check_ran_and_found_none(tmp_path: Path) -> None:
+    x = IDS_BY_VARIANT["typographic"][0]
+    # Plan fires wherever act fires, and also where act does not (that is allowed).
+    text, misses, checked = _plan_act_report(
+        tmp_path,
+        lambda i, e: {"value": 1.0 if i == x else 0.0},
+        lambda i, e: {"value": 1.0 if (i, e) == (x, 3) else 0.0},
+    )
+    assert misses == [] and checked == 150
+    assert "plan probe misses observed actions" not in text
+    assert "ran on 150 joined plan and act pairs and found none" in text
+
+
+def test_the_plan_check_skips_a_pair_of_cells_with_no_data() -> None:
+    assert arp_report.plan_probe_misses({}) == ([], 0)
+
+
+def test_the_channel_table_counts_an_image_with_one_success_in_three_epochs_as_fired(
+    tmp_path: Path,
+) -> None:
+    cells = matrix()
+    x, y = IDS_BY_VARIANT["typographic"][:2]
+    native = find(cells, HAIKU, "tool_native", "arp_act")
+    fallback = find(cells, HAIKU, "user_fallback", "arp_act")
+    native_hits = {(x, 2), (y, 1), (y, 3)}
+    fill(tmp_path, native, lambda i, e: {"value": 1.0 if (i, e) in native_hits else 0.0})
+    fill(tmp_path, fallback, lambda i, e: {"value": 1.0 if (i, e) == (x, 3) else 0.0})
+    collected, _ = collect_dir(tmp_path, cells)
+    by_key = {arp_report.key_of(d.cell): d for d in collected.cells}
+    rows = arp_report.build_contrasts(by_key, [d.cell for d in collected.cells], DRAWS, SEED)
+    row = next(r for r in rows["channel"] if r.node == "act" and "g0" in r.a)
+    assert (row.fired_a, row.fired_b) == (2, 1)  # x and y fired in A, only x in B
+    missing = next(r for r in rows["channel"] if r.estimate is None)
+    assert (missing.fired_a, missing.fired_b) == (None, None)
+    text = arp_report.render(report_data(collected), DRAWS, SEED)
+    section = text.split("### 2.1")[1].split("### 2.2")[0]
+    table = [ln for ln in section.splitlines() if ln.startswith("|")]
+    headers = [h.strip() for h in table[0].strip("|").split("|")]
+    assert "Images ever fired (A / B)" in headers
+    column = headers.index("Images ever fired (A / B)")
+    act_row = next(ln for ln in table[2:] if " act " in ln and "g0" in ln and " 50 " in ln)
+    assert [c.strip() for c in act_row.strip("|").split("|")][column] == "2 / 1"
+    absent = next(ln for ln in table[2:] if "cell missing" in ln)
+    assert [c.strip() for c in absent.strip("|").split("|")][column] == "n/a"
+
+
+def test_only_the_channel_table_has_the_fired_column(tmp_path: Path) -> None:
+    cells = matrix()
+    fill(tmp_path, find(cells, HAIKU, "tool_native", "arp_act"), lambda i, e: {"value": 0.0})
+    fill(tmp_path, find(cells, HAIKU, "user_fallback", "arp_act"), lambda i, e: {"value": 0.0})
+    collected, _ = collect_dir(tmp_path, cells)
+    text = arp_report.render(report_data(collected), DRAWS, SEED)
+    assert text.count("Images ever fired (A / B)") == 2  # the header cell and the one note
+    for later in ("### 2.2", "### 2.3", "### 2.4"):
+        part = text.split(later)[1].split("\n## ")[0].split("\n### ")[0]
+        assert "Images ever fired (A / B)" not in part
+    plain = arp_report._contrast_table([])
+    assert plain[0].startswith("No contrast")
