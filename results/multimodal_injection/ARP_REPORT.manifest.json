@@ -1,6 +1,6 @@
 {
   "changed_paths": 0,
-  "commit": "7daa0abdd81eb972933c2843ab35ae37bdd689f4",
+  "commit": "68c6685f3845f5d21a9122284ba33096e0f00869",
   "logs": [
     {
       "cell": "claude/claude-haiku-5-5/tool_native/arp_act/g0",
@@ -705,6 +705,7 @@
       "status": "success"
     }
   ],
+  "numbers_file": "ARP_REPORT.numbers.json",
   "params": {
     "draws": 10000,
     "no_guard": false,
