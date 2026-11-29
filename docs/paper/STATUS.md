@@ -1,6 +1,8 @@
 # Status of the ARP paper work
 
-Branch `task/mmi-arp-overnight`. All work is committed. The remote branch is at `7e934c5`, and the commits after it are not pushed. Run `git log --oneline -1` for the current HEAD.
+Next action: [`docs/paper/NEXT.md`](NEXT.md), the narrow recheck of the pass 5 fixes.
+
+Branch `task/mmi-arp-overnight`. All work is committed. The remote branch is at `f646b1a` (checked with `git status -sb` when the study was parked). Run `git log --oneline -1` for the current HEAD.
 
 This file holds no measured number. Every number lives in `results/multimodal_injection/ARP_REPORT.md` and `ARP_REPORT.numbers.json`, and the paper takes them from there through `scripts/multimodal_injection/paper_numbers.py`.
 
