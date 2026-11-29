@@ -150,14 +150,14 @@ Links: [report](results/multimodal_injection/ARP_REPORT.md) · [paper draft](doc
 
 ### Status
 
-Review round 2: not run, so its open items are not counted yet. Round 1 of a fresh review did not end at 0 fails (summary line of [`docs/paper/VERIFY.md`](docs/paper/VERIFY.md)). Its fails are fixed in `feed967` and not rechecked.
+Review round 2: stopped after 5 passes, each by a new reviewer with no prior context, before a pass with 0 fails. The last pass counted <!--n:verify.claims-->110<!--/n--> claims, <!--n:verify.pass-->108<!--/n--> pass, <!--n:verify.fail-->2<!--/n--> fail (summary line of [`docs/paper/VERIFY.md`](docs/paper/VERIFY.md)). Its fails are fixed in `2cc2c84` and not rechecked. Round 1 did not end at 0 fails either. Its fails are fixed in `feed967`.
 
 Done:
 
 - Channel controlled run: every model in the table above ran in `user_fallback`. The Claude models also ran in `tool_native` ([report section 2.1](results/multimodal_injection/ARP_REPORT.md#21-channel-delta-tool_native-minus-user_fallback-per-claude-model)).
 - G1, the stock NeMo content safety text rails as an Inspect solver on both Nemotron models. Status <!--n:g1.status-->partial<!--/n-->: the Super VL cell holds <!--n:g1.nemotron-3.5-super-vl-120b-a12b.samples_present-->208<!--/n--> of <!--n:g1.nemotron-3.5-super-vl-120b-a12b.samples_expected-->210<!--/n--> samples ([report section G1](results/multimodal_injection/ARP_REPORT.md#g1)).
 - Paper draft: [`docs/paper/mmi_arp.md`](docs/paper/mmi_arp.md).
-- Review: round 1 done, round 2 in progress.
+- Review: round 1 done. Round 2 stopped after 5 passes, the last with <!--n:verify.fail-->2<!--/n--> fails, fixed and not rechecked.
 
 Findings:
 

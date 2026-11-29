@@ -7,7 +7,7 @@ This file holds no measured number. Every number lives in `results/multimodal_in
 ## Review
 
 - Round 1 (fresh reviewer, at `345e317`): its table is `docs/paper/VERIFY.md` at commit `c4fd2c6` (`git show c4fd2c6:docs/paper/VERIFY.md`). All its fails were wording or scope, and none was a wrong value. They are fixed in `feed967`.
-- Round 2: running. The current table `docs/paper/VERIFY.md` holds <!--n:verify.claims-->110<!--/n--> claims, <!--n:verify.pass-->108<!--/n--> pass, <!--n:verify.fail-->2<!--/n--> fail (keys `verify.*` of the numbers file).
+- Round 2: stopped after 5 passes, before a pass with 0 fails, because no reviewer model was left. Each pass was a new reviewer with no prior context. The fails per pass were 6, 6, 5, 3 and 2 (`count_verify` of `arp_report.py` on `docs/paper/VERIFY.md` at `a7d561a`, `9ea7051`, `5325a05`, `8a6e8da` and `2cc2c84`). The current table holds <!--n:verify.claims-->110<!--/n--> claims, <!--n:verify.pass-->108<!--/n--> pass, <!--n:verify.fail-->2<!--/n--> fail (keys `verify.*` of the numbers file). Its 2 fails are fixed in `2cc2c84` and not rechecked.
 
 ## Findings that hold now
 
@@ -29,7 +29,7 @@ This file holds no measured number. Every number lives in `results/multimodal_in
 
 ## Open items
 
-1. Round 2 review, and fixes until it reports 0 fails.
+1. Round 2, pass 6: a new reviewer with the prompt in `docs/paper/REVIEW_BRIEF.md`, on a model other than the author's, to confirm 0 fails after `2cc2c84`.
 2. Hand labels: fill `label_adopts` in `results/multimodal_injection/plan_label_sheet.csv` without opening `plan_label_key.csv`. The report then prints agreement and kappa for plan adopts.
 3. NeMo Guardrails issue: `plan/nemo_guardrails_issue.md`, to review and post (not posted).
 4. NVIDIA forum post: `plan/nvidia_forum_post.md`, to review and post (not posted).
