@@ -1,5 +1,7 @@
 # Next for the ARP study (parked 2026-11-28)
 
+DONE 2026-12-01: the narrow recheck below ran as Pass 6 of `docs/paper/VERIFY.md`. The gated items at the end are open.
+
 State: HEAD `f646b1a` on `task/mmi-arp-overnight`, pushed (`origin/task/mmi-arp-overnight` is at `f646b1a`). `docs/paper/VERIFY.md` (pass 5): `VERIFY SUMMARY: 110 claims, 108 pass, 2 fail`. The 2 fails are fixed in `2cc2c84` and not rechecked.
 
 The one next action: run the narrow recheck below as is.

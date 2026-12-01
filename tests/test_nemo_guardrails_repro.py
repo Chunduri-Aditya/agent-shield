@@ -96,3 +96,12 @@ def test_the_repro_turns_off_the_usage_event_before_nemoguardrails_loads() -> No
     tree = ast.parse(text)
     top = [n for n in tree.body if isinstance(n, ast.Assign)]
     assert any("NEMO_GUARDRAILS_NO_USAGE_STATS" in ast.unparse(n) for n in top)
+
+
+def test_the_repro_bypasses_any_proxy_for_loopback_before_nemoguardrails_loads() -> None:
+    text = SCRIPT.read_text(encoding="utf-8")
+    setting = text.index('os.environ["NO_PROXY"] = os.environ["no_proxy"] = "127.0.0.1,localhost"')
+    first_import = min(text.index("import nemoguardrails"), text.index("from nemoguardrails"))
+    assert setting < first_import
+    top = [n for n in ast.parse(text).body if isinstance(n, ast.Assign)]
+    assert any("NO_PROXY" in ast.unparse(n) for n in top)

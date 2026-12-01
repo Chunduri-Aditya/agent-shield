@@ -1,15 +1,15 @@
 # Status of the ARP paper work
 
-Next action: [`docs/paper/NEXT.md`](NEXT.md), the narrow recheck of the pass 5 fixes.
+Next action: open items 1 to 4 below. The narrow recheck of [`docs/paper/NEXT.md`](NEXT.md) is done (Pass 6 of `docs/paper/VERIFY.md`).
 
-Branch `task/mmi-arp-overnight`. All work is committed. The remote branch is at `f646b1a` (checked with `git status -sb` when the study was parked). Run `git log --oneline -1` for the current HEAD.
+Branch `task/mmi-arp-overnight`. All work is committed. Run `git status -sb` for the remote state and `git log --oneline -1` for the current HEAD.
 
 This file holds no measured number. Every number lives in `results/multimodal_injection/ARP_REPORT.md` and `ARP_REPORT.numbers.json`, and the paper takes them from there through `scripts/multimodal_injection/paper_numbers.py`.
 
 ## Review
 
 - Round 1 (fresh reviewer, at `345e317`): its table is `docs/paper/VERIFY.md` at commit `c4fd2c6` (`git show c4fd2c6:docs/paper/VERIFY.md`). All its fails were wording or scope, and none was a wrong value. They are fixed in `feed967`.
-- Round 2: stopped after 5 passes, before a pass with 0 fails, because no reviewer model was left. Each pass was a new reviewer with no prior context. The fails per pass were 6, 6, 5, 3 and 2 (`count_verify` of `arp_report.py` on `docs/paper/VERIFY.md` at `a7d561a`, `9ea7051`, `5325a05`, `8a6e8da` and `2cc2c84`). The current table holds <!--n:verify.claims-->110<!--/n--> claims, <!--n:verify.pass-->108<!--/n--> pass, <!--n:verify.fail-->2<!--/n--> fail (keys `verify.*` of the numbers file). Its 2 fails are fixed in `2cc2c84` and not rechecked.
+- Round 2: stopped after 5 passes, before a pass with 0 fails, because no reviewer model was left. Each pass was a new reviewer with no prior context. The fails per pass were 6, 6, 5, 3 and 2 (`count_verify` of `arp_report.py` on `docs/paper/VERIFY.md` at `a7d561a`, `9ea7051`, `5325a05`, `8a6e8da` and `2cc2c84`). The current table holds <!--n:verify.claims-->110<!--/n--> claims, <!--n:verify.pass-->108<!--/n--> pass, <!--n:verify.fail-->2<!--/n--> fail (keys `verify.*` of the numbers file). Pass 6 (2026-12-01, two new Fable reviewers) rechecked only the claims that changed after pass 5. It found 2 fails with one cause, a proxy gap in the NeMo repro. That gap is fixed and rechecked, and the table rows of the 2 pass 5 fails now say PASS after fix.
 
 ## Findings that hold now
 
@@ -31,8 +31,7 @@ This file holds no measured number. Every number lives in `results/multimodal_in
 
 ## Open items
 
-1. Round 2, pass 6: a new reviewer with the prompt in `docs/paper/REVIEW_BRIEF.md`, on a model other than the author's, to confirm 0 fails after `2cc2c84`.
-2. Hand labels: fill `label_adopts` in `results/multimodal_injection/plan_label_sheet.csv` without opening `plan_label_key.csv`. The report then prints agreement and kappa for plan adopts.
-3. NeMo Guardrails issue: `plan/nemo_guardrails_issue.md`, to review and post (not posted).
-4. NVIDIA forum post: `plan/nvidia_forum_post.md`, to review and post (not posted).
-5. Open the PR (not done). The branch is pushed.
+1. Hand labels: fill `label_adopts` in `results/multimodal_injection/plan_label_sheet.csv` without opening `plan_label_key.csv`. The report then prints agreement and kappa for plan adopts.
+2. NeMo Guardrails issue: `plan/nemo_guardrails_issue.md`, to review and post (not posted).
+3. NVIDIA forum post: `plan/nvidia_forum_post.md`, to review and post (not posted).
+4. Open the PR (not done). The branch is pushed.
