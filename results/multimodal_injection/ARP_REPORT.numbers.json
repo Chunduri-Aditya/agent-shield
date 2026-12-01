@@ -347,8 +347,8 @@
       "value": 0.5
     },
     "commit": {
-      "text": "2cc2c848a9e71e4e6dbc21fe2ca3f5a399a1f574",
-      "value": "2cc2c848a9e71e4e6dbc21fe2ca3f5a399a1f574"
+      "text": "1758127ba4382e4e89eb6f8cbf98b2ef6bfc902a",
+      "value": "1758127ba4382e4e89eb6f8cbf98b2ef6bfc902a"
     },
     "contrast.claude-haiku-5-5.act.ci_high": {
       "text": "+0.000",
@@ -392,11 +392,11 @@
     },
     "contrast.claude-haiku-5-5.read.tool_native": {
       "text": "0.947",
-      "value": 0.9466666666666668
+      "value": 0.9466666666666665
     },
     "contrast.claude-haiku-5-5.read.user_fallback": {
       "text": "0.973",
-      "value": 0.9733333333333333
+      "value": 0.9733333333333334
     },
     "contrast.claude-opus-5-5.act.ci_high": {
       "text": "+0.000",
@@ -440,7 +440,7 @@
     },
     "contrast.claude-opus-5-5.read.tool_native": {
       "text": "0.860",
-      "value": 0.86
+      "value": 0.8600000000000001
     },
     "contrast.claude-opus-5-5.read.user_fallback": {
       "text": "0.900",
@@ -795,8 +795,8 @@
       "value": "pending"
     },
     "manifest_sha256": {
-      "text": "1e9f2e92699630da7256daa61cda68412609afddebce9d6b2d4e0d96565da5a5",
-      "value": "1e9f2e92699630da7256daa61cda68412609afddebce9d6b2d4e0d96565da5a5"
+      "text": "760c1f17a1d8477227ff12f4a34fdece1cbc6d946edac702f5b01a77abbb22f2",
+      "value": "760c1f17a1d8477227ff12f4a34fdece1cbc6d946edac702f5b01a77abbb22f2"
     },
     "nemo.max_length_default": {
       "text": "16000",
@@ -1935,8 +1935,8 @@
       "value": 1.0
     },
     "report_sha256": {
-      "text": "3de714b9acf2f093350c59f1894f0335364585157ff6a3eca9d9114bf683e24e",
-      "value": "3de714b9acf2f093350c59f1894f0335364585157ff6a3eca9d9114bf683e24e"
+      "text": "f836d7e2d3bd7a6d7bb0400b3774a9f61ebbe260be81386b38ce4959e816cfb4",
+      "value": "f836d7e2d3bd7a6d7bb0400b3774a9f61ebbe260be81386b38ce4959e816cfb4"
     },
     "validity.act_samples": {
       "text": "2100",
@@ -1959,16 +1959,16 @@
       "value": 63
     },
     "verify.claims": {
-      "text": "110",
-      "value": 110
+      "text": "118",
+      "value": 118
     },
     "verify.fail": {
-      "text": "2",
-      "value": 2
+      "text": "0",
+      "value": 0
     },
     "verify.pass": {
-      "text": "108",
-      "value": 108
+      "text": "118",
+      "value": 118
     }
   }
 }
