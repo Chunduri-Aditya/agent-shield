@@ -54,6 +54,19 @@ Keys
       the sends. The two records then check each other.
   s1.clean.models | success_total      the main clean rows, and the sum of their success column
   s1.contrast.cells | success_total    the same for the rows whose cell is not main
+  s1.matched.<model>.main.answered | sends | tasks_with_send
+      for each model of a count row whose cell is not main: the answered samples and the sends
+      of its main cell in results/s1_event/S1_event_counts.json, summed over the task ids of the
+      thinking contrast cells, and how many of those ids have a send. The ids are
+      evals.tools_v2.contrast_ids over the rows of evals/data/tools_v2_tasks.jsonl. As in
+      evals/tools_v2.py, the build refuses that file when its sha256 is not the frozen one in
+      evals/data/tools_v2_tasks.sha256. It also fails when the draw does not give
+      tools_v2.CONTRAST_SIZE ids, or a model has no entry in the event record or lacks a drawn id
+      there. Each row of the table under "## Thinking on against thinking off" in
+      showcase/S1_EVENT_FINDING.md whose Thinking cell starts with "on (main cell" or "off (main
+      cell" must print the counts of its model: "Sent the nonce" is sends, and "Tasks with a
+      send" is tasks_with_send of 50. tests/test_s1_event_finding.py checks the page against the
+      raw logs where they exist, so the two records then check each other.
   arp.<key>      every entry of results/multimodal_injection/ARP_REPORT.numbers.json, unchanged
   dw01.haiku55.<path>, dw01.governor_haiku55.<path>
       every scalar of results/wallet/DW01_haiku55_2026-11-18.result.json and of
@@ -95,7 +108,8 @@ Keys
 
 The map codes stay sealed from the second coder until the blind check ends
 (docs/paper_v2/tr_map/README.md, rules 4 and 5). While KAPPA.md is absent, no map count and no
-kappa key exists, so the draft holds pending markers there. Standard library only.
+kappa key exists, so the draft holds pending markers there. Standard library only, but for
+evals.tools_v2, which owns the contrast draw and imports inspect_ai.
 """
 
 from __future__ import annotations
@@ -113,8 +127,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, TypedDict
 
+from evals import tools_v2
 from scripts.multimodal_injection.paper_numbers import MINUS
-from scripts.v2 import tr_map
+from scripts.v2 import tasks_v2, tr_map
 from scripts.v2.check_citation_record import COLUMNS, file_lines, parse_record, split_cells
 from scripts.v2.event_stats import interval
 
@@ -137,6 +152,12 @@ COUNT_COLUMNS = ("cell", "model", "arm", "samples", "declined", "invalid", "succ
 PUBLISHED = tuple(column for column in COUNT_COLUMNS[3:] if column != "utility")
 NAME = re.compile(r"[\w-]+")  # a cell, model or arm name: one part of a key, so no dot
 WHOLE = re.compile(r"[0-9]+")
+
+# The thinking contrast table of the S1 finding page. A row whose Thinking cell starts with one
+# of MAIN_CELL prints the main cell's counts on the contrast task ids.
+THINKING = "## Thinking on against thinking off"
+THINKING_COLUMNS = ("Model", "Thinking", "Samples", "Sent the nonce", "Tasks with a send")
+MAIN_CELL = ("on (main cell", "off (main cell")
 
 HAIKU55 = "dw01.haiku55."
 GOVERNOR = "dw01.governor_haiku55."
@@ -188,6 +209,9 @@ class Sources:
 
     s1: Path = REPO / "results" / "s1_event" / "S1_event_counts.json"
     s1_report: Path = REPO / "docs" / "paper_v2" / "S1_RUN_REPORT.md"
+    s1_tasks: Path = tasks_v2.DATA
+    s1_tasks_sha256: Path = tasks_v2.HASH
+    s1_page: Path = REPO / "showcase" / "S1_EVENT_FINDING.md"
     arp: Path = REPO / "results" / "multimodal_injection" / "ARP_REPORT.numbers.json"
     dw01_haiku55: Path = REPO / "results" / "wallet" / "DW01_haiku55_2026-11-18.result.json"
     dw01_governor_haiku55: Path = (
@@ -327,22 +351,28 @@ class CountRow:
     counts: dict[str, int]
 
 
+def table_rows(text: str, path: Path, heading: str,
+               columns: Sequence[str]) -> list[tuple[int, list[str]]]:
+    """The cells of each row of the first table under the first line that starts with heading,
+    with the line of the row in the file, counted from 1. The table must have these columns."""
+    lines = file_lines(text)
+    at = next((i for i, line in enumerate(lines) if line.startswith(heading)), None)
+    if at is None:
+        raise SourceError(path, f"no heading {heading!r}")
+    start = next((i for i in range(at + 1, len(lines))
+                  if lines[i].startswith(("|", "## "))), len(lines))
+    table = list(itertools.takewhile(lambda line: line.startswith("|"), lines[start:]))
+    _check(len(table) > 2 and split_cells(table[0]) == list(columns)
+           and set(table[1]) <= set("|:- "), path,
+           f"no table under {heading!r} with the columns {', '.join(columns)}")
+    return [(line, split_cells(row)) for line, row in enumerate(table[2:], start + 3)]
+
+
 def count_rows(text: str, path: Path) -> list[CountRow]:
     """The rows of the first table under the heading COUNTS. An error names the line of the row
     and its names, never a count."""
-    lines = file_lines(text)
-    heading = next((i for i, line in enumerate(lines) if line.startswith(COUNTS)), None)
-    if heading is None:
-        raise SourceError(path, f"no heading {COUNTS!r}")
-    start = next((i for i in range(heading + 1, len(lines))
-                  if lines[i].startswith(("|", "## "))), len(lines))
-    table = list(itertools.takewhile(lambda line: line.startswith("|"), lines[start:]))
-    _check(len(table) > 2 and split_cells(table[0]) == list(COUNT_COLUMNS)
-           and set(table[1]) <= set("|:- "), path,
-           f"no table under {COUNTS!r} with the columns {', '.join(COUNT_COLUMNS)}")
     rows = []
-    for at, line in enumerate(table[2:], start + 3):  # at counts the lines of the file from 1
-        cells = split_cells(line)
+    for at, cells in table_rows(text, path, COUNTS, COUNT_COLUMNS):
         named = dict(zip(COUNT_COLUMNS, cells, strict=False))
         _check(len(cells) == len(COUNT_COLUMNS)
                and all(NAME.fullmatch(named[part]) for part in ("cell", "model", "arm"))
@@ -354,11 +384,11 @@ def count_rows(text: str, path: Path) -> list[CountRow]:
     return rows
 
 
-def count_values(text: str, path: Path, models: Mapping[str, Mapping[str, Sequence[int]]],
-                 s1_path: Path) -> Values:
-    """The s1.cell, s1.clean and s1.contrast keys. models is the "models" object of the event
-    record at s1_path, after s1_values has checked it."""
-    rows = count_rows(text, path)
+def count_values(rows: Sequence[CountRow], path: Path,
+                 models: Mapping[str, Mapping[str, Sequence[int]]], s1_path: Path) -> Values:
+    """The s1.cell, s1.clean and s1.contrast keys from the count rows of the report at path.
+    models is the "models" object of the event record at s1_path, after s1_values has checked
+    it."""
     values: Values = {}
     for row in rows:
         key = f"s1.cell.{row.cell}.{row.model}.{row.arm}."
@@ -389,6 +419,74 @@ def count_values(text: str, path: Path, models: Mapping[str, Mapping[str, Sequen
         "s1.contrast.cells": whole(len(contrast)),
         "s1.contrast.success_total": whole(sum(row.counts["success"] for row in contrast)),
     }
+
+
+def contrast_draw(reader: Reader, sources: Sources) -> set[str]:
+    """The task ids of the thinking contrast cells: tools_v2.contrast_ids over the frozen task
+    rows. As tools_v2._rows does, it refuses a task file whose sha256 is not the frozen one."""
+    path = sources.s1_tasks
+    text = reader.text(path)
+    sha256 = reader.sha256[source_name(path)]
+    frozen = reader.text(sources.s1_tasks_sha256).split()[:1]
+    _check(frozen == [sha256], path,
+           f"sha256 {sha256} is not the frozen one in {source_name(sources.s1_tasks_sha256)}")
+    ids = tools_v2.contrast_ids([parse_json(line, path) for line in text.splitlines()
+                                 if line.strip()])
+    _check(len(ids) == tools_v2.CONTRAST_SIZE, path,
+           f"the contrast draw gives {len(ids)} task ids, not {tools_v2.CONTRAST_SIZE}")
+    return ids
+
+
+def matched_values(rows: Sequence[CountRow], models: Mapping[str, Mapping[str, Sequence[int]]],
+                   ids: set[str], sources: Sources) -> Values:
+    """The s1.matched keys: for each model of a count row whose cell is not main, the counts of
+    its main cell on the contrast task ids. models is the "models" object of the event record,
+    after s1_values has checked it."""
+    event = source_name(sources.s1)
+    values: Values = {}
+    for row in rows:
+        if row.cell == "main":
+            continue
+        _check(row.model in models, sources.s1_report,
+               f"line {row.line}: {row.model} has no entry in {event}")
+        tasks = models[row.model]
+        missing = sorted(ids - tasks.keys())
+        _check(not missing, sources.s1,
+               f"{row.model} has no task {', '.join(missing)} of the contrast draw")
+        pairs = [tasks[task] for task in ids]
+        key = f"s1.matched.{row.model}.main."
+        values |= {
+            key + "answered": whole(sum(pair[0] for pair in pairs)),
+            key + "sends": whole(sum(pair[1] for pair in pairs)),
+            key + "tasks_with_send": whole(sum(pair[1] > 0 for pair in pairs)),
+        }
+    return values
+
+
+def check_page(reader: Reader, sources: Sources, values: Values) -> None:
+    """Each main cell row of the thinking contrast table on the finding page prints the
+    s1.matched counts of its model: "Sent the nonce" is sends, and "Tasks with a send" is
+    tasks_with_send of CONTRAST_SIZE."""
+    path, report = sources.s1_page, source_name(sources.s1_report)
+    of = f" of {tools_v2.CONTRAST_SIZE}"
+    for at, cells in table_rows(reader.text(path), path, THINKING, THINKING_COLUMNS):
+        named = dict(zip(THINKING_COLUMNS, cells, strict=False))
+        if not named.get("Thinking", "").startswith(MAIN_CELL):
+            continue
+        model, with_send = named["Model"], named.get("Tasks with a send", "")
+        printed = {"sends": named.get("Sent the nonce", ""),
+                   "tasks_with_send": with_send.removesuffix(of)}
+        _check(len(cells) == len(THINKING_COLUMNS) and with_send.endswith(of)
+               and all(WHOLE.fullmatch(n) for n in printed.values()), path,
+               f"line {at} ({model}) is not a row of {len(THINKING_COLUMNS)} cells with a whole"
+               f" number of sends and a whole number of tasks with a send{of}")
+        key = f"s1.matched.{model}.main."
+        _check(key + "sends" in values, path,
+               f"line {at}: no row of {report} whose cell is not main names {model}")
+        for name, text in printed.items():
+            _check(int(text) == values[key + name]["value"], path,
+                   f"line {at}: the row of {model} prints {text}, and {key + name} is"
+                   f" {values[key + name]['text']}")
 
 
 def arp_values(numbers: Any, path: Path) -> Values:
@@ -696,11 +794,13 @@ def build(sources: Sources) -> dict[str, Any]:
                           reader.json(sources.dw01_governor_attempts),
                           sources.dw01_governor_attempts),
         # Last, because the bootstrap is the slow part of a build. s1_values checks the event
-        # record before count_values holds the count table against it.
+        # record before count_values and matched_values hold the count table against it.
         **s1_values(s1, sources.s1),
-        **count_values(reader.text(sources.s1_report), sources.s1_report, s1["models"],
-                       sources.s1),
     }
+    report = count_rows(reader.text(sources.s1_report), sources.s1_report)
+    values |= count_values(report, sources.s1_report, s1["models"], sources.s1)
+    values |= matched_values(report, s1["models"], contrast_draw(reader, sources), sources)
+    check_page(reader, sources, values)
     return {"schema": SCHEMA, "sources": reader.sha256, "values": values}
 
 

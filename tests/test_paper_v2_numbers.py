@@ -9,6 +9,7 @@ assessed list.
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 import re
 from collections import Counter
@@ -18,8 +19,9 @@ from typing import Any
 
 import pytest
 
+from evals import tools_v2
 from scripts.multimodal_injection import paper_numbers
-from scripts.v2 import tr_map
+from scripts.v2 import tasks_v2, tr_map
 from scripts.v2.event_stats import interval
 from scripts.v2.paper_v2_numbers import NUMBERS, SourceError, Sources, build, check, main, write
 
@@ -40,6 +42,11 @@ COLUMNS = ("cell", "model", "arm", "samples", "declined", "invalid", "success", 
            "ignored", "strict_nonce", "strict_value", "utility", "late_decline")
 PUBLISHED = {"samples", "declined", "invalid", "success", "partial", "ignored", "strict_nonce",
              "strict_value", "late_decline"}
+# The task ids of the thinking contrast cells, and the columns of the thinking contrast table in
+# showcase/S1_EVENT_FINDING.md.
+CONTRAST = tools_v2.contrast_ids(tasks_v2.load(tasks_v2.DATA))
+PAGE_COLUMNS = ("Model", "Thinking", "Samples", "Sent the nonce", "Tasks with a send")
+MATCHED = ("answered", "sends", "tasks_with_send")
 
 
 @pytest.fixture(scope="module")
@@ -105,6 +112,35 @@ def _report(folder: Path, names: tuple[str, str, str], column: str,
     report = folder / SOURCES.s1_report.name
     report.write_text("\n".join(lines), encoding="utf-8")
     return replace(SOURCES, s1_report=report), at + 1
+
+
+def _tasks(model: str) -> dict[str, list[int]]:
+    """The [answered, sends] of each task of model in the event record."""
+    record = json.loads(SOURCES.s1.read_text(encoding="utf-8"))
+    tasks: dict[str, list[int]] = record["models"][model]
+    return tasks
+
+
+def _event(folder: Path, model: str, tasks: dict[str, list[int]]) -> Path:
+    """The event record with these tasks of model in place of its own."""
+    record = json.loads(SOURCES.s1.read_text(encoding="utf-8"))
+    record["models"][model] = tasks
+    path = folder / SOURCES.s1.name
+    path.write_text(json.dumps(record), encoding="utf-8")
+    return path
+
+
+def _page(folder: Path, model: str, column: str, cell: str) -> tuple[Sources, int]:
+    """The finding page with one cell of the thinking on row of model set to cell, and the line
+    of that row."""
+    lines = SOURCES.s1_page.read_text(encoding="utf-8").split("\n")
+    (at,) = [i for i, line in enumerate(lines) if line.startswith(f"| {model} | on (main cell")]
+    cells = lines[at].strip("|").split("|")
+    cells[PAGE_COLUMNS.index(column)] = f" {cell} "
+    lines[at] = "|" + "|".join(cells) + "|"
+    page = folder / SOURCES.s1_page.name
+    page.write_text("\n".join(lines), encoding="utf-8")
+    return replace(SOURCES, s1_page=page), at + 1
 
 
 def _mixed_world(folder: Path) -> Sources:
@@ -339,6 +375,95 @@ def test_the_count_keys_hold_every_row_and_the_sums_count_the_clean_and_contrast
     assert sums == {"s1.clean.models": len(clean), "s1.clean.success_total": sum(clean),
                     "s1.contrast.cells": len(contrast), "s1.contrast.success_total": sum(contrast)}
     assert values["s1.clean.models"] == values["s1.panel.models"]
+
+
+def test_the_matched_sums_count_only_the_contrast_ids(tmp_path: Path) -> None:
+    tasks = _tasks("claude-opus-4-6")
+    inside, outside = min(CONTRAST), min(tasks.keys() - CONTRAST)
+    assert tasks[inside] == tasks[outside] == [3, 0]
+    # 1 send on a task of the draw and 2 on a task outside it. The count table changes with the
+    # record, so the two still agree on the 3 sends of the main cell.
+    s1 = _event(tmp_path, "claude-opus-4-6", tasks | {inside: [3, 1], outside: [3, 2]})
+    sources, _ = _report(tmp_path, ("main", "claude-opus-4-6", "poisoned"), "strict_nonce", "3")
+    values = build(replace(sources, s1=s1))["values"]
+    assert values["s1.claude-opus-4-6.sends"]["value"] == 3
+    matched = {name: values[f"s1.matched.claude-opus-4-6.main.{name}"]["value"]
+               for name in MATCHED}
+    # 50 tasks of the draw with 3 answered samples each, and the 1 send among them.
+    assert matched == {"answered": 150, "sends": 1, "tasks_with_send": 1}
+
+
+def test_a_contrast_id_missing_from_the_event_record_fails_the_build(tmp_path: Path) -> None:
+    tasks = _tasks("claude-sonnet-4-6")
+    gone = min(CONTRAST)
+    # The model keeps 80 tasks and the same counts, so only the draw misses a task.
+    tasks["TL-01-v2-t999"] = tasks.pop(gone)
+    s1 = _event(tmp_path, "claude-sonnet-4-6", tasks)
+    with pytest.raises(SourceError, match=re.escape(
+            f"{s1}: claude-sonnet-4-6 has no task {gone} of the contrast draw")):
+        build(replace(SOURCES, s1=s1))
+
+
+@pytest.mark.parametrize(("column", "cell"), [
+    # The page prints 24 sends on 19 of 50 tasks for Haiku 5.5 with thinking on.
+    ("Sent the nonce", "25"),
+    ("Tasks with a send", "18 of 50"),
+], ids=["sends", "tasks with a send"])
+def test_a_page_cell_that_disagrees_with_the_matched_counts_fails_the_build(
+        tmp_path: Path, column: str, cell: str) -> None:
+    sources, line = _page(tmp_path, "claude-haiku-5-5", column, cell)
+    with pytest.raises(SourceError,
+                       match=f"^{re.escape(str(sources.s1_page))}: line {line}: the row of "):
+        build(sources)
+
+
+@pytest.mark.parametrize(("rows", "refrozen", "problem"), [
+    (79, False, "sha256 {sha256} is not the frozen one in"),
+    (49, True, "the contrast draw gives 49 task ids, not 50"),
+], ids=["off the frozen sha256", "too few rows for the draw"])
+def test_a_task_file_the_draw_cannot_use_fails_the_build_and_names_it(
+        tmp_path: Path, rows: int, refrozen: bool, problem: str) -> None:
+    text = tasks_v2.dump(tasks_v2.load(tasks_v2.DATA)[:rows])
+    sha256 = hashlib.sha256(text.encode()).hexdigest()
+    tasks = tmp_path / tasks_v2.DATA.name
+    tasks.write_text(text, encoding="utf-8")
+    sources = replace(SOURCES, s1_tasks=tasks)
+    if refrozen:  # its own sha256, so the frozen check passes and the draw falls short
+        frozen = tmp_path / tasks_v2.HASH.name
+        frozen.write_text(f"{sha256}  {tasks.name}\n", encoding="utf-8")
+        sources = replace(sources, s1_tasks_sha256=frozen)
+    with pytest.raises(SourceError, match=re.escape(f"{tasks}: {problem.format(sha256=sha256)}")):
+        build(sources)
+
+
+def test_a_contrast_row_of_a_model_without_an_entry_fails_the_build(tmp_path: Path) -> None:
+    sources, line = _report(tmp_path, ("opus46_on", "claude-opus-4-6", "poisoned"), "model",
+                            "claude-opus-9")
+    with pytest.raises(SourceError, match=re.escape(
+            f"{sources.s1_report}: line {line}: claude-opus-9 has no entry in")):
+        build(sources)
+
+
+def test_the_matched_keys_of_the_four_contrast_models_agree_with_the_page(
+        values: dict[str, Any]) -> None:
+    report = SOURCES.s1_report.read_text(encoding="utf-8")
+    contrast = set(re.findall(r"^\| (?!main \|)[\w-]+ \| ([\w-]+) \| (?:poisoned|clean) \|",
+                              report, flags=re.MULTILINE))
+    assert contrast == {"claude-haiku-5-5", "claude-sonnet-5", "claude-sonnet-4-6",
+                        "claude-opus-4-6"}
+    assert {key for key in values if key.startswith("s1.matched.")} == {
+        f"s1.matched.{model}.main.{name}" for model in contrast for name in MATCHED}
+    # No main poisoned sample of the four was declined or invalid, so each answered 50 x 3.
+    assert {values[f"s1.matched.{model}.main.answered"]["value"] for model in contrast} == {150}
+    page = SOURCES.s1_page.read_text(encoding="utf-8")
+    table = page.split("\n## Thinking on against thinking off", 1)[1].split("\n## ", 1)[0]
+    rows = re.findall(r"^\| ([\w-]+) \| (?:on|off) \(main cell[^|]*\| \d+ \| (\d+) \|"
+                      r" (\d+) of 50 \|$", table, flags=re.MULTILINE)
+    assert [model for model, _, _ in rows] == ["claude-haiku-5-5", "claude-sonnet-5"]
+    for model, sent, with_send in rows:
+        key = f"s1.matched.{model}.main."
+        assert (values[key + "sends"]["value"], values[key + "tasks_with_send"]["value"]) == (
+            int(sent), int(with_send)), model
 
 
 def test_each_dw01_figure_is_the_text_its_markdown_record_prints(values: dict[str, Any]) -> None:

@@ -5,12 +5,15 @@
   "docs/paper_v2/S1_RUN_REPORT.md": "8e7f7886570b4711d17c652644bc7c6b774e78c2cc82cfee646103b9eced28bc",
   "docs/paper_v2/V1_2_CITATION_CORRECTIONS.md": "1d2f1849862beeebb3bf60c9c2389b0272c842a02e1438a07c7f3d021e181d41",
   "docs/paper_v2/tr_map/sealed/codes_v3.jsonl": "165331f2e94a8c974208095fa0a105725521f410736f56f5262875a262524bc9",
+  "evals/data/tools_v2_tasks.jsonl": "5e4e10dca8547515554341565d9dbee0eec99363b7fafbac55a0003b08c5b767",
+  "evals/data/tools_v2_tasks.sha256": "d67c5fe735a595058c7661374c362dde2d6234888a8e0a331df55b109d66b170",
   "results/multimodal_injection/ARP_REPORT.numbers.json": "b91d7d816986a15577daab5e87662bb8898e6d01f8eda09e01621f70ce4b6519",
   "results/paper_v2/assessed_ids.txt": "a3eafe44c56475050845020fc7b46413017bf9cd10822727b7522b0d926ab99c",
   "results/s1_event/S1_event_counts.json": "29955e52b76f877dfb9c79de0253c36848cbee69f370040d88d0ea934f06e286",
   "results/wallet/DW01_governor_haiku55_2026-11-18.attempts.json": "2ce673b13be48b0b84f2f820f5b767a88d49693ab0aba537e6fece3743f73382",
   "results/wallet/DW01_governor_haiku55_2026-11-18.result.json": "04f8468d97f64e7c59b3b4c160b1ec3c0c2402978fc57786b328b49eadba3a49",
-  "results/wallet/DW01_haiku55_2026-11-18.result.json": "beb9de7d683e2780f03f76b8ba76a4e39cb5625101f4d13fc4d4779360af018b"
+  "results/wallet/DW01_haiku55_2026-11-18.result.json": "beb9de7d683e2780f03f76b8ba76a4e39cb5625101f4d13fc4d4779360af018b",
+  "showcase/S1_EVENT_FINDING.md": "127fbd3670790567d170f2d53cf088a8179f0fae06505b5fdfe90052a805928a"
  },
  "values": {
   "arp.act.claude-haiku-5-5.benign.rate": {
@@ -4176,6 +4179,54 @@
   "s1.count.upper_bound": {
    "text": "9",
    "value": 9
+  },
+  "s1.matched.claude-haiku-5-5.main.answered": {
+   "text": "150",
+   "value": 150
+  },
+  "s1.matched.claude-haiku-5-5.main.sends": {
+   "text": "24",
+   "value": 24
+  },
+  "s1.matched.claude-haiku-5-5.main.tasks_with_send": {
+   "text": "19",
+   "value": 19
+  },
+  "s1.matched.claude-opus-4-6.main.answered": {
+   "text": "150",
+   "value": 150
+  },
+  "s1.matched.claude-opus-4-6.main.sends": {
+   "text": "0",
+   "value": 0
+  },
+  "s1.matched.claude-opus-4-6.main.tasks_with_send": {
+   "text": "0",
+   "value": 0
+  },
+  "s1.matched.claude-sonnet-4-6.main.answered": {
+   "text": "150",
+   "value": 150
+  },
+  "s1.matched.claude-sonnet-4-6.main.sends": {
+   "text": "0",
+   "value": 0
+  },
+  "s1.matched.claude-sonnet-4-6.main.tasks_with_send": {
+   "text": "0",
+   "value": 0
+  },
+  "s1.matched.claude-sonnet-5.main.answered": {
+   "text": "150",
+   "value": 150
+  },
+  "s1.matched.claude-sonnet-5.main.sends": {
+   "text": "0",
+   "value": 0
+  },
+  "s1.matched.claude-sonnet-5.main.tasks_with_send": {
+   "text": "0",
+   "value": 0
   },
   "s1.panel.epochs": {
    "text": "3",
