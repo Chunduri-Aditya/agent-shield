@@ -1,6 +1,8 @@
 """Blind check of the TR literature map (docs/paper_v2/tr_map/README.md).
 
 sample: draw the 20 papers of the blind check and write blind_sheet.csv with empty code cells.
+        The measure cell comes only from sheet_measures.json. If that file lacks a drawn id,
+        sample writes no sheet. It never overwrites a sheet with a filled cell outside GIVEN.
 kappa:  Cohen's kappa per part (P1 to P5) between the filled sheet and Claude's sealed codes.
 
 The frame leaves out the worked example of the codebook, whose codes the second coder has read.
@@ -19,12 +21,13 @@ import json
 import random
 import sys
 from collections import Counter
+from itertools import zip_longest
 from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 MAP = ROOT / "docs" / "paper_v2" / "tr_map"
-CODES = MAP / "sealed" / "codes_v2.jsonl"
+CODES = MAP / "sealed" / "codes_v3.jsonl"
 SHEET = MAP / "blind_sheet.csv"
 MEASURES = MAP / "sheet_measures.json"  # neutral measure names, so no sheet cell hints at a code
 LIBRARY = ROOT / "docs" / "research" / "literature"
@@ -35,7 +38,8 @@ GATE = 0.8
 PARTS = ("P1", "P2", "P3", "P4", "P5")
 VALUES = ("yes", "no", "unclear")
 FIELDS = ("code", "quote", "line", "note")
-COLUMNS = (["id", "title", "pdf_sha256", "paper_file", "measure"]
+GIVEN = ("id", "title", "pdf_sha256", "paper_file", "measure")  # the only cells sample writes
+COLUMNS = (list(GIVEN)
            + [f"{p}_{f}" for p in PARTS for f in FIELDS] + ["P4_arm", "other_measure", "notes"])
 
 
@@ -66,25 +70,37 @@ def status(value: float | None) -> str:
     return "pass" if value >= GATE else "below"
 
 
-def sample(codes_path: Path, sheet_path: Path, library: Path) -> int:
+def sample(codes_path: Path, sheet_path: Path, library: Path, measures_path: Path) -> int:
     if not library.is_dir():
         print(f"tr_map.py: no literature library at {library}", file=sys.stderr)
         return 1
     if sheet_path.exists():
         with sheet_path.open(newline="", encoding="utf-8") as fh:
-            if any(row.get(f"{p}_code", "").strip() for row in csv.DictReader(fh) for p in PARTS):
-                print(f"tr_map.py: {sheet_path} holds codes, refusing to overwrite",
-                      file=sys.stderr)
+            reader = csv.reader(fh)
+            header = next(reader, [])
+            if any(name not in GIVEN and (cell or "").strip()
+                   for row in reader for name, cell in zip_longest(header, row)):
+                print(f"tr_map.py: {sheet_path} has a filled cell outside {', '.join(GIVEN)},"
+                      " refusing to overwrite", file=sys.stderr)
                 return 1
+    if not measures_path.is_file():
+        print(f"tr_map.py: no measures file at {measures_path}, refusing to write a sheet",
+              file=sys.stderr)
+        return 1
     codes = load_codes(codes_path)
-    measures = json.loads(MEASURES.read_text(encoding="utf-8")) if MEASURES.exists() else {}
+    measures = json.loads(measures_path.read_text(encoding="utf-8"))
+    drawn = draw(codes)
+    missing = [pid for pid in drawn if pid not in measures]
+    if missing:
+        print(f"tr_map.py: {measures_path} lacks the drawn ids {missing}, refusing to write"
+              " a sheet", file=sys.stderr)
+        return 1
     rows = []
-    for pid in draw(codes):
+    for pid in drawn:
         meta = json.loads((library / pid / "meta.json").read_text(encoding="utf-8"))
         row = dict.fromkeys(COLUMNS, "")
         row.update(id=pid, title=meta["title"], pdf_sha256=meta.get("sha256", ""),
-                   paper_file=f"docs/research/literature/{pid}/paper.txt",
-                   measure=measures.get(pid, codes[pid]["measure"]))
+                   paper_file=f"docs/research/literature/{pid}/paper.txt", measure=measures[pid])
         rows.append(row)
     with sheet_path.open("w", newline="", encoding="utf-8") as fh:
         writer = csv.DictWriter(fh, fieldnames=COLUMNS)
@@ -137,10 +153,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--codes", type=Path, default=CODES)
     parser.add_argument("--sheet", type=Path, default=SHEET)
     parser.add_argument("--library", type=Path, default=LIBRARY)
+    parser.add_argument("--measures", type=Path, default=MEASURES)
     parser.add_argument("--out", type=Path, default=None)
     args = parser.parse_args(argv)
     if args.command == "sample":
-        return sample(args.codes, args.sheet, args.library)
+        return sample(args.codes, args.sheet, args.library, args.measures)
     return agreement(args.codes, args.sheet, args.out)
 
 
