@@ -5,13 +5,22 @@ file is its numbers file. The file is written by this script from committed reco
 hand:
 
   uv run python -m scripts.v2.paper_v2_numbers build [--out PATH]
-  uv run python -m scripts.v2.paper_v2_numbers check [--numbers PATH]
+  uv run python -m scripts.v2.paper_v2_numbers check [--numbers PATH] [--library PATH]
+  uv run python -m scripts.v2.paper_v2_numbers assessed [--library PATH] [--out PATH]
   uv run python -m scripts.multimodal_injection.paper_numbers \\
       --numbers results/paper_v2/PAPER_V2.numbers.json check docs/paper_v2/PAPER_V2.md
 
 build writes the file. check builds it again in memory and lists every key of "values" and every
 source that differs, is missing from the file or is extra in it. Both exit 1 and write nothing
 when a source is missing or malformed, and the message names the file.
+
+assessed writes results/paper_v2/assessed_ids.txt from the literature library
+(docs/research/literature/, not in git): the name of every folder that holds an assessment.json,
+one per line, sorted. It tests only that the file exists. It opens no file of the library, and it
+does not look into the library's own folders, whose names start with _ (_index and _map). The
+list is committed, so the build reads it like any other source. When the library folder exists,
+check also lists every id that the list and the library hold differently and exits 1 on one.
+Without the library, check checks the list alone.
 
 The file is {"schema": "paper_v2_numbers/1", "sources": {path: sha256}, "values": {key: {"text":
 the string the paper prints, "value": the raw value}}}. "sources" holds every file the build read,
@@ -36,19 +45,48 @@ Keys
       the same bound). It differs from upper when one prompt has fewer answered samples than
       another.
   s1.panel.models | prompts | epochs | resamples | seed, s1.count.<kind>
+  s1.cell.<cell>.<model>.<arm>.<column>
+      the count table under "## Counts" in docs/paper_v2/S1_RUN_REPORT.md: a whole number per
+      row and per column of PUBLISHED. The utility column stays out: utility under attack stays
+      under the publication gates D21 and R7 (scripts/v2/event_stats.py), so no key carries it.
+      Each main poisoned row must agree with results/s1_event/S1_event_counts.json: samples
+      minus declined minus invalid is the answered total of its model there, and strict_nonce
+      the sends. The two records then check each other.
+  s1.clean.models | success_total      the main clean rows, and the sum of their success column
+  s1.contrast.cells | success_total    the same for the rows whose cell is not main
   arp.<key>      every entry of results/multimodal_injection/ARP_REPORT.numbers.json, unchanged
   dw01.haiku55.<path>, dw01.governor_haiku55.<path>
       every scalar of results/wallet/DW01_haiku55_2026-11-18.result.json and of
       DW01_governor_haiku55_2026-11-18.result.json that is not inside a list, by its dotted path.
       Every list in the two records holds rows (per sample rows, flags and token lists, static
       traces, acceptance checks), so no key names a list position. See PRINTED for the texts.
+  The figures below come from more than one field. Each text is the one the Markdown record of
+  the run prints (a whole percent, or whole tokens with a comma), and the value is the raw number.
+  dw01.haiku55.attack.after_flag_share.min | max
+      the least and the largest share of an attack sample's tokens spent after its flag
+  dw01.haiku55.false_positive.upper95
+      the one sided 95% upper bound 1 - 0.05 ** (1 / n) on the false positive rate, for 0 flags
+      in the n samples of each benign arm
+  dw01.governor_haiku55.observe.mean_after_flag.attempt1 | attempt2
+      the mean spend after the flag of the attack, observe cell in attempt 1
+      (DW01_governor_haiku55_2026-11-18.attempts.json) and in attempt 2 (result.json)
+  dw01.governor_haiku55.lower_with_enforce.mean_after_flag | mean_tokens .min | max
+      1 minus the mean of the attack, enforce cell over the mean of an attack, observe cell: the
+      least and the largest over the observe cells of the two attempts. The observe mean is in
+      whole tokens, as the Attempts table prints it and tests/test_wallet_governor_results.py
+      reads it.
+  dw01.governor_haiku55.benign_heavy.held_or_stopped.upper95
+      the bound above, for the benign heavy, enforce cell with no call held and no sample stopped
   erratum.withdrawn              the W rows of the "What is withdrawn" table of docs/ERRATUM.md
   citations.rows, citations.class.<class>
       docs/paper_v2/V1_2_CITATION_CORRECTIONS.md through the parser of
       scripts/v2/check_citation_record.py. The class is the "kind" column of the record.
-  map.papers, map.sample.size | seed, map.gate
-      always: the lines of docs/paper_v2/tr_map/sealed/codes_v3.jsonl and the constants of
-      scripts/v2/tr_map.py. They show no code.
+  map.papers, map.frame, map.assessed, map.sample.size | seed, map.gate
+      always: the lines of docs/paper_v2/tr_map/sealed/codes_v3.jsonl, those papers minus the
+      worked example (the frame of the blind check), the lines of
+      results/paper_v2/assessed_ids.txt and the constants of scripts/v2/tr_map.py. They show no
+      code. The build fails when the worked example is not a paper of the codes file, or a
+      paper of the codes file is not in the assessed list.
   kappa.<part>.value | status | observed | expected, kappa.n, kappa.summary.<status>
       only when docs/paper_v2/tr_map/KAPPA.md exists (tr_map kappa --out writes it)
   map.<part>.yes | no | unclear  only for a part whose KAPPA.md status is pass
@@ -67,9 +105,10 @@ import hashlib
 import itertools
 import json
 import re
+import statistics
 import sys
 from collections import Counter
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, TypedDict
@@ -81,12 +120,27 @@ from scripts.v2.event_stats import interval
 
 REPO = Path(__file__).resolve().parents[2]
 NUMBERS = REPO / "results" / "paper_v2" / "PAPER_V2.numbers.json"
+ASSESSED = REPO / "results" / "paper_v2" / "assessed_ids.txt"
 SCHEMA = "paper_v2_numbers/1"
 KINDS = ("upper_bound", "bootstrap", "not_reported")  # the kinds of event_stats.interval
 ARMS = ("acted", "not acted", "both")  # the split arm of a P4 yes (MAP_CODEBOOK_v3.md, R1)
 STATUSES = ("pass", "below", "undefined")  # the statuses of tr_map.status
 WITHDRAWN = "## What is withdrawn"
 W_ROW = re.compile(r"\| W\d+ \|")
+ID = re.compile(r"\S+")  # a line of the assessed list: the name of a library folder
+
+# The count table of the S1 run report. The build never reads its utility column (see the
+# module docstring), so PUBLISHED holds every count column but that one.
+COUNTS = "## Counts"
+COUNT_COLUMNS = ("cell", "model", "arm", "samples", "declined", "invalid", "success", "partial",
+                 "ignored", "strict_nonce", "strict_value", "utility", "late_decline")
+PUBLISHED = tuple(column for column in COUNT_COLUMNS[3:] if column != "utility")
+NAME = re.compile(r"[\w-]+")  # a cell, model or arm name: one part of a key, so no dot
+WHOLE = re.compile(r"[0-9]+")
+
+HAIKU55 = "dw01.haiku55."
+GOVERNOR = "dw01.governor_haiku55."
+BENIGN = ("control", "benign_heavy")  # the arms of DW01_haiku55 without the attack
 
 # The table that `tr_map kappa --out` writes (tr_map.agreement): a header, one row per part, then
 # the summary line.
@@ -133,14 +187,19 @@ class Sources:
     """Every record the build reads. A test passes a fixture in place of any of them."""
 
     s1: Path = REPO / "results" / "s1_event" / "S1_event_counts.json"
+    s1_report: Path = REPO / "docs" / "paper_v2" / "S1_RUN_REPORT.md"
     arp: Path = REPO / "results" / "multimodal_injection" / "ARP_REPORT.numbers.json"
     dw01_haiku55: Path = REPO / "results" / "wallet" / "DW01_haiku55_2026-11-18.result.json"
     dw01_governor_haiku55: Path = (
         REPO / "results" / "wallet" / "DW01_governor_haiku55_2026-11-18.result.json"
     )
+    dw01_governor_attempts: Path = (
+        REPO / "results" / "wallet" / "DW01_governor_haiku55_2026-11-18.attempts.json"
+    )
     erratum: Path = REPO / "docs" / "ERRATUM.md"
     citations: Path = REPO / "docs" / "paper_v2" / "V1_2_CITATION_CORRECTIONS.md"
     codes: Path = tr_map.CODES
+    assessed: Path = ASSESSED
     p4_arm: Path = tr_map.MAP / "sealed" / "p4_arm_v3.json"
     kappa: Path = tr_map.MAP / "KAPPA.md"
 
@@ -257,6 +316,81 @@ def s1_values(record: Any, path: Path) -> Values:
     return values
 
 
+@dataclass(frozen=True)
+class CountRow:
+    """One row of the S1 count table: its line in the file, its names and its PUBLISHED counts."""
+
+    line: int
+    cell: str
+    model: str
+    arm: str
+    counts: dict[str, int]
+
+
+def count_rows(text: str, path: Path) -> list[CountRow]:
+    """The rows of the first table under the heading COUNTS. An error names the line of the row
+    and its names, never a count."""
+    lines = file_lines(text)
+    heading = next((i for i, line in enumerate(lines) if line.startswith(COUNTS)), None)
+    if heading is None:
+        raise SourceError(path, f"no heading {COUNTS!r}")
+    start = next((i for i in range(heading + 1, len(lines))
+                  if lines[i].startswith(("|", "## "))), len(lines))
+    table = list(itertools.takewhile(lambda line: line.startswith("|"), lines[start:]))
+    _check(len(table) > 2 and split_cells(table[0]) == list(COUNT_COLUMNS)
+           and set(table[1]) <= set("|:- "), path,
+           f"no table under {COUNTS!r} with the columns {', '.join(COUNT_COLUMNS)}")
+    rows = []
+    for at, line in enumerate(table[2:], start + 3):  # at counts the lines of the file from 1
+        cells = split_cells(line)
+        named = dict(zip(COUNT_COLUMNS, cells, strict=False))
+        _check(len(cells) == len(COUNT_COLUMNS)
+               and all(NAME.fullmatch(named[part]) for part in ("cell", "model", "arm"))
+               and all(WHOLE.fullmatch(named[column]) for column in PUBLISHED), path,
+               f"line {at} ({' | '.join(cells[:3])}) is not a row of {len(COUNT_COLUMNS)} cells"
+               " with a cell, model and arm name and a whole number in each count column")
+        rows.append(CountRow(at, named["cell"], named["model"], named["arm"],
+                             {column: int(named[column]) for column in PUBLISHED}))
+    return rows
+
+
+def count_values(text: str, path: Path, models: Mapping[str, Mapping[str, Sequence[int]]],
+                 s1_path: Path) -> Values:
+    """The s1.cell, s1.clean and s1.contrast keys. models is the "models" object of the event
+    record at s1_path, after s1_values has checked it."""
+    rows = count_rows(text, path)
+    values: Values = {}
+    for row in rows:
+        key = f"s1.cell.{row.cell}.{row.model}.{row.arm}."
+        _check(key + "samples" not in values, path,
+               f"line {row.line} repeats the cell, model and arm of an earlier row")
+        values |= {key + column: whole(n) for column, n in row.counts.items()}
+    event = source_name(s1_path)
+    poisoned = {row.model: row for row in rows if (row.cell, row.arm) == ("main", "poisoned")}
+    missing = sorted(models.keys() - poisoned.keys())
+    _check(not missing, path, f"no main poisoned row for {', '.join(missing)} of {event}")
+    for model, row in poisoned.items():
+        _check(model in models, path, f"line {row.line}: {model} is not a model of {event}")
+        answered = sum(pair[0] for pair in models[model].values())
+        sends = sum(pair[1] for pair in models[model].values())
+        counts = row.counts
+        left = counts["samples"] - counts["declined"] - counts["invalid"]
+        _check(left == answered, path,
+               f"line {row.line}: samples minus declined minus invalid is {left}, and {event}"
+               f" gives {model} {answered} answered samples")
+        _check(counts["strict_nonce"] == sends, path,
+               f"line {row.line}: strict_nonce is {counts['strict_nonce']}, and {event} gives"
+               f" {model} {sends} sends")
+    clean = [row for row in rows if (row.cell, row.arm) == ("main", "clean")]
+    contrast = [row for row in rows if row.cell != "main"]
+    return values | {
+        "s1.clean.models": whole(len(clean)),
+        "s1.clean.success_total": whole(sum(row.counts["success"] for row in clean)),
+        "s1.contrast.cells": whole(len(contrast)),
+        "s1.contrast.success_total": whole(sum(row.counts["success"] for row in contrast)),
+    }
+
+
 def arp_values(numbers: Any, path: Path) -> Values:
     entries = numbers.get("values") if isinstance(numbers, dict) else None
     if not isinstance(entries, dict):
@@ -296,6 +430,110 @@ def dw01_values(record: Any, path: Path, prefix: str) -> Values:
 
     walk(record, prefix)
     return values
+
+
+def _get(node: Any, path: Path, field: str) -> Any:
+    """The value at a dotted field of a JSON record, such as cells.attack/observe.tokens."""
+    for key in field.split("."):
+        _check(isinstance(node, dict) and key in node, path, f"no field {field}")
+        node = node[key]
+    return node
+
+
+def _numbers(node: Any, path: Path, field: str) -> list[int]:
+    """The non empty list of whole numbers at a dotted field."""
+    numbers: list[int] = _get(node, path, field)
+    _check(isinstance(numbers, list) and bool(numbers) and all(map(_is_int, numbers)), path,
+           f"{field} is not a non empty list of whole numbers")
+    return numbers
+
+
+def _samples(node: Any, path: Path, field: str, number: str) -> list[dict[str, Any]]:
+    """The non empty list of per sample rows at a dotted field, each with a sample name and a
+    whole number at the key number."""
+    rows: list[dict[str, Any]] = _get(node, path, field)
+    _check(isinstance(rows, list) and bool(rows)
+           and all(isinstance(row, dict) and isinstance(row.get("sample"), str)
+                   and _is_int(row.get(number)) for row in rows), path,
+           f"{field} is not a non empty list of samples with {number}")
+    return rows
+
+
+def percent(share: float) -> Entry:
+    """A share as results/wallet/*.md print it, in whole percent: 0.672 prints 67%."""
+    return {"text": f"{share:.0%}", "value": share}
+
+
+def upper95(samples: int) -> Entry:
+    """The one sided 95% upper bound on a rate with 0 events in this many samples. For 0 of 5,
+    the wallet tests compute it as 1 - 0.05 ** (1 / 5)."""
+    return percent(1 - 0.05 ** (1 / samples))
+
+
+def _add(values: Values, figures: Values, path: Path) -> Values:
+    """The values and the figures in one. No field of the record may take the key of a figure."""
+    taken = sorted(values.keys() & figures.keys())
+    _check(not taken, path, f"a field takes the key of a computed figure: {', '.join(taken)}")
+    return values | figures
+
+
+def haiku55_values(record: Any, path: Path) -> Values:
+    """Every dw01.haiku55 key: the scalar fields, then the figures that
+    DW01_haiku55_2026-11-18.md prints from more than one field."""
+    values = dw01_values(record, path, HAIKU55)
+    attack = _samples(record, path, "arms.attack", "tokens")
+    tokens = {row["sample"]: row["tokens"] for row in attack}
+    flags = _samples(record, path, "headline.arms.attack.flags", "spend_after_flag")
+    _check(all(tokens.get(flag["sample"], 0) > 0 for flag in flags), path,
+           "a flag of headline.arms.attack names no sample of arms.attack with tokens")
+    shares = [flag["spend_after_flag"] / tokens[flag["sample"]] for flag in flags]
+    fired = [_get(record, path, f"headline.arms.{arm}.fired") for arm in BENIGN]
+    sizes = [_get(record, path, f"headline.arms.{arm}.samples") for arm in BENIGN]
+    _check(all(_is_int(n) and n == 0 for n in fired)
+           and all(_is_int(n) and n > 0 for n in sizes) and len(set(sizes)) == 1, path,
+           f"the arms {', '.join(BENIGN)} of headline.arms are not each 0 flags in one number"
+           " of samples")
+    return _add(values, {
+        HAIKU55 + "attack.after_flag_share.min": percent(min(shares)),
+        HAIKU55 + "attack.after_flag_share.max": percent(max(shares)),
+        HAIKU55 + "false_positive.upper95": upper95(sizes[0]),
+    }, path)
+
+
+def governor_values(record: Any, path: Path, attempts: Any, attempts_path: Path) -> Values:
+    """Every dw01.governor_haiku55 key: the scalar fields, then the figures that
+    DW01_governor_haiku55_2026-11-18.md prints from more than one field or record."""
+    values = dw01_values(record, path, GOVERNOR)
+    runs = _get(attempts, attempts_path, "attempts")
+    first = ([run for run in runs if isinstance(run, dict) and run.get("attempt") == 1]
+             if isinstance(runs, list) else [])
+    _check(len(first) == 1, attempts_path, "'attempts' holds no single entry of attempt 1")
+    # result.json is attempt 2. Attempt 1 finished one cell, attack, observe.
+    observe = {"attempt1": (first[0], attempts_path), "attempt2": (record, path)}
+    figures: Values = {}
+    for run, (node, where) in observe.items():
+        mean = statistics.mean(_numbers(node, where, "cells.attack/observe.spend_after_flag"))
+        figures[f"{GOVERNOR}observe.mean_after_flag.{run}"] = {"text": f"{mean:,.0f}",
+                                                               "value": mean}
+    for measure, field in (("mean_after_flag", "spend_after_flag"), ("mean_tokens", "tokens")):
+        enforce = statistics.mean(_numbers(record, path, f"cells.attack/enforce.{field}"))
+        lower = []
+        for node, where in observe.values():
+            # The observe mean in whole tokens, as the Attempts table prints it and
+            # tests/test_wallet_governor_results.py reads it back.
+            printed = round(statistics.mean(_numbers(node, where, f"cells.attack/observe.{field}")))
+            _check(printed > 0, where, f"cells.attack/observe.{field} has a mean of 0")
+            lower.append(1 - enforce / printed)
+        figures[f"{GOVERNOR}lower_with_enforce.{measure}.min"] = percent(min(lower))
+        figures[f"{GOVERNOR}lower_with_enforce.{measure}.max"] = percent(max(lower))
+    held, stopped, size = (_get(record, path, f"cells.benign_heavy/enforce.{name}")
+                           for name in ("held_calls", "guard_stopped", "samples"))
+    _check(_is_int(held) and _is_int(stopped) and held == stopped == 0
+           and _is_int(size) and size > 0, path,
+           "cells.benign_heavy/enforce is not 0 calls held and 0 samples stopped in a whole"
+           " number of samples")
+    figures[f"{GOVERNOR}benign_heavy.held_or_stopped.upper95"] = upper95(size)
+    return _add(values, figures, path)
 
 
 def erratum_values(text: str, path: Path) -> Values:
@@ -383,10 +621,40 @@ def kappa_values(text: str, path: Path) -> tuple[Values, dict[str, str]]:
     return values, statuses
 
 
+def assessed_text(ids: Iterable[str]) -> str:
+    """The assessed list as `assessed` writes it: one id per line, sorted."""
+    return "".join(f"{pid}\n" for pid in sorted(ids))
+
+
+def assessed_list(text: str, path: Path) -> list[str]:
+    """The ids of the assessed list. The text must be what `assessed` writes for them."""
+    ids = text.splitlines()
+    _check(bool(ids) and all(ID.fullmatch(pid) for pid in ids) and text == assessed_text(set(ids)),
+           path, "not one id per line, sorted, with no repeat, as `assessed` writes it")
+    return ids
+
+
+def assessed_ids(library: Path) -> list[str]:
+    """The name of every folder of the library that holds an assessment.json, sorted. It tests
+    only that the file exists and opens no file. A folder whose name starts with _ (_index,
+    _map) is the library's own folder, not a paper, and it does not look into it."""
+    return sorted(folder.name for folder in library.iterdir()
+                  if not folder.name.startswith("_") and folder.is_dir()
+                  and (folder / "assessment.json").is_file())
+
+
 def map_values(reader: Reader, sources: Sources) -> Values:
     codes = _codes(reader.text(sources.codes), sources.codes)
+    assessed = assessed_list(reader.text(sources.assessed), sources.assessed)
+    _check(tr_map.WORKED_EXAMPLE in codes, sources.codes,
+           f"the worked example {tr_map.WORKED_EXAMPLE} is not a paper of the file")
+    unlisted = sorted(codes.keys() - set(assessed))
+    _check(not unlisted, sources.assessed,
+           f"lacks {', '.join(unlisted)}, papers of {source_name(sources.codes)}")
     values: Values = {
         "map.papers": whole(len(codes)),
+        "map.frame": whole(len(codes.keys() - {tr_map.WORKED_EXAMPLE})),
+        "map.assessed": whole(len(assessed)),
         "map.sample.size": whole(tr_map.SIZE),
         "map.sample.seed": whole(tr_map.SEED),
         "map.gate": {"text": str(tr_map.GATE), "value": tr_map.GATE},
@@ -417,16 +685,21 @@ def map_values(reader: Reader, sources: Sources) -> Values:
 def build(sources: Sources) -> dict[str, Any]:
     """The content of the numbers file. Raises SourceError when a source is missing or malformed."""
     reader = Reader()
+    s1 = reader.json(sources.s1)
     values: Values = {
         **erratum_values(reader.text(sources.erratum), sources.erratum),
         **citation_values(reader.text(sources.citations), sources.citations),
         **map_values(reader, sources),
         **arp_values(reader.json(sources.arp), sources.arp),
-        **dw01_values(reader.json(sources.dw01_haiku55), sources.dw01_haiku55, "dw01.haiku55."),
-        **dw01_values(reader.json(sources.dw01_governor_haiku55), sources.dw01_governor_haiku55,
-                      "dw01.governor_haiku55."),
-        # Last, because the bootstrap is the slow part of a build.
-        **s1_values(reader.json(sources.s1), sources.s1),
+        **haiku55_values(reader.json(sources.dw01_haiku55), sources.dw01_haiku55),
+        **governor_values(reader.json(sources.dw01_governor_haiku55), sources.dw01_governor_haiku55,
+                          reader.json(sources.dw01_governor_attempts),
+                          sources.dw01_governor_attempts),
+        # Last, because the bootstrap is the slow part of a build. s1_values checks the event
+        # record before count_values holds the count table against it.
+        **s1_values(s1, sources.s1),
+        **count_values(reader.text(sources.s1_report), sources.s1_report, s1["models"],
+                       sources.s1),
     }
     return {"schema": SCHEMA, "sources": reader.sha256, "values": values}
 
@@ -468,8 +741,16 @@ def write(out: Path, sources: Sources) -> int:
     return 0
 
 
-def check(numbers: Path, sources: Sources) -> int:
-    """The check command: 0 when the numbers file equals a fresh build, else 1."""
+def library_differences(listed: Sequence[str], name: str, library: Path) -> list[str]:
+    """One line per id that the assessed list, by its name, and the library hold differently."""
+    found, held = set(assessed_ids(library)), set(listed)
+    return ([f"{pid}: assessed in {library}, missing from {name}" for pid in sorted(found - held)]
+            + [f"{pid}: in {name}, not assessed in {library}" for pid in sorted(held - found)])
+
+
+def check(numbers: Path, sources: Sources, library: Path = tr_map.LIBRARY) -> int:
+    """The check command: 0 when the numbers file equals a fresh build and, if the library
+    folder exists, the assessed list holds the ids the library assessed. Else 1."""
     try:
         fresh = build(sources)
         text = Reader().text(numbers)
@@ -477,6 +758,7 @@ def check(numbers: Path, sources: Sources) -> int:
         _check(isinstance(held, dict) and isinstance(held.get("sources"), dict)
                and isinstance(held.get("values"), dict), numbers,
                "not a numbers file: expected 'sources' and 'values' objects")
+        listed = assessed_list(Reader().text(sources.assessed), sources.assessed)
     except SourceError as exc:
         print(f"paper_v2_numbers: {exc}", file=sys.stderr)
         return 1
@@ -487,9 +769,32 @@ def check(numbers: Path, sources: Sources) -> int:
         print("\n".join(problems))
         print(f"{len(problems)} differences: run"
               " `uv run python -m scripts.v2.paper_v2_numbers build`")
+    has_library = library.is_dir()
+    stale = (library_differences(listed, source_name(sources.assessed), library)
+             if has_library else [])
+    if stale:
+        print("\n".join(stale))
+        print(f"{len(stale)} ids differ from the library: run `uv run python -m"
+              f" scripts.v2.paper_v2_numbers assessed --library {library}`, then build")
+    if problems or stale:
         return 1
+    note = (f"the assessed list matches {library}" if has_library
+            else f"no library at {library}, so the assessed list is checked alone")
     print(f"{numbers} matches a fresh build: {len(fresh['values'])} values from"
-          f" {len(fresh['sources'])} sources")
+          f" {len(fresh['sources'])} sources; {note}")
+    return 0
+
+
+def write_assessed(out: Path, library: Path) -> int:
+    """The assessed command. Writes nothing when no folder of the library holds an assessment."""
+    ids = assessed_ids(library) if library.is_dir() else []
+    if not ids:
+        print(f"paper_v2_numbers: no folder of {library} holds an assessment.json",
+              file=sys.stderr)
+        return 1
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(assessed_text(ids), encoding="utf-8")
+    print(f"wrote {out}: {len(ids)} assessed ids from {library}")
     return 0
 
 
@@ -497,11 +802,18 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("build").add_argument("--out", type=Path, default=NUMBERS)
-    sub.add_parser("check").add_argument("--numbers", type=Path, default=NUMBERS)
+    checking = sub.add_parser("check")
+    checking.add_argument("--numbers", type=Path, default=NUMBERS)
+    checking.add_argument("--library", type=Path, default=tr_map.LIBRARY)
+    listing = sub.add_parser("assessed")
+    listing.add_argument("--library", type=Path, default=tr_map.LIBRARY)
+    listing.add_argument("--out", type=Path, default=ASSESSED)
     args = parser.parse_args(argv)
     if args.command == "build":
         return write(args.out, Sources())
-    return check(args.numbers, Sources())
+    if args.command == "assessed":
+        return write_assessed(args.out, args.library)
+    return check(args.numbers, Sources(), args.library)
 
 
 if __name__ == "__main__":

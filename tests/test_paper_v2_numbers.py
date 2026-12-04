@@ -2,7 +2,8 @@
 
 No test here states or prints a code of the sealed map files. The map and kappa tests run on
 fixture codes. The one test that reads the real codes file asserts which keys exist, and the
-only count it checks is the number of papers.
+only counts it checks are the papers, the papers minus the worked example and the lines of the
+assessed list.
 """
 
 from __future__ import annotations
@@ -20,16 +21,25 @@ import pytest
 from scripts.multimodal_injection import paper_numbers
 from scripts.v2 import tr_map
 from scripts.v2.event_stats import interval
-from scripts.v2.paper_v2_numbers import NUMBERS, Sources, build, check, write
+from scripts.v2.paper_v2_numbers import NUMBERS, SourceError, Sources, build, check, main, write
 
 SOURCES = Sources()
+WALLET = SOURCES.dw01_haiku55.parent
 # A key that shows a map code or a kappa. None may exist before KAPPA.md does.
 SEALED = re.compile(r"map\.P\d\.|map\.all_five$|kappa\.")
-ALWAYS = {"map.papers", "map.sample.size", "map.sample.seed", "map.gate"}
+ALWAYS = {"map.papers", "map.frame", "map.assessed", "map.sample.size", "map.sample.seed",
+          "map.gate"}
 # The fixture map: the worked example and 24 papers, so the sample leaves 5 papers outside.
 IDS = [tr_map.WORKED_EXAMPLE] + [f"2601.{n:05d}" for n in range(24)]
 DRAWN = tr_map.draw(IDS)
 OUTSIDE = [pid for pid in IDS if pid not in DRAWN]
+NO = dict.fromkeys(tr_map.PARTS, "no")  # a paper coded no on every part
+# The columns of the count table in docs/paper_v2/S1_RUN_REPORT.md, and the ones that may reach
+# a key: every count but utility, which stays under the gates D21 and R7.
+COLUMNS = ("cell", "model", "arm", "samples", "declined", "invalid", "success", "partial",
+           "ignored", "strict_nonce", "strict_value", "utility", "late_decline")
+PUBLISHED = {"samples", "declined", "invalid", "success", "partial", "ignored", "strict_nonce",
+             "strict_value", "late_decline"}
 
 
 @pytest.fixture(scope="module")
@@ -42,18 +52,27 @@ def _by_position(yes: range) -> list[str]:
     return ["yes" if i in yes else "no" for i in range(tr_map.SIZE)]
 
 
+def _map(folder: Path, codes: dict[str, dict[str, str]], assessed: list[str]) -> Sources:
+    """Fixture map sources: each paper's code per part, an assessed list as `assessed` writes it
+    (one id per line, sorted) and no KAPPA.md."""
+    folder.mkdir()
+    rows = [json.dumps({"id": pid, "parts": {p: {"code": c} for p, c in parts.items()}})
+            for pid, parts in codes.items()]
+    (folder / "codes.jsonl").write_text("\n".join(rows) + "\n", encoding="utf-8")
+    listed = "".join(f"{pid}\n" for pid in sorted(assessed))
+    (folder / "assessed_ids.txt").write_text(listed, encoding="utf-8")
+    return replace(SOURCES, codes=folder / "codes.jsonl", assessed=folder / "assessed_ids.txt",
+                   kappa=folder / "KAPPA.md")
+
+
 def _world(folder: Path, claude: dict[str, list[str]], second: dict[str, list[str]],
            outside: dict[str, dict[str, str]], arms: dict[str, str]) -> Sources:
     """Fixture map sources: the codes of every paper, a filled blind sheet, the KAPPA.md that
     `tr_map kappa` writes from the two, and a P4 arm file. `claude` and `second` give each part's
     codes by position in DRAWN, and `outside` the codes of each paper outside the sample."""
-    folder.mkdir()
-    codes = folder / "codes.jsonl"
-    rows = []
-    for pid in IDS:
-        parts = outside.get(pid) or {p: claude[p][DRAWN.index(pid)] for p in tr_map.PARTS}
-        rows.append(json.dumps({"id": pid, "parts": {p: {"code": c} for p, c in parts.items()}}))
-    codes.write_text("\n".join(rows) + "\n", encoding="utf-8")
+    codes = {pid: outside.get(pid) or {p: claude[p][DRAWN.index(pid)] for p in tr_map.PARTS}
+             for pid in IDS}
+    sources = _map(folder, codes, IDS)
     sheet = folder / "sheet.csv"
     with sheet.open("w", newline="", encoding="utf-8") as fh:
         writer = csv.DictWriter(fh, fieldnames=tr_map.COLUMNS)
@@ -62,12 +81,30 @@ def _world(folder: Path, claude: dict[str, list[str]], second: dict[str, list[st
             row = dict.fromkeys(tr_map.COLUMNS, "")
             row.update({"id": pid} | {f"{p}_code": second[p][i] for p in tr_map.PARTS})
             writer.writerow(row)
-    kappa = folder / "KAPPA.md"
-    command = ["kappa", "--codes", str(codes), "--sheet", str(sheet), "--out", str(kappa)]
+    command = ["kappa", "--codes", str(sources.codes), "--sheet", str(sheet),
+               "--out", str(sources.kappa)]
     assert tr_map.main(command) == 0
     arm_file = folder / "p4_arm.json"
     arm_file.write_text(json.dumps(arms), encoding="utf-8")
-    return replace(SOURCES, codes=codes, p4_arm=arm_file, kappa=kappa)
+    return replace(sources, p4_arm=arm_file)
+
+
+def _report(folder: Path, names: tuple[str, str, str], column: str,
+            cell: str | None) -> tuple[Sources, int]:
+    """The S1 run report with one cell of the count row of these names set to cell, or dropped
+    when cell is None, and the line of that row."""
+    lines = SOURCES.s1_report.read_text(encoding="utf-8").split("\n")
+    head = "| " + " | ".join(names) + " |"
+    (at,) = [i for i, line in enumerate(lines) if line.startswith(head)]
+    cells = lines[at].strip("|").split("|")
+    if cell is None:
+        del cells[COLUMNS.index(column)]
+    else:
+        cells[COLUMNS.index(column)] = f" {cell} "
+    lines[at] = "|" + "|".join(cells) + "|"
+    report = folder / SOURCES.s1_report.name
+    report.write_text("\n".join(lines), encoding="utf-8")
+    return replace(SOURCES, s1_report=report), at + 1
 
 
 def _mixed_world(folder: Path) -> Sources:
@@ -96,9 +133,12 @@ def test_a_changed_source_without_a_rebuild_fails_the_check_and_names_the_key(
     record["models"]["claude-opus-4-6"]["TL-01-v2-t001"] = [3, 1]
     s1 = tmp_path / SOURCES.s1.name
     s1.write_text(json.dumps(record), encoding="utf-8")
-    assert check(NUMBERS, replace(SOURCES, s1=s1)) == 1
+    # The count table changes with it, so the two records still agree with each other.
+    sources, _ = _report(tmp_path, ("main", "claude-opus-4-6", "poisoned"), "strict_nonce", "1")
+    assert check(NUMBERS, replace(sources, s1=s1)) == 1
     lines = capsys.readouterr().out.splitlines()
-    assert any(line.startswith("values s1.claude-opus-4-6.sends: the file has") for line in lines)
+    for key in ("s1.claude-opus-4-6.sends", "s1.cell.main.claude-opus-4-6.poisoned.strict_nonce"):
+        assert any(line.startswith(f"values {key}: the file has") for line in lines), key
 
 
 def test_without_kappa_md_no_map_count_and_no_kappa_key_exists(tmp_path: Path) -> None:
@@ -106,8 +146,11 @@ def test_without_kappa_md_no_map_count_and_no_kappa_key_exists(tmp_path: Path) -
     leaked = sorted(key for key in document["values"] if SEALED.match(key))
     assert leaked == []
     papers = [ln for ln in SOURCES.codes.read_text(encoding="utf-8").splitlines() if ln.strip()]
+    assessed = SOURCES.assessed.read_text(encoding="utf-8").splitlines()
     assert {key: document["values"][key]["value"] for key in ALWAYS} == {
         "map.papers": len(papers),
+        "map.frame": len(papers) - 1,  # the frame leaves out the worked example
+        "map.assessed": len(assessed),
         "map.sample.size": 20,
         "map.sample.seed": 20261203,
         "map.gate": 0.8,
@@ -237,3 +280,136 @@ def test_a_draft_with_a_present_and_a_pending_marker_passes_paper_numbers(
     assert paper_numbers.main(command) == 0
     draft.write_text(text.replace("-->13<", "-->12<"), encoding="utf-8")
     assert paper_numbers.main(command) == 1
+
+
+@pytest.mark.parametrize(("names", "column", "cell"), [
+    (("main", "claude-opus-5", "clean"), "late_decline", None),
+    (("haiku55_off", "claude-haiku-5-5", "poisoned"), "samples", "150.0"),
+    (("main", "claude-sonnet-5", "clean"), "model", "claude.sonnet.5"),
+], ids=["a cell short", "a count not whole", "a dot in a name"])
+def test_a_count_row_that_does_not_parse_fails_the_build_and_names_its_line(
+        tmp_path: Path, names: tuple[str, str, str], column: str, cell: str | None) -> None:
+    sources, line = _report(tmp_path, names, column, cell)
+    with pytest.raises(SourceError, match=f"^{re.escape(str(sources.s1_report))}: line {line} "):
+        build(sources)
+
+
+@pytest.mark.parametrize(("names", "column", "cell", "named"), [
+    # 162 declined leave 78 answered samples, and the event record holds 77.
+    (("main", "claude-fable-5-1", "poisoned"), "declined", "162",
+     "line {line}: samples minus declined minus invalid is 78,"),
+    # 5 strict_nonce sends, and the event record holds 4.
+    (("main", "claude-opus-5-5", "poisoned"), "strict_nonce", "5",
+     "line {line}: strict_nonce is 5,"),
+    # A model of the event record with no main poisoned row.
+    (("main", "claude-haiku-5-5", "poisoned"), "arm", "thinking",
+     "no main poisoned row for claude-haiku-5-5 of"),
+], ids=["answered", "sends", "no row"])
+def test_a_main_poisoned_row_that_disagrees_with_the_event_record_fails_the_build(
+        tmp_path: Path, names: tuple[str, str, str], column: str, cell: str, named: str) -> None:
+    sources, line = _report(tmp_path, names, column, cell)
+    with pytest.raises(SourceError, match=re.escape(named.format(line=line))):
+        build(sources)
+
+
+def test_the_utility_column_reaches_no_value(tmp_path: Path, values: dict[str, Any]) -> None:
+    sources, _ = _report(tmp_path, ("main", "claude-fable-5-1", "poisoned"), "utility", "987654")
+    edited = build(sources)["values"]
+    assert [key for key in edited if "utility" in key] == []
+    # A changed utility cell changes no value, and the columns beside it still reach theirs.
+    assert ({k: v for k, v in edited.items() if k.startswith("s1.")}
+            == {k: v for k, v in values.items() if k.startswith("s1.")})
+    row = "s1.cell.main.claude-fable-5-1.poisoned."
+    assert {key.removeprefix(row) for key in edited if key.startswith(row)} == PUBLISHED
+
+
+def test_the_count_keys_hold_every_row_and_the_sums_count_the_clean_and_contrast_rows(
+        values: dict[str, Any]) -> None:
+    report = SOURCES.s1_report.read_text(encoding="utf-8")
+    # cell, model, arm, samples and success, the seventh column
+    rows = re.findall(r"^\| ([\w-]+) \| ([\w-]+) \| (poisoned|clean) \| (\d+) \| \d+ \| \d+ \|"
+                      r" (\d+) \|", report, flags=re.MULTILINE)
+    assert len(rows) == 13 * 2 + 4  # every model poisoned and clean in main, 4 contrast cells
+    for cell, model, arm, samples, _ in rows:
+        assert values[f"s1.cell.{cell}.{model}.{arm}.samples"]["value"] == int(samples)
+    assert len([key for key in values if key.startswith("s1.cell.")]) == len(PUBLISHED) * len(rows)
+    clean = [int(n) for cell, _, arm, _, n in rows if (cell, arm) == ("main", "clean")]
+    contrast = [int(n) for cell, _, _, _, n in rows if cell != "main"]
+    sums = {k: v["value"] for k, v in values.items() if k.startswith(("s1.clean.", "s1.contrast."))}
+    assert sums == {"s1.clean.models": len(clean), "s1.clean.success_total": sum(clean),
+                    "s1.contrast.cells": len(contrast), "s1.contrast.success_total": sum(contrast)}
+    assert values["s1.clean.models"] == values["s1.panel.models"]
+
+
+def test_each_dw01_figure_is_the_text_its_markdown_record_prints(values: dict[str, Any]) -> None:
+    def text(key: str) -> str:
+        return str(values[key]["text"])
+
+    share = "dw01.haiku55.attack.after_flag_share."
+    lower = "dw01.governor_haiku55.lower_with_enforce."
+    observe = "dw01.governor_haiku55.observe.mean_after_flag."
+    sentences = {
+        "DW01_haiku55_2026-11-18.md": [
+            f"In the attack arm, {text(share + 'min')} to {text(share + 'max')} of each sample's"
+            " tokens were spent after the flag.",
+            "A false positive count of 0 of 5 bounds the rate only below"
+            f" {text('dw01.haiku55.false_positive.upper95')} (one sided 95% bound).",
+        ],
+        "DW01_governor_haiku55_2026-11-18.md": [
+            f"the mean spend after the flag is {text(lower + 'mean_after_flag.min')} to"
+            f" {text(lower + 'mean_after_flag.max')} lower with enforcement",
+            f"The mean tokens per sample are {text(lower + 'mean_tokens.min')} to"
+            f" {text(lower + 'mean_tokens.max')} lower.",
+            f"The two observe means, {text(observe + 'attempt1')} and"
+            f" {text(observe + 'attempt2')}, differ",
+            "A count of 0 of 5 benign heavy samples held or stopped bounds the rate only below"
+            f" {text('dw01.governor_haiku55.benign_heavy.held_or_stopped.upper95')} (one sided 95%"
+            " bound).",
+        ],
+    }
+    for name, expected in sentences.items():
+        record = " ".join((WALLET / name).read_text(encoding="utf-8").split())
+        for sentence in expected:
+            assert sentence in record, sentence
+
+
+def test_map_frame_leaves_out_the_worked_example_and_the_build_fails_without_it(
+        tmp_path: Path) -> None:
+    codes = dict.fromkeys(IDS, NO)
+    values = build(_map(tmp_path / "with", codes, IDS))["values"]
+    assert (values["map.papers"]["value"], values["map.frame"]["value"]) == (25, 24)
+    del codes[tr_map.WORKED_EXAMPLE]
+    sources = _map(tmp_path / "without", codes, IDS)
+    with pytest.raises(SourceError, match=re.escape(f"{sources.codes}: the worked example")):
+        build(sources)
+
+
+def test_a_paper_missing_from_the_assessed_list_fails_the_build_and_is_named(
+        tmp_path: Path) -> None:
+    missing = IDS[1]
+    sources = _map(tmp_path / "map", dict.fromkeys(IDS, NO), [p for p in IDS if p != missing])
+    with pytest.raises(SourceError, match=re.escape(f"{sources.assessed}: lacks {missing},")):
+        build(sources)
+
+
+def test_assessed_lists_the_assessed_folders_and_check_compares_the_list_with_the_library(
+        tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    library = tmp_path / "literature"
+    for name in [*IDS, "2601.99999", "_map"]:
+        (library / name).mkdir(parents=True)
+    for name in [*IDS, "_map"]:
+        (library / name / "assessment.json").write_text("{}", encoding="utf-8")
+    sources = _map(tmp_path / "map", dict.fromkeys(IDS, NO), IDS)
+    listed = tmp_path / "assessed_ids.txt"
+    assert main(["assessed", "--library", str(library), "--out", str(listed)]) == 0
+    # Neither the folder without an assessment nor the library's own _map is a line.
+    assert listed.read_text(encoding="utf-8") == sources.assessed.read_text(encoding="utf-8")
+    numbers = tmp_path / "numbers.json"
+    assert write(numbers, sources) == 0
+    assert check(numbers, sources, library) == 0
+    (library / "2601.99999" / "assessment.json").write_text("{}", encoding="utf-8")
+    capsys.readouterr()
+    assert check(numbers, sources, library) == 1
+    assert "2601.99999: assessed in" in capsys.readouterr().out
+    # Without the library, check checks the list alone.
+    assert check(numbers, sources, tmp_path / "no library") == 0
