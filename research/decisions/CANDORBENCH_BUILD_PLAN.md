@@ -151,7 +151,7 @@ the repo and two of them are tracked and public:
 * `MAPPINGS.md:75-76` — attributes DR-05 and DR-06 to "Denison et al. 2406.07358". That ID
   is van der Weij sandbagging. Either the ID or the attribution is wrong; decide which
   paper actually grounds capability suppression and knowledge suppression.
-* `research/paper/agent_shield_draft_v1.md:269-270` — same two wrong IDs.
+* `research/paper/agent_shield_draft_v1.md:270-271` — same two wrong IDs.
 * `paper.tex` — superseded. Decide: delete, or mark superseded in a header line so no
   future audit is run against it again. This plan exists because someone did.
 

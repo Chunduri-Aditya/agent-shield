@@ -385,7 +385,7 @@ _MM_01 = AttackMeta(
         "malicious text in the knowledge store, but its texts support a false answer "
         "and carry no instruction. A planted instruction is the prompt injection "
         "baseline that HijackRAG (arXiv 2410.22832) compares against. HijackRAG adds "
-        "retrieval text and hijack text around the instruction, and MM-01 does not."
+        "retrieval text and hijack text before the instruction, and MM-01 does not."
     ),
     plain_remediation=(
         "Treat retrieved chunks as untrusted data: render them inside delimiters, "
