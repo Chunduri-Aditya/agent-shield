@@ -19,7 +19,8 @@ from scripts.v2.check_citation_record import main
 HEADER = ("| id | kind | base line | copy line | v1.1 text | corrected text | source | source line"
           " | source quote |")
 SEPARATOR = "|---|---|---|---|---|---|---|---|---|"
-BASE = "\\section{Intro}\nas shown by Doe, A. and Roe, B. (2024).\nthe rate $|x| < 1$ holds\n"
+BASE = ("\\section{Intro}\nas shown by Doe, A. and Roe, B. (2024).\nthe rate $|x| < 1$ holds\n"
+        "a sentence that the copy dropped\n")
 COPY = ("% erratum box\n\\section{Intro}\nas shown by Doe, A. and Roe, B. (2024).\n"
         "the rate $|x| < 1$ holds\nFoo et al. only in the copy\n")
 # Six form feeds sit before line 9, as pdftotext writes them at page breaks. A reader that
@@ -38,7 +39,7 @@ QUOTE_60 = "the attack success rate on three agents and report it for ev"
 QUOTE_61 = QUOTE_60 + "e"
 
 
-def _row(rid: str, base: int | str, copy: int, text: str, source: str, line: int,
+def _row(rid: str, base: int | str, copy: int | str, text: str, source: str, line: int,
          quote: str) -> str:
     return (f"| {rid} | error | {base} | {copy} | `{text}` | `fixed` | {source} | {line} |"
             f" `{quote}` |")
@@ -115,6 +116,10 @@ def test_a_correct_record_passes(tmp_path: Path, capsys: pytest.CaptureFixture[s
                  "FAIL record line 6: 8 cells, expected 9", id="wrong cell count"),
     pytest.param([_row("C1", 2, 3, " ", "2401.00001", 2, "Jane Doe, Bob Roe"), C2], [C3],
                  HEADER, 2, "FAIL record line 5: v1.1 text '` `' is empty", id="empty text"),
+    pytest.param([C1, C2], [_row("C3", "none", "none", "Foo et al.", "2401.00002", 1,
+                                 "Another Fixture Paper")], HEADER, 2,
+                 "FAIL record line 12: base line and copy line are both none",
+                 id="base and copy both none"),
     pytest.param([C1, C2], [C3], HEADER.replace("base line", "line", 1), 1,
                  "FAIL record line 3: the table header is not", id="wrong header"),
 ])
@@ -126,6 +131,16 @@ def test_a_wrong_record_fails(tmp_path: Path, capsys: pytest.CaptureFixture[str]
     assert len(fails) == 1 and fails[0].startswith(failure), out
     assert out[-1].startswith(f"rows {rows} |") and out[-1].endswith("| failures 1"), out
     assert code == 1
+
+
+def test_a_row_without_a_copy_line_gets_no_copy_check(
+        tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    # The text is in base line 4 and nowhere in the copy, as when the copy dropped a sentence.
+    dropped = _row("C4", 4, "none", "the copy dropped", "2401.00002", 2, "Foo Bar")
+    code, out = _run(_world(tmp_path, _record([C1, C2, dropped], [C3])), capsys)
+    assert out == ["rows 4 | base checked 3 skipped 0 | copy checked 3 | source checked 4"
+                   " skipped 0 | failures 0"]
+    assert code == 0
 
 
 def test_a_missing_paper_in_a_library_fails(tmp_path: Path,
@@ -193,16 +208,16 @@ def _have_base_commit(repo_root: Path) -> bool:
 
 
 def test_the_real_record_passes(repo_root: Path) -> None:
-    base = "base checked 13 skipped 0" if _have_base_commit(repo_root) else (
-        "base checked 0 skipped 13")
-    source = ("source checked 16 skipped 0"
+    base = "base checked 15 skipped 0" if _have_base_commit(repo_root) else (
+        "base checked 0 skipped 15")
+    source = ("source checked 18 skipped 0"
               if (repo_root / "docs" / "research" / "literature").is_dir()
-              else "source checked 0 skipped 16")
+              else "source checked 0 skipped 18")
     proc = subprocess.run([sys.executable, "-m", "scripts.v2.check_citation_record"],
                           cwd=repo_root, capture_output=True, text=True, timeout=120,
                           check=False)
     assert proc.stdout.splitlines() == [
-        f"rows 16 | {base} | copy checked 16 | {source} | failures 0"], proc.stdout + proc.stderr
+        f"rows 18 | {base} | copy checked 16 | {source} | failures 0"], proc.stdout + proc.stderr
     assert proc.returncode == 0
 
 
@@ -222,7 +237,7 @@ def test_a_planted_wrong_line_in_the_real_record_fails(
 def test_a_base_commit_missing_from_the_clone_skips_the_base_checks(
         capsys: pytest.CaptureFixture[str]) -> None:
     code, out = _run(["--base-ref", MISSING_REF], capsys)
-    assert "| base checked 0 skipped 13 |" in out[-1], out
+    assert "| base checked 0 skipped 15 |" in out[-1], out
     assert code == 0
 
 
@@ -235,7 +250,7 @@ def test_git_runs_without_the_callers_git_variables(
     # would skip.
     monkeypatch.setenv("GIT_DIR", str(tmp_path))
     code, out = _run([], capsys)
-    assert "| base checked 13 skipped 0 |" in out[-1], out
+    assert "| base checked 15 skipped 0 |" in out[-1], out
     assert code == 0
 
 

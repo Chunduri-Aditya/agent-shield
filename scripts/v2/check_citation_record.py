@@ -9,6 +9,9 @@ the cited paper with the line where it begins in its pdftotext extract
 
 * base: the v1.1 text is in its base line. Skipped when the base commit is not in the clone.
 * copy: the v1.1 text is in its copy line.
+  `none` in the base line or copy line column means that file does not hold the v1.1 text, so
+  that check does not run for the row. A row with `none` in both fails, as it would check no
+  v1.1 text.
 * source: the quote begins inside its source line and may run on into the lines after it. A
   quote that begins on any other line fails. The library is local only, so this check is
   skipped when the library folder is missing; a missing paper in a library that exists is a
@@ -57,7 +60,7 @@ class Row:
     id: str
     at: int
     base_line: int | None
-    copy_line: int
+    copy_line: int | None
     text: str
     source: str
     source_line: int
@@ -110,10 +113,12 @@ def _row(cells: list[str], at: int) -> Row:
         raise ValueError("the id is empty")
     if not _ARXIV_ID.fullmatch(cell["source"]):
         raise ValueError(f"source {cell['source']!r} is not an arXiv id")
-    base = cell["base line"]
-    return Row(id=cell["id"], at=at,
-               base_line=None if base == "none" else _line_number(base, "base line"),
-               copy_line=_line_number(cell["copy line"], "copy line"),
+    base_line, copy_line = (None if cell[c] == "none" else _line_number(cell[c], c)
+                            for c in ("base line", "copy line"))
+    if base_line is None and copy_line is None:
+        raise ValueError("base line and copy line are both none, so the row checks no v1.1"
+                         " text")
+    return Row(id=cell["id"], at=at, base_line=base_line, copy_line=copy_line,
                text=_code(cell["v1.1 text"], "v1.1 text"), source=cell["source"],
                source_line=_line_number(cell["source line"], "source line"),
                quote=_code(cell["source quote"], "source quote"))
@@ -209,8 +214,9 @@ def check_rows(rows: list[Row], base: list[str] | None, copy: list[str], library
             else:
                 counts["base"] += 1
                 fail(row, "base", row.base_line, _not_in_line(base, row.base_line, row.text))
-        counts["copy"] += 1
-        fail(row, "copy", row.copy_line, _not_in_line(copy, row.copy_line, row.text))
+        if row.copy_line is not None:
+            counts["copy"] += 1
+            fail(row, "copy", row.copy_line, _not_in_line(copy, row.copy_line, row.text))
         if len(row.quote) > MAX_QUOTE:
             fail(row, "source", row.source_line,
                  f"the quote has {len(row.quote)} characters, the limit is {MAX_QUOTE}")
