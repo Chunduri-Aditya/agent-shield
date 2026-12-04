@@ -259,6 +259,18 @@ def test_the_limits_name_the_missing_families_and_the_cells_without_data(tmp_pat
     assert "`claude-sonnet-5-5 tool_native g0`" in limits
 
 
+def test_the_limits_say_that_a_zero_width_interval_comes_from_few_clusters(
+    tmp_path: Path,
+) -> None:
+    text, _ = render_all(tmp_path)
+    limits = " ".join(text.split("## 3. Limits")[1].split())
+    assert (
+        "A row whose paired differences are all equal away from a boundary still shows a "
+        "bootstrap interval of zero width, and that width comes from few clusters, not from "
+        "zero uncertainty." in limits
+    )
+
+
 def test_build_writes_the_report_and_returns_the_channel_table(tmp_path: Path) -> None:
     cells = matrix()
     logs = tmp_path / "claude"

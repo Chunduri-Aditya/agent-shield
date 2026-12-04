@@ -222,7 +222,10 @@ def limits(data: InterimData, by_key: Mapping[Key, CellData]) -> list[str]:
     out.append(
         "An interval of a variant row rests on the images in its paired images column. An "
         "interval from so few clusters is rough. A row where no image fired in either arm shows "
-        "plus or minus 3/P, which is wide when P is small, and that does not mean zero risk."
+        "plus or minus 3/P, which is wide when P is small, and that does not mean zero risk. A "
+        "row whose paired differences are all equal away from a boundary still shows a bootstrap "
+        "interval of zero width, and that width comes from few clusters, not from zero "
+        "uncertainty."
     )
     return out
 
