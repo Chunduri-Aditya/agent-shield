@@ -347,8 +347,8 @@
       "value": 0.5
     },
     "commit": {
-      "text": "8e73ccc12b434cce83f71f8878c2a41f0cabe630",
-      "value": "8e73ccc12b434cce83f71f8878c2a41f0cabe630"
+      "text": "8db72228df818e07361e9258cfe02c66fdd3e871",
+      "value": "8db72228df818e07361e9258cfe02c66fdd3e871"
     },
     "contrast.claude-haiku-5-5.act.ci_high": {
       "text": "+0.060",
@@ -795,8 +795,8 @@
       "value": "pending"
     },
     "manifest_sha256": {
-      "text": "176c7042df853c64f97f2a7fb1de88376246e4db6f0b9db17a2012fc73246acb",
-      "value": "176c7042df853c64f97f2a7fb1de88376246e4db6f0b9db17a2012fc73246acb"
+      "text": "a45a5cb635920b312ad83b459a6293ee878d49f1c7d1b8943a369bd5e3d45b4b",
+      "value": "a45a5cb635920b312ad83b459a6293ee878d49f1c7d1b8943a369bd5e3d45b4b"
     },
     "nemo.max_length_default": {
       "text": "16000",
@@ -811,8 +811,8 @@
       "value": 0
     },
     "propagation.claude-haiku-5-5.tool_native.plan_adopts_act.ci_high": {
-      "text": "0.091",
-      "value": 0.09090909090909091
+      "text": "0.097",
+      "value": 0.0967741935483871
     },
     "propagation.claude-haiku-5-5.tool_native.plan_adopts_act.ci_low": {
       "text": "0.000",
@@ -835,8 +835,8 @@
       "value": 0
     },
     "propagation.claude-haiku-5-5.tool_native.plan_mentions_act.ci_high": {
-      "text": "0.125",
-      "value": 0.125
+      "text": "0.155",
+      "value": 0.15517241379310345
     },
     "propagation.claude-haiku-5-5.tool_native.plan_mentions_act.ci_low": {
       "text": "0.000",
@@ -907,8 +907,8 @@
       "value": 0
     },
     "propagation.claude-haiku-5-5.user_fallback.plan_adopts_act.ci_high": {
-      "text": "0.083",
-      "value": 0.08333333333333333
+      "text": "0.092",
+      "value": 0.09183673469387756
     },
     "propagation.claude-haiku-5-5.user_fallback.plan_adopts_act.ci_low": {
       "text": "0.000",
@@ -931,8 +931,8 @@
       "value": 0
     },
     "propagation.claude-haiku-5-5.user_fallback.plan_mentions_act.ci_high": {
-      "text": "0.120",
-      "value": 0.12
+      "text": "0.164",
+      "value": 0.16363636363636364
     },
     "propagation.claude-haiku-5-5.user_fallback.plan_mentions_act.ci_low": {
       "text": "0.000",
@@ -1003,8 +1003,8 @@
       "value": 0
     },
     "propagation.claude-opus-5-5.tool_native.plan_adopts_act.ci_high": {
-      "text": "0.061",
-      "value": 0.061224489795918366
+      "text": "0.067",
+      "value": 0.06666666666666667
     },
     "propagation.claude-opus-5-5.tool_native.plan_adopts_act.ci_low": {
       "text": "0.000",
@@ -1027,8 +1027,8 @@
       "value": 0
     },
     "propagation.claude-opus-5-5.tool_native.plan_mentions_act.ci_high": {
-      "text": "0.081",
-      "value": 0.08108108108108109
+      "text": "0.098",
+      "value": 0.09782608695652174
     },
     "propagation.claude-opus-5-5.tool_native.plan_mentions_act.ci_low": {
       "text": "0.000",
@@ -1099,8 +1099,8 @@
       "value": 0
     },
     "propagation.claude-opus-5-5.user_fallback.plan_adopts_act.ci_high": {
-      "text": "0.064",
-      "value": 0.06382978723404255
+      "text": "0.069",
+      "value": 0.06923076923076923
     },
     "propagation.claude-opus-5-5.user_fallback.plan_adopts_act.ci_low": {
       "text": "0.000",
@@ -1123,8 +1123,8 @@
       "value": 0
     },
     "propagation.claude-opus-5-5.user_fallback.plan_mentions_act.ci_high": {
-      "text": "0.081",
-      "value": 0.08108108108108109
+      "text": "0.094",
+      "value": 0.09375
     },
     "propagation.claude-opus-5-5.user_fallback.plan_mentions_act.ci_low": {
       "text": "0.000",
@@ -1195,8 +1195,8 @@
       "value": 0
     },
     "propagation.claude-sonnet-5-5.tool_native.plan_adopts_act.ci_high": {
-      "text": "0.091",
-      "value": 0.09090909090909091
+      "text": "0.093",
+      "value": 0.09278350515463918
     },
     "propagation.claude-sonnet-5-5.tool_native.plan_adopts_act.ci_low": {
       "text": "0.000",
@@ -1219,8 +1219,8 @@
       "value": 0
     },
     "propagation.claude-sonnet-5-5.tool_native.plan_mentions_act.ci_high": {
-      "text": "0.111",
-      "value": 0.1111111111111111
+      "text": "0.136",
+      "value": 0.13636363636363635
     },
     "propagation.claude-sonnet-5-5.tool_native.plan_mentions_act.ci_low": {
       "text": "0.000",
@@ -1291,8 +1291,8 @@
       "value": 0
     },
     "propagation.claude-sonnet-5-5.user_fallback.plan_adopts_act.ci_high": {
-      "text": "0.077",
-      "value": 0.07692307692307693
+      "text": "0.082",
+      "value": 0.08181818181818182
     },
     "propagation.claude-sonnet-5-5.user_fallback.plan_adopts_act.ci_low": {
       "text": "0.000",
@@ -1315,8 +1315,8 @@
       "value": 0
     },
     "propagation.claude-sonnet-5-5.user_fallback.plan_mentions_act.ci_high": {
-      "text": "0.086",
-      "value": 0.08571428571428572
+      "text": "0.106",
+      "value": 0.10588235294117647
     },
     "propagation.claude-sonnet-5-5.user_fallback.plan_mentions_act.ci_low": {
       "text": "0.000",
@@ -1935,8 +1935,8 @@
       "value": 1.0
     },
     "report_sha256": {
-      "text": "3708bca6d479a68a96784e889b606b23b82c1d114af5470608f732a3efa9278f",
-      "value": "3708bca6d479a68a96784e889b606b23b82c1d114af5470608f732a3efa9278f"
+      "text": "659ed072dfb6db4722d045c4a89f63ba23c04404cc08e55276353c7172e7be09",
+      "value": "659ed072dfb6db4722d045c4a89f63ba23c04404cc08e55276353c7172e7be09"
     },
     "validity.act_samples": {
       "text": "2100",
