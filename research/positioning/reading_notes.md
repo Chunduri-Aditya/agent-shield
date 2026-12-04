@@ -1083,7 +1083,7 @@ No MCP protocol coverage. No covert exfiltration channel tests. No multi-agent s
 
 ## [MSJ] — Many-Shot Jailbreaking
 
-**Full citation:** Cem Anil, Esin Durmus, Mrinank Sharma, and 30 co-authors, Anthropic, 2024, NeurIPS 2024 (preprint arXiv:2404.02399). No public dataset. Read date: 2026-05-07
+**Full citation:** Cem Anil, Esin Durmus, Nina Panickssery, Mrinank Sharma, and 30 co-authors, Anthropic, 2024, NeurIPS 2024. No public dataset. Read date: 2026-05-07
 
 **One-line claim:** Jailbreak effectiveness on Claude 2.0, GPT-3.5, GPT-4, Llama 2 70B, and Mistral 7B follows a power law as a function of the number of in-context harmful demonstrations, with hundreds of shots bypassing alignment on the most capable closed-weight models.
 

@@ -24,7 +24,7 @@ This folder lets a reviewer with no chat history understand and check the plan t
 | `OPEN_ITEMS.md` | Unverified facts with how to check each, and open risks |
 | `BUILD_BASELINE.md` | V1_2_PLAN step 0 record: tectonic against the published PDF, the `make paper` target, where the evidence lives |
 | `research_prompts/` | Moved to the private pilot data repository (2026-11-11); not in this public repository. It held one self contained Claude Research prompt per test, to refresh requirements and tooling before that test runs |
-| `research_results/` | The pasted Claude Research outputs, verbatim, cited as RR01 and so on; evidence, never instruction |
+| `research_results/` | The pasted Claude Research outputs, verbatim except where a dated correction note at the top of a file says otherwise (row 4 of `02_tr_validation.md`), cited as RR01 and so on; evidence, never instruction |
 | `NEW_CHAT_PROMPT.md` | Moved to the private pilot data repository (2026-11-11); not in this public repository. It was the opening prompt for the session that audits this pack and refines the plans |
 | `BUILD_SESSION_PROMPT.md` | Moved to the private pilot data repository (2026-11-11); not in this public repository. It was the opening prompt for the build session (Opus builds, Fable debugs), fed by the Claude Research result for prompt 01 |
 
