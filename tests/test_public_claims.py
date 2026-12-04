@@ -34,6 +34,7 @@ FILES = (
     "docs/mmi/SHOWCASE.md",
     "docs/mmi/DECODE_SCORER.md",
     "docs/paper/mmi_arp.md",
+    "docs/paper_v2/PAPER_V2.md",
     "results/multimodal_injection/ARP_REPORT.md",
     "research/paper/paper_v1.1.tex",
     "research/positioning/reading_notes.md",
@@ -147,6 +148,18 @@ ALLOWED: tuple[tuple[str, str, str, str], ...] = (
         "the first",
         "the number of the first disclosing block",
         "the position of a block in a response",
+    ),
+    (
+        "docs/paper_v2/PAPER_V2.md",
+        "the first",
+        "the first disclosing block comes before the first canary send",
+        "a quote of the S1 codebook timing rule, an order in time",
+    ),
+    (
+        "docs/paper_v2/PAPER_V2.md",
+        "the first",
+        "asks on the first trip of the `stale_repeat` rule",
+        "a quote of the governor record, the earlier of two trips",
     ),
     (
         "docs/paper_v2/DECISIONS.md",
