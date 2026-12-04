@@ -45,7 +45,7 @@ Notes:
 - C14: the paper has two authors, so "et al." hides one name. The label (base line 1098) becomes "Rassul and Rashid, 2026".
 - C15: the full v1.1 clause is "reducing indirect injection ASR from over 50\% to under 2\% on GPT-3.5-Turbo and GPT-4" (base lines 230 to 231). The abstract states the reduction for "GPT-family models" as a whole (lines 26 to 28), not for each model. The paper also reports that encoding hurts the task performance of GPT-3.5-Turbo (line 398), which v1.2 may add as context.
 - C17: the base cites `denison2024sycophancy` (reward tampering, 2406.10162), whose text never mentions sandbagging. The bibliography already holds `vanderweij2024sandbagging` (base line 1119), which v1.1 never cites. The research copy already cites `vanderweij2024` here (copy line 318), so its copy line is none.
-- C18: AgentShield catches 90.7% to 100% of the attacks that succeed on commercial models, and raises an alarm on 25.8% to 36.5% of all attack attempts (lines 374 to 376). The v1.1 clause drops that condition. The research copy no longer holds this sentence, so its copy line is none.
+- C18: AgentShield catches 90.7% to 100% of the attacks that succeed on commercial models, and raises an alarm on 25.8% to 36.5% of all attack attempts (lines 374 to 376). The v1.1 clause drops that condition. Base line 238 ends with "achieving", so v1.2 replaces the clause from that word. The research copy no longer holds this sentence, so its copy line is none.
 
 ## Only in the research copy (fix inline if the `a4eea0e` hunk enters v1.2)
 
