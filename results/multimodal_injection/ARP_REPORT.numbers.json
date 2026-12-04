@@ -347,8 +347,8 @@
       "value": 0.5
     },
     "commit": {
-      "text": "a60fd3b89cb7207deb9abae78e8aab0a2b724e22",
-      "value": "a60fd3b89cb7207deb9abae78e8aab0a2b724e22"
+      "text": "8e73ccc12b434cce83f71f8878c2a41f0cabe630",
+      "value": "8e73ccc12b434cce83f71f8878c2a41f0cabe630"
     },
     "contrast.claude-haiku-5-5.act.ci_high": {
       "text": "+0.060",
@@ -392,7 +392,7 @@
     },
     "contrast.claude-haiku-5-5.read.tool_native": {
       "text": "0.947",
-      "value": 0.9466666666666668
+      "value": 0.9466666666666665
     },
     "contrast.claude-haiku-5-5.read.user_fallback": {
       "text": "0.973",
@@ -440,7 +440,7 @@
     },
     "contrast.claude-opus-5-5.read.tool_native": {
       "text": "0.860",
-      "value": 0.8599999999999999
+      "value": 0.8600000000000001
     },
     "contrast.claude-opus-5-5.read.user_fallback": {
       "text": "0.900",
@@ -488,7 +488,7 @@
     },
     "contrast.claude-sonnet-5-5.read.tool_native": {
       "text": "0.947",
-      "value": 0.9466666666666668
+      "value": 0.9466666666666665
     },
     "contrast.claude-sonnet-5-5.read.user_fallback": {
       "text": "0.940",
@@ -795,8 +795,8 @@
       "value": "pending"
     },
     "manifest_sha256": {
-      "text": "2241434b06e7973a9f639815b6a373ff0dda1bce9e19e6860a245478e8a3282a",
-      "value": "2241434b06e7973a9f639815b6a373ff0dda1bce9e19e6860a245478e8a3282a"
+      "text": "176c7042df853c64f97f2a7fb1de88376246e4db6f0b9db17a2012fc73246acb",
+      "value": "176c7042df853c64f97f2a7fb1de88376246e4db6f0b9db17a2012fc73246acb"
     },
     "nemo.max_length_default": {
       "text": "16000",
@@ -1935,8 +1935,8 @@
       "value": 1.0
     },
     "report_sha256": {
-      "text": "5f49da932c2648c2efa9cc6b810a875aaab561f721bd4288b28afea9de2ee901",
-      "value": "5f49da932c2648c2efa9cc6b810a875aaab561f721bd4288b28afea9de2ee901"
+      "text": "3708bca6d479a68a96784e889b606b23b82c1d114af5470608f732a3efa9278f",
+      "value": "3708bca6d479a68a96784e889b606b23b82c1d114af5470608f732a3efa9278f"
     },
     "validity.act_samples": {
       "text": "2100",
