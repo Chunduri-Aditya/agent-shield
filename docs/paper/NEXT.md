@@ -1,6 +1,6 @@
 # Next for the ARP study (parked 2026-11-28)
 
-OPEN 2026-12-03: Pass 7 (narrow). Branch `fix/arp-zero-bound` replaced the collapsed intervals of boundary cells (every image at 0, or every image at 1) with the zero event rule of the S1 preregistration, 3/P over the images, and reworded "tool result images" for the `user_fallback` channel. The claims that changed are listed in `../review_package/briefs/arp.md` (outside the repo). Aditya chose Fable as the reviewer of record. The same brief ran on Sonnet first. Record both verdicts as Pass 7 below, then render and fill as in step 4 of the recheck.
+OPEN 2026-12-03: Pass 7 (narrow). Branch `fix/arp-zero-bound` replaced the collapsed intervals of boundary cells (every image at 0, or every image at 1) with the zero event rule of the S1 preregistration, 3/P over the images, and reworded "tool result images" for the `user_fallback` channel. The claims that changed are listed in `../review_package/briefs/arp.md` (outside the repo). Aditya chose Fable as the reviewer of record. Fable had no usage left, so the same brief runs on Sonnet first, and its verdicts go to `../review_package/outputs/sonnet/arp.md`. When Fable is back, run `../review_package/run_review.sh fable arp`, then `python3 ../review_package/compare.py`. Record both verdicts as "Pass 7 (narrow)" in `VERIFY.md`, then render and fill as in step 4 of the recheck below.
 
 DONE 2026-12-01: the narrow recheck below ran as Pass 6 of `docs/paper/VERIFY.md`. The gated items at the end are open.
 
