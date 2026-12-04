@@ -1,5 +1,7 @@
 # Next for the ARP study (parked 2026-11-28)
 
+OPEN 2026-12-03: Pass 7 (narrow). Branch `fix/arp-zero-bound` replaced the collapsed intervals of boundary cells (every image at 0, or every image at 1) with the zero event rule of the S1 preregistration, 3/P over the images, and reworded "tool result images" for the `user_fallback` channel. The claims that changed are listed in `../review_package/briefs/arp.md` (outside the repo). Aditya chose Fable as the reviewer of record. The same brief ran on Sonnet first. Record both verdicts as Pass 7 below, then render and fill as in step 4 of the recheck.
+
 DONE 2026-12-01: the narrow recheck below ran as Pass 6 of `docs/paper/VERIFY.md`. The gated items at the end are open.
 
 State: HEAD `f646b1a` on `task/mmi-arp-overnight`, pushed (`origin/task/mmi-arp-overnight` is at `f646b1a`). `docs/paper/VERIFY.md` (pass 5): `VERIFY SUMMARY: 110 claims, 108 pass, 2 fail`. The 2 fails are fixed in `2cc2c84` and not rechecked.

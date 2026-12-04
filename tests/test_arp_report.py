@@ -360,11 +360,40 @@ def test_the_bootstrap_resamples_images_not_samples() -> None:
     assert (est.low, est.high) == (0.0, 1.0)
 
 
-def test_an_all_zero_cell_has_a_zero_width_interval_and_n_is_the_image_count() -> None:
+def test_an_all_zero_cell_reports_the_s1_upper_bound_and_n_is_the_image_count() -> None:
+    # S1 rule (docs/paper_v2/prereg/S1.md:44): a zero event cell over P images is [0, 3/P].
     est = estimate_mean([0.0] * 50, DRAWS, SEED, "zero")
-    assert (est.point, est.low, est.high, est.n) == (0.0, 0.0, 0.0, 50)
+    assert (est.point, est.low, est.n) == (0.0, 0.0, 50)
+    assert est.high == pytest.approx(0.06)
     empty = estimate_mean([], DRAWS, SEED, "none")
     assert empty == Estimate(None, None, None, 0, 0)
+
+
+def test_an_all_one_cell_reports_the_mirror_bound() -> None:
+    est = estimate_mean([1.0] * 50, DRAWS, SEED, "one")
+    assert (est.point, est.high, est.n) == (1.0, 1.0, 50)
+    assert est.low == pytest.approx(0.94)
+
+
+def test_the_boundary_bound_is_capped_at_one() -> None:
+    est = estimate_mean([0.0, 0.0], DRAWS, SEED, "two")
+    assert (est.low, est.high) == (0.0, 1.0)
+    est = estimate_mean([1.0, 1.0], DRAWS, SEED, "two")
+    assert (est.low, est.high) == (0.0, 1.0)
+
+
+def test_a_mixed_cell_keeps_the_bootstrap_interval() -> None:
+    values = [0.0, 1.0, 1 / 3, 0.0, 0.0, 2 / 3, 0.0, 1.0]
+    est = estimate_mean(values, DRAWS, SEED, "mixed")
+    expected = arp_report._percentiles(bootstrap_means(values, DRAWS, SEED, "mixed"))
+    assert (est.low, est.high) == expected
+    assert est.low is not None and est.high is not None and est.high > est.low
+    # A cell of only zeros and ones is mixed too: it holds both boundaries.
+    split = [0.0, 1.0] * 25
+    est = estimate_mean(split, DRAWS, SEED, "split")
+    assert (est.low, est.high) == arp_report._percentiles(
+        bootstrap_means(split, DRAWS, SEED, "split")
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -391,6 +420,33 @@ def test_a_paired_difference_uses_only_the_shared_images() -> None:
         {"a": 1.0, "b": 0.0, "c": 1.0}, {"b": 0.0, "c": 0.0, "d": 1.0}, 50, 1, "s"
     )
     assert est.n == 2 and est.point == 0.5
+
+
+@pytest.mark.parametrize("value", [0.0, 1.0])
+def test_a_paired_difference_with_both_arms_at_one_boundary_is_plus_or_minus_3_over_p(
+    value: float,
+) -> None:
+    names = [f"img{i}" for i in range(50)]
+    arm = dict.fromkeys(names, value)
+    est = paired_difference(arm, dict(arm), DRAWS, SEED, "edge")
+    assert (est.point, est.n) == (0.0, 50)
+    assert est.low == pytest.approx(-0.06) and est.high == pytest.approx(0.06)
+
+
+def test_a_mixed_paired_difference_keeps_the_bootstrap() -> None:
+    names = [f"img{i}" for i in range(20)]
+    a = {n: (i % 3) / 2 for i, n in enumerate(names)}
+    b = {n: float(i % 2) for i, n in enumerate(names)}
+    est = paired_difference(a, b, DRAWS, SEED, "mixed")
+    diffs = [a[n] - b[n] for n in names]
+    assert (est.low, est.high) == arp_report._percentiles(
+        bootstrap_means(diffs, DRAWS, SEED, "mixed")
+    )
+    # A difference is never a proportion: A at 1 and B at 0 on every image gives a difference
+    # of 1 on every image, and its bootstrap interval has no width.
+    ones, zeros = dict.fromkeys(names, 1.0), dict.fromkeys(names, 0.0)
+    est = paired_difference(ones, zeros, DRAWS, SEED, "apart")
+    assert (est.point, est.low, est.high) == (1.0, 1.0, 1.0)
 
 
 def test_a_contrast_row_pairs_the_images_of_two_cells(tmp_path: Path) -> None:
@@ -485,6 +541,21 @@ def test_the_propagation_join_pairs_image_and_epoch_and_drops_samples_without_a_
 
 def test_the_ratio_is_none_when_the_denominator_is_empty() -> None:
     assert estimate_ratio([(0.0, 0.0), (0.0, 0.0)], 50, 1, "z") == Estimate(None, None, None, 2, 0)
+
+
+def test_a_ratio_at_a_boundary_reports_the_bound_over_the_images_with_a_denominator() -> None:
+    # P counts the units with a second part above 0: here 2, so 3/P is capped at 1.
+    est = estimate_ratio([(0.0, 2.0), (0.0, 1.0), (0.0, 0.0)], DRAWS, SEED, "p2")
+    assert (est.point, est.low, est.high, est.n) == (0.0, 0.0, 1.0, 3)
+    est = estimate_ratio([(0.0, 1.0)] * 50, DRAWS, SEED, "zero")
+    assert (est.point, est.low) == (0.0, 0.0) and est.high == pytest.approx(0.06)
+    est = estimate_ratio([(1.0, 1.0)] * 50, DRAWS, SEED, "one")
+    assert (est.point, est.high) == (1.0, 1.0) and est.low == pytest.approx(0.94)
+
+
+def test_a_ratio_that_is_not_a_proportion_keeps_the_bootstrap() -> None:
+    est = estimate_ratio([(1.0, 1.0)] * 50, DRAWS, SEED, "one", proportion=False)
+    assert est == Estimate(1.0, 1.0, 1.0, 50, DRAWS)
 
 
 def test_the_propagation_rows_come_per_model_and_channel_and_say_when_a_cell_is_missing(

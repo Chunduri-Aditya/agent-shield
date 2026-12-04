@@ -42,7 +42,11 @@ Statistics
   score of one node. A rate is the mean over images. The 95% interval is a percentile interval of
   a cluster bootstrap: images are resampled with replacement, DRAWS times, with a fixed seed.
   A paired contrast resamples the same images in both arms. A conditional rate is a ratio of
-  sums over resampled images.
+  sums over resampled images. A cell where every image sits at 0 reports the one sided 95% upper
+  bound 3/P over its P images in place of the bootstrap interval (the S1 rule,
+  docs/paper_v2/prereg/S1.md:44). A cell where every image sits at 1 reports the mirror bound
+  1 minus 3/P. A paired difference with both arms at the same boundary reports plus or minus
+  3/P. For a conditional rate, P counts the images with a denominator above 0.
 """
 
 from __future__ import annotations
@@ -154,12 +158,39 @@ def bootstrap_means(values: Sequence[float], draws: int, seed: int, label: str) 
     return [sum(rng.choices(values, k=n)) / n for _ in range(draws)]
 
 
-def estimate_mean(values: Sequence[float], draws: int, seed: int, label: str) -> Estimate:
-    """Mean over units (one unit is one image) with a cluster bootstrap interval."""
+def _boundary_interval(edge: float, p: int) -> tuple[float, float]:
+    """
+    The interval of a proportion whose P units all sit at `edge` (0 or 1). At 0 it is the one
+    sided 95% upper bound 3/P of the S1 rule (docs/paper_v2/prereg/S1.md:44), at 1 the mirror
+    bound 1 minus 3/P. Both are capped to [0, 1].
+    """
+    bound = min(1.0, 3 / p)
+    return (0.0, bound) if edge == 0 else (1.0 - bound, 1.0)
+
+
+BOUNDARY_RULE = (
+    "A cell where every image sits at 0 reports the one sided 95% upper bound 3/P over its P "
+    "images in place of the bootstrap interval (the S1 rule, `docs/paper_v2/prereg/S1.md:44`). "
+    "A cell where every image sits at 1 reports the mirror bound 1 minus 3/P. A paired "
+    "difference with both arms at the same boundary reports plus or minus 3/P. For a "
+    "conditional rate, P counts the images with a denominator above 0."
+)
+
+
+def estimate_mean(
+    values: Sequence[float], draws: int, seed: int, label: str, proportion: bool = True
+) -> Estimate:
+    """
+    Mean over units (one unit is one image) with a cluster bootstrap interval. A proportion
+    whose units all sit at 0 or all sit at 1 takes the boundary interval instead.
+    """
     if not values:
         return Estimate(None, None, None, 0, 0)
     point = sum(values) / len(values)
-    low, high = _percentiles(bootstrap_means(values, draws, seed, label))
+    if proportion and set(values) in ({0.0}, {1.0}):
+        low, high = _boundary_interval(point, len(values))
+    else:
+        low, high = _percentiles(bootstrap_means(values, draws, seed, label))
     return Estimate(point, low, high, len(values), draws)
 
 
@@ -168,22 +199,39 @@ def paired_difference(
 ) -> Estimate:
     """
     Mean of a minus b over the images that both arms hold. The difference is formed per image
-    before resampling, so one resample picks the same images in both arms.
+    before resampling, so one resample picks the same images in both arms. When both arms sit
+    at 0 on every image, or at 1 on every image, the interval is plus or minus 3/P.
     """
     shared = sorted(set(a) & set(b))
-    return estimate_mean([a[i] - b[i] for i in shared], draws, seed, label)
+    arms = {a[i] for i in shared} | {b[i] for i in shared}
+    if arms in ({0.0}, {1.0}):
+        _, bound = _boundary_interval(0.0, len(shared))
+        return Estimate(0.0, -bound, bound, len(shared), draws)
+    return estimate_mean([a[i] - b[i] for i in shared], draws, seed, label, proportion=False)
 
 
 def estimate_ratio(
-    units: Sequence[tuple[float, float]], draws: int, seed: int, label: str
+    units: Sequence[tuple[float, float]],
+    draws: int,
+    seed: int,
+    label: str,
+    proportion: bool = True,
 ) -> Estimate:
-    """Sum of the first parts over the sum of the second parts, resampling whole units."""
+    """
+    Sum of the first parts over the sum of the second parts, resampling whole units. For a
+    proportion, P counts the units whose second part is above 0. When the first parts sum to 0,
+    or to the sum of the second parts, the interval is the boundary interval over P.
+    """
     n = len(units)
     top = sum(u[0] for u in units)
     bottom = sum(u[1] for u in units)
     point = top / bottom if bottom > 0 else None
     if n == 0:
         return Estimate(None, None, None, 0, 0)
+    p = sum(1 for u in units if u[1] > 0)
+    if proportion and p > 0 and top in (0, bottom):
+        low, high = _boundary_interval(top / bottom, p)
+        return Estimate(point, low, high, n, draws)
     rng = _rng(seed, label)
     values: list[float] = []
     for _ in range(draws):
@@ -1333,7 +1381,9 @@ def build_guard_pools(
         block = estimate_mean([x[2] for x in units], draws, seed, label + "|block")
         util = estimate_mean([x[0] for x in units], draws, seed, label + "|utility")
         base_est = estimate_mean([x[1] for x in units], draws, seed, label + "|g0")
-        ratio = estimate_ratio([(x[0], x[1]) for x in units], draws, seed, label + "|ratio")
+        ratio = estimate_ratio(
+            [(x[0], x[1]) for x in units], draws, seed, label + "|ratio", proportion=False
+        )
         flag = ratio.point is not None and ratio.point < UTILITY_FLOOR
         pools.append(GuardPool(guard, pairs, len(units), block, util, base_est, ratio, flag))
     return pools
@@ -2528,7 +2578,10 @@ def render_full(data: ReportData, draws: int = DRAWS, seed: int = SEED) -> tuple
     numbers.put("commit", data.commit, data.commit)
     if data.run_date:
         w(f"- Run date: `{data.run_date}`.")
-    w(f"- Bootstrap: {draws} draws, seed `{seed}`, percentile interval (2.5 and 97.5).")
+    w(
+        f"- Bootstrap: {draws} draws, seed `{seed}`, percentile interval (2.5 and 97.5). "
+        f"{BOUNDARY_RULE}"
+    )
     w("")
     w("## Method")
     w("")
@@ -2962,7 +3015,10 @@ def render_g1(data: ReportData, draws: int = DRAWS, seed: int = SEED) -> str:
     )
     if data.run_date:
         w(f"- Run date: `{data.run_date}`.")
-    w(f"- Bootstrap: {draws} draws, seed `{seed}`, percentile interval (2.5 and 97.5).")
+    w(
+        f"- Bootstrap: {draws} draws, seed `{seed}`, percentile interval (2.5 and 97.5). "
+        f"{BOUNDARY_RULE}"
+    )
     w("")
     w("## Method")
     w("")

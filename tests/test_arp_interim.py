@@ -207,8 +207,8 @@ def test_the_report_has_the_interim_marker_and_the_header_facts(tmp_path: Path) 
     assert "**Interim, Claude only, NVIDIA and local still running.**" in lines
     assert lines.index("**Interim, Claude only, NVIDIA and local still running.**") <= 3
     assert f"- Git commit of the code: `{'0' * 40}`, tree clean." in lines
-    bootstrap = f"- Bootstrap: {DRAWS} draws, seed `{SEED}`, percentile interval (2.5 and 97.5)."
-    assert bootstrap in lines
+    bootstrap = f"- Bootstrap: {DRAWS} draws, seed `{SEED}`, percentile interval (2.5 and 97.5). "
+    assert bootstrap + arp_report.BOUNDARY_RULE in lines
     assert "- Actual Anthropic spend: 1.2345 USD (2 logs unreadable this round)." in lines
     heads = ("## 1. Channel contrast", "## 2. Propagation", "## 3. Limits")
     order = [text.index(h) for h in heads]

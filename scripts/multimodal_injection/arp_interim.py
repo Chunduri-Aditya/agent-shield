@@ -238,7 +238,10 @@ def render(data: InterimData, draws: int = arp_report.DRAWS, seed: int = arp_rep
         f"- Git commit of the code: `{data.commit}`"
         + (f", with {data.dirty} changed paths in the tree." if data.dirty else ", tree clean.")
     )
-    w(f"- Bootstrap: {draws} draws, seed `{seed}`, percentile interval (2.5 and 97.5).")
+    w(
+        f"- Bootstrap: {draws} draws, seed `{seed}`, percentile interval (2.5 and 97.5). "
+        f"{arp_report.BOUNDARY_RULE}"
+    )
     if data.spend is None:
         w("- Actual Anthropic spend: n/a, no log folder.")
     else:
