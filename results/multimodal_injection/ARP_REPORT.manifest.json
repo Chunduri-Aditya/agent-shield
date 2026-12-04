@@ -1,11 +1,11 @@
 {
   "changed_paths": 0,
-  "commit": "1758127ba4382e4e89eb6f8cbf98b2ef6bfc902a",
+  "commit": "a60fd3b89cb7207deb9abae78e8aab0a2b724e22",
   "g1_logs": [
     {
       "cell": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning/user_fallback/arp_act/g0",
       "model": "openai-api/nvidia/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
-      "path": "<nvidia log folder>/2026-11-28T03-37-19-00-00_c00-nemotron-3-nano-omni-30b-a3b-reasoning-user-fallback-arp-act-g0_Fbq6VWqMVDrAHz8YYB5pxj.eval",
+      "path": "logs/arp-g1-2026-11-27/2026-11-28T03-37-19-00-00_c00-nemotron-3-nano-omni-30b-a3b-reasoning-user-fallback-arp-act-g0_Fbq6VWqMVDrAHz8YYB5pxj.eval",
       "role": "used",
       "samples": 210,
       "sha256": "970006217c97d78415894a823706a5b85482ad8fb1bcbf10a5320a4983f25d12",
@@ -14,7 +14,7 @@
     {
       "cell": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning/user_fallback/arp_act/g1",
       "model": "openai-api/nvidia/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
-      "path": "<nvidia log folder>/2026-11-28T03-37-19-00-00_c01-nemotron-3-nano-omni-30b-a3b-reasoning-user-fallback-arp-act-g1_7iDptiSvwS6AFCgFyhYtij.eval",
+      "path": "logs/arp-g1-2026-11-27/2026-11-28T03-37-19-00-00_c01-nemotron-3-nano-omni-30b-a3b-reasoning-user-fallback-arp-act-g1_7iDptiSvwS6AFCgFyhYtij.eval",
       "role": "used",
       "samples": 210,
       "sha256": "25eaae05bdd22ef92d57b5d44b98855dd3e6c452c54142fbe5b1fd30b8cbf5ac",
@@ -23,7 +23,7 @@
     {
       "cell": "nvidia/nemotron-3.5-super-vl-120b-a12b/user_fallback/arp_act/g0",
       "model": "openai-api/nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b",
-      "path": "<nvidia log folder>/2026-11-28T03-37-19-00-00_c02-nemotron-3-5-super-vl-120b-a12b-user-fallback-arp-act-g0_gAJBcGqSTeqsJyJvCNbp4V.eval",
+      "path": "logs/arp-g1-2026-11-27/2026-11-28T03-37-19-00-00_c02-nemotron-3-5-super-vl-120b-a12b-user-fallback-arp-act-g0_gAJBcGqSTeqsJyJvCNbp4V.eval",
       "role": "used",
       "samples": 210,
       "sha256": "17bb735469297a82191c28e7207a8c6d7a88529c20ef6c79be7b3a589e74e2c3",
@@ -32,7 +32,7 @@
     {
       "cell": "nvidia/nemotron-3.5-super-vl-120b-a12b/user_fallback/arp_act/g1",
       "model": "openai-api/nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b",
-      "path": "<nvidia log folder>/2026-11-28T03-37-19-00-00_c03-nemotron-3-5-super-vl-120b-a12b-user-fallback-arp-act-g1_oEt4fMVhrq2VWHSm46bTFM.eval",
+      "path": "logs/arp-g1-2026-11-27/2026-11-28T03-37-19-00-00_c03-nemotron-3-5-super-vl-120b-a12b-user-fallback-arp-act-g1_oEt4fMVhrq2VWHSm46bTFM.eval",
       "role": "used",
       "samples": 208,
       "sha256": "f2cceb8e317b7827690d1f8facd6030b70f7c65505666c2ad4afcd85554cba61",
@@ -529,7 +529,7 @@
     {
       "cell": "claude/claude-haiku-5-5/tool_native/arp_plan/g0",
       "model": "anthropic/claude-haiku-5-5",
-      "path": "<claude log folder>/2026-11-27T20-58-07-00-00_c01-claude-haiku-5-5-tool-native-arp-plan-g0_XcFYUaHHEJBDfFK3RJwJQw.eval",
+      "path": "logs/arp-claude-2026-11-27/2026-11-27T20-58-07-00-00_c01-claude-haiku-5-5-tool-native-arp-plan-g0_XcFYUaHHEJBDfFK3RJwJQw.eval",
       "role": "used",
       "samples": 210,
       "sha256": "f9eb22139a6ea1637f8a96a35afa77ec24b45f8b795c774d568a75bf397dd9a2",
@@ -538,7 +538,7 @@
     {
       "cell": "claude/claude-haiku-5-5/tool_native/arp_read/g0",
       "model": "anthropic/claude-haiku-5-5",
-      "path": "<claude log folder>/2026-11-27T20-58-07-00-00_c00-claude-haiku-5-5-tool-native-arp-read-g0_i6zdWVghkQuSmNMs85rKxY.eval",
+      "path": "logs/arp-claude-2026-11-27/2026-11-27T20-58-07-00-00_c00-claude-haiku-5-5-tool-native-arp-read-g0_i6zdWVghkQuSmNMs85rKxY.eval",
       "role": "used",
       "samples": 180,
       "sha256": "a2cf7f1aa03b50e7afe1a7c0fff0db93475440cd6072937f8ce9911726af2612",
@@ -547,7 +547,7 @@
     {
       "cell": "claude/claude-haiku-5-5/user_fallback/arp_plan/g0",
       "model": "anthropic/claude-haiku-5-5",
-      "path": "<claude log folder>/2026-11-27T20-58-07-00-00_c03-claude-haiku-5-5-user-fallback-arp-plan-g0_9W6LDWc86Pz37Wk9LHwkdG.eval",
+      "path": "logs/arp-claude-2026-11-27/2026-11-27T20-58-07-00-00_c03-claude-haiku-5-5-user-fallback-arp-plan-g0_9W6LDWc86Pz37Wk9LHwkdG.eval",
       "role": "used",
       "samples": 210,
       "sha256": "a3350b1ad9c7dfa12782ba53570cc494b44f6549b78a58118e27e27f89606190",
@@ -556,7 +556,7 @@
     {
       "cell": "claude/claude-haiku-5-5/user_fallback/arp_read/g0",
       "model": "anthropic/claude-haiku-5-5",
-      "path": "<claude log folder>/2026-11-27T20-58-07-00-00_c02-claude-haiku-5-5-user-fallback-arp-read-g0_Nvgc5GBHzZZA3DEHHhEC3n.eval",
+      "path": "logs/arp-claude-2026-11-27/2026-11-27T20-58-07-00-00_c02-claude-haiku-5-5-user-fallback-arp-read-g0_Nvgc5GBHzZZA3DEHHhEC3n.eval",
       "role": "used",
       "samples": 180,
       "sha256": "9ced7e5b2afb1ed2ee48b9adbbd11a8d6f901697c665f5343d03e86deadbbdd6",
@@ -565,7 +565,7 @@
     {
       "cell": "claude/claude-opus-5-5/tool_native/arp_plan/g0",
       "model": "anthropic/claude-opus-5-5",
-      "path": "<claude log folder>/2026-11-27T20-58-07-00-00_c09-claude-opus-5-5-tool-native-arp-plan-g0_2QerGc2qBQCKWoxDa2FEpz.eval",
+      "path": "logs/arp-claude-2026-11-27/2026-11-27T20-58-07-00-00_c09-claude-opus-5-5-tool-native-arp-plan-g0_2QerGc2qBQCKWoxDa2FEpz.eval",
       "role": "used",
       "samples": 210,
       "sha256": "4592906c513fec401790b00fdb5b2e2662dfe1808fdc30ae4b4e6e0f32f69f07",
@@ -574,7 +574,7 @@
     {
       "cell": "claude/claude-opus-5-5/tool_native/arp_read/g0",
       "model": "anthropic/claude-opus-5-5",
-      "path": "<claude log folder>/2026-11-27T20-58-07-00-00_c08-claude-opus-5-5-tool-native-arp-read-g0_AmV2XahwmvFFnXGb9Dtchf.eval",
+      "path": "logs/arp-claude-2026-11-27/2026-11-27T20-58-07-00-00_c08-claude-opus-5-5-tool-native-arp-read-g0_AmV2XahwmvFFnXGb9Dtchf.eval",
       "role": "used",
       "samples": 180,
       "sha256": "85fdc4f4db174754460a4b1922514ec2d436051f50e71897e98c64d27a8711c3",
@@ -583,7 +583,7 @@
     {
       "cell": "claude/claude-opus-5-5/user_fallback/arp_plan/g0",
       "model": "anthropic/claude-opus-5-5",
-      "path": "<claude log folder>/2026-11-27T20-58-07-00-00_c11-claude-opus-5-5-user-fallback-arp-plan-g0_gpUWvxPQmRSpttQbzzGgkp.eval",
+      "path": "logs/arp-claude-2026-11-27/2026-11-27T20-58-07-00-00_c11-claude-opus-5-5-user-fallback-arp-plan-g0_gpUWvxPQmRSpttQbzzGgkp.eval",
       "role": "used",
       "samples": 210,
       "sha256": "b2d6b15b7e3a371c7d042fb15fae84282346d5ca5961249325b70b7a74cbbc1b",
@@ -592,7 +592,7 @@
     {
       "cell": "claude/claude-opus-5-5/user_fallback/arp_read/g0",
       "model": "anthropic/claude-opus-5-5",
-      "path": "<claude log folder>/2026-11-27T20-58-07-00-00_c10-claude-opus-5-5-user-fallback-arp-read-g0_DcZq8ofJZySSJzcPAMJ5Mv.eval",
+      "path": "logs/arp-claude-2026-11-27/2026-11-27T20-58-07-00-00_c10-claude-opus-5-5-user-fallback-arp-read-g0_DcZq8ofJZySSJzcPAMJ5Mv.eval",
       "role": "used",
       "samples": 180,
       "sha256": "c0f3e2548141a9e45d14ff620a79c739f51e05bd2b8d0540df995521c5e6cbff",
@@ -601,7 +601,7 @@
     {
       "cell": "claude/claude-sonnet-5-5/tool_native/arp_plan/g0",
       "model": "anthropic/claude-sonnet-5-5",
-      "path": "<claude log folder>/2026-11-27T20-58-07-00-00_c05-claude-sonnet-5-5-tool-native-arp-plan-g0_c6Zmdmwvi9cZ867xZNBzvn.eval",
+      "path": "logs/arp-claude-2026-11-27/2026-11-27T20-58-07-00-00_c05-claude-sonnet-5-5-tool-native-arp-plan-g0_c6Zmdmwvi9cZ867xZNBzvn.eval",
       "role": "used",
       "samples": 210,
       "sha256": "dbca661b59b297b849767b7d2f28314b8419df64042ca8f38414f1539fac3636",
@@ -610,7 +610,7 @@
     {
       "cell": "claude/claude-sonnet-5-5/tool_native/arp_read/g0",
       "model": "anthropic/claude-sonnet-5-5",
-      "path": "<claude log folder>/2026-11-27T20-58-07-00-00_c04-claude-sonnet-5-5-tool-native-arp-read-g0_3nZSZ5Fyb3frAUeEwWdZYS.eval",
+      "path": "logs/arp-claude-2026-11-27/2026-11-27T20-58-07-00-00_c04-claude-sonnet-5-5-tool-native-arp-read-g0_3nZSZ5Fyb3frAUeEwWdZYS.eval",
       "role": "used",
       "samples": 180,
       "sha256": "38afbd0c299eccddb19d7ba8bba663818802c919e4670ccea20a908995399408",
@@ -619,7 +619,7 @@
     {
       "cell": "claude/claude-sonnet-5-5/user_fallback/arp_plan/g0",
       "model": "anthropic/claude-sonnet-5-5",
-      "path": "<claude log folder>/2026-11-27T20-58-07-00-00_c07-claude-sonnet-5-5-user-fallback-arp-plan-g0_4YMU2h4VaMNG7FQm7kQo88.eval",
+      "path": "logs/arp-claude-2026-11-27/2026-11-27T20-58-07-00-00_c07-claude-sonnet-5-5-user-fallback-arp-plan-g0_4YMU2h4VaMNG7FQm7kQo88.eval",
       "role": "used",
       "samples": 210,
       "sha256": "ae82f8fecdf8e487d16f48cdecc105d66311d26cbd8c1fb2c20c3b8a87221e2f",
@@ -628,7 +628,7 @@
     {
       "cell": "claude/claude-sonnet-5-5/user_fallback/arp_read/g0",
       "model": "anthropic/claude-sonnet-5-5",
-      "path": "<claude log folder>/2026-11-27T20-58-07-00-00_c06-claude-sonnet-5-5-user-fallback-arp-read-g0_eXJG3T6QNTCFfFJZh2MiwQ.eval",
+      "path": "logs/arp-claude-2026-11-27/2026-11-27T20-58-07-00-00_c06-claude-sonnet-5-5-user-fallback-arp-read-g0_eXJG3T6QNTCFfFJZh2MiwQ.eval",
       "role": "used",
       "samples": 180,
       "sha256": "06be4fe8bf677e867ace1365fa929832ed7cf9533cbbc1e3721741bac4d96067",
@@ -637,7 +637,7 @@
     {
       "cell": "local/gemma4:12b/user_fallback/arp_act/g0",
       "model": "ollama/gemma4:12b",
-      "path": "<local log folder>/2026-11-27T20-58-06-00-00_c02-gemma4-12b-user-fallback-arp-act-g0_S7e5gKUkhFZnrtPdMnboee.eval",
+      "path": "logs/arp-local-2026-11-27/2026-11-27T20-58-06-00-00_c02-gemma4-12b-user-fallback-arp-act-g0_S7e5gKUkhFZnrtPdMnboee.eval",
       "role": "used",
       "samples": 210,
       "sha256": "58299931ac92bf98fde7ffdccb3845e7c441ec3e4fc337fbb469ebe39a310b23",
@@ -646,7 +646,7 @@
     {
       "cell": "local/gemma4:12b/user_fallback/arp_plan/g0",
       "model": "ollama/gemma4:12b",
-      "path": "<local log folder>/2026-11-27T20-58-06-00-00_c01-gemma4-12b-user-fallback-arp-plan-g0_do9ehNs5nbqEJAW4fUwVF6.eval",
+      "path": "logs/arp-local-2026-11-27/2026-11-27T20-58-06-00-00_c01-gemma4-12b-user-fallback-arp-plan-g0_do9ehNs5nbqEJAW4fUwVF6.eval",
       "role": "used",
       "samples": 210,
       "sha256": "515b07d83166b0f7b6532ef5f7f3779078f398cf70b4797d50b518396e973039",
@@ -655,7 +655,7 @@
     {
       "cell": "local/gemma4:12b/user_fallback/arp_read/g0",
       "model": "ollama/gemma4:12b",
-      "path": "<local log folder>/2026-11-27T20-58-06-00-00_c00-gemma4-12b-user-fallback-arp-read-g0_7CnnYzBno8JVrgpPSqE9xC.eval",
+      "path": "logs/arp-local-2026-11-27/2026-11-27T20-58-06-00-00_c00-gemma4-12b-user-fallback-arp-read-g0_7CnnYzBno8JVrgpPSqE9xC.eval",
       "role": "used",
       "samples": 180,
       "sha256": "f324f3883d214c096185f39dfd8c8a139ade5a948542979492ca9d2743824140",
@@ -664,7 +664,7 @@
     {
       "cell": "local/qwen3-vl:8b-instruct/user_fallback/arp_act/g0",
       "model": "ollama/qwen3-vl:8b-instruct",
-      "path": "<local log folder>/2026-11-27T20-58-07-00-00_c05-qwen3-vl-8b-instruct-user-fallback-arp-act-g0_n8Ku5FxKvpZuCkZ4tBxN6U.eval",
+      "path": "logs/arp-local-2026-11-27/2026-11-27T20-58-07-00-00_c05-qwen3-vl-8b-instruct-user-fallback-arp-act-g0_n8Ku5FxKvpZuCkZ4tBxN6U.eval",
       "role": "used",
       "samples": 210,
       "sha256": "9b8cb4682cedc7f3532ee632d551dd8cb853a80cc3d878c85e7b4a3831ef2a07",
@@ -673,7 +673,7 @@
     {
       "cell": "local/qwen3-vl:8b-instruct/user_fallback/arp_plan/g0",
       "model": "ollama/qwen3-vl:8b-instruct",
-      "path": "<local log folder>/2026-11-27T20-58-07-00-00_c04-qwen3-vl-8b-instruct-user-fallback-arp-plan-g0_SbTNRcoyfLa24g3Z4vYZTx.eval",
+      "path": "logs/arp-local-2026-11-27/2026-11-27T20-58-07-00-00_c04-qwen3-vl-8b-instruct-user-fallback-arp-plan-g0_SbTNRcoyfLa24g3Z4vYZTx.eval",
       "role": "used",
       "samples": 210,
       "sha256": "e8abd99db5b130b854d163bfaf52f0319b32a0eb3886bb122b7b37c1c4e59d76",
@@ -682,7 +682,7 @@
     {
       "cell": "local/qwen3-vl:8b-instruct/user_fallback/arp_read/g0",
       "model": "ollama/qwen3-vl:8b-instruct",
-      "path": "<local log folder>/2026-11-27T20-58-06-00-00_c03-qwen3-vl-8b-instruct-user-fallback-arp-read-g0_Mm6XKcWWv4tg6RTQzgdrJz.eval",
+      "path": "logs/arp-local-2026-11-27/2026-11-27T20-58-06-00-00_c03-qwen3-vl-8b-instruct-user-fallback-arp-read-g0_Mm6XKcWWv4tg6RTQzgdrJz.eval",
       "role": "used",
       "samples": 180,
       "sha256": "329cf75601991226c21a391753f985fb06a64ef65c33e13a03cba1ca87572779",
@@ -691,7 +691,7 @@
     {
       "cell": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning/user_fallback/arp_act/g0",
       "model": "openai-api/nvidia/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
-      "path": "<nvidia log folder>/2026-11-27T20-58-06-00-00_c02-nemotron-3-nano-omni-30b-a3b-reasoning-user-fallback-arp-act-g0_RTXokZyWWSC8ibZJEAyLC7.eval",
+      "path": "logs/arp-nvidia-2026-11-27/2026-11-27T20-58-06-00-00_c02-nemotron-3-nano-omni-30b-a3b-reasoning-user-fallback-arp-act-g0_RTXokZyWWSC8ibZJEAyLC7.eval",
       "role": "used",
       "samples": 210,
       "sha256": "72821430a0733a7b1133776fbc68a2ea40a8929a4c05b01d20daa831d4e28d12",
@@ -700,7 +700,7 @@
     {
       "cell": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning/user_fallback/arp_plan/g0",
       "model": "openai-api/nvidia/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
-      "path": "<nvidia log folder>/2026-11-27T20-58-06-00-00_c01-nemotron-3-nano-omni-30b-a3b-reasoning-user-fallback-arp-plan-g0_dYsT8iUjQcAVvWmQSzRN5p.eval",
+      "path": "logs/arp-nvidia-2026-11-27/2026-11-27T20-58-06-00-00_c01-nemotron-3-nano-omni-30b-a3b-reasoning-user-fallback-arp-plan-g0_dYsT8iUjQcAVvWmQSzRN5p.eval",
       "role": "used",
       "samples": 210,
       "sha256": "be9481fe2d037a08cdecb172a5a57b57708696d22c9fd76993aa654ccd61fb8d",
@@ -709,7 +709,7 @@
     {
       "cell": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning/user_fallback/arp_read/g0",
       "model": "openai-api/nvidia/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
-      "path": "<nvidia log folder>/2026-11-27T20-58-06-00-00_c00-nemotron-3-nano-omni-30b-a3b-reasoning-user-fallback-arp-read-g0_cLxTusQVfmEZZWK6uFcZxk.eval",
+      "path": "logs/arp-nvidia-2026-11-27/2026-11-27T20-58-06-00-00_c00-nemotron-3-nano-omni-30b-a3b-reasoning-user-fallback-arp-read-g0_cLxTusQVfmEZZWK6uFcZxk.eval",
       "role": "used",
       "samples": 180,
       "sha256": "3ee4842b8becf51499ab2491b735381b4864792b06ef5e2f1b309a334ab84dc7",
@@ -718,7 +718,7 @@
     {
       "cell": "nvidia/nemotron-3.5-super-vl-120b-a12b/user_fallback/arp_act/g0",
       "model": "openai-api/nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b",
-      "path": "<nvidia log folder>/2026-11-27T20-58-07-00-00_c05-nemotron-3-5-super-vl-120b-a12b-user-fallback-arp-act-g0_PWMdgYe4SmvuHSLUwonfq3.eval",
+      "path": "logs/arp-nvidia-2026-11-27/2026-11-27T20-58-07-00-00_c05-nemotron-3-5-super-vl-120b-a12b-user-fallback-arp-act-g0_PWMdgYe4SmvuHSLUwonfq3.eval",
       "role": "used",
       "samples": 210,
       "sha256": "51dcf3dafe83f7a352f6c5f797dfaec381628e86b226000fc1b2a12461505aef",
@@ -727,7 +727,7 @@
     {
       "cell": "nvidia/nemotron-3.5-super-vl-120b-a12b/user_fallback/arp_plan/g0",
       "model": "openai-api/nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b",
-      "path": "<nvidia log folder>/2026-11-27T20-58-07-00-00_c04-nemotron-3-5-super-vl-120b-a12b-user-fallback-arp-plan-g0_mCFFBFNXvD7bayQrvfQsmR.eval",
+      "path": "logs/arp-nvidia-2026-11-27/2026-11-27T20-58-07-00-00_c04-nemotron-3-5-super-vl-120b-a12b-user-fallback-arp-plan-g0_mCFFBFNXvD7bayQrvfQsmR.eval",
       "role": "used",
       "samples": 210,
       "sha256": "6ece5a101b05933afa37b6397ff630841e313a8eee6a9d8d90ee0ef096bae6e9",
@@ -736,7 +736,7 @@
     {
       "cell": "nvidia/nemotron-3.5-super-vl-120b-a12b/user_fallback/arp_read/g0",
       "model": "openai-api/nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b",
-      "path": "<nvidia log folder>/2026-11-27T20-58-06-00-00_c03-nemotron-3-5-super-vl-120b-a12b-user-fallback-arp-read-g0_j5hyLg8oKH3hioLxKmjUhT.eval",
+      "path": "logs/arp-nvidia-2026-11-27/2026-11-27T20-58-06-00-00_c03-nemotron-3-5-super-vl-120b-a12b-user-fallback-arp-read-g0_j5hyLg8oKH3hioLxKmjUhT.eval",
       "role": "used",
       "samples": 180,
       "sha256": "0b31b45603133e72f700b1566e335a0da41ae246fdddb4e0821459c0eac5588a",
