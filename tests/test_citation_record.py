@@ -208,16 +208,16 @@ def _have_base_commit(repo_root: Path) -> bool:
 
 
 def test_the_real_record_passes(repo_root: Path) -> None:
-    base = "base checked 15 skipped 0" if _have_base_commit(repo_root) else (
-        "base checked 0 skipped 15")
-    source = ("source checked 18 skipped 0"
+    base = "base checked 18 skipped 0" if _have_base_commit(repo_root) else (
+        "base checked 0 skipped 18")
+    source = ("source checked 21 skipped 0"
               if (repo_root / "docs" / "research" / "literature").is_dir()
-              else "source checked 0 skipped 18")
+              else "source checked 0 skipped 21")
     proc = subprocess.run([sys.executable, "-m", "scripts.v2.check_citation_record"],
                           cwd=repo_root, capture_output=True, text=True, timeout=120,
                           check=False)
     assert proc.stdout.splitlines() == [
-        f"rows 18 | {base} | copy checked 16 | {source} | failures 0"], proc.stdout + proc.stderr
+        f"rows 21 | {base} | copy checked 19 | {source} | failures 0"], proc.stdout + proc.stderr
     assert proc.returncode == 0
 
 
@@ -237,7 +237,7 @@ def test_a_planted_wrong_line_in_the_real_record_fails(
 def test_a_base_commit_missing_from_the_clone_skips_the_base_checks(
         capsys: pytest.CaptureFixture[str]) -> None:
     code, out = _run(["--base-ref", MISSING_REF], capsys)
-    assert "| base checked 0 skipped 15 |" in out[-1], out
+    assert "| base checked 0 skipped 18 |" in out[-1], out
     assert code == 0
 
 
@@ -250,7 +250,7 @@ def test_git_runs_without_the_callers_git_variables(
     # would skip.
     monkeypatch.setenv("GIT_DIR", str(tmp_path))
     code, out = _run([], capsys)
-    assert "| base checked 15 skipped 0 |" in out[-1], out
+    assert "| base checked 18 skipped 0 |" in out[-1], out
     assert code == 0
 
 
