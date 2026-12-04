@@ -1,9 +1,12 @@
 """Blind check of the TR literature map (docs/paper_v2/tr_map/README.md).
 
 sample: draw the 20 papers of the blind check and write blind_sheet.csv with empty code cells.
-        The measure cell comes only from sheet_measures.json. If that file lacks a drawn id,
-        sample writes no sheet. It never overwrites a sheet with a filled cell outside GIVEN.
+        The measure cell comes only from sheet_measures.json. If that file lacks a drawn id, or
+        a drawn measure, title or sha256 is not non empty text, sample writes no sheet. It never
+        overwrites a sheet with a filled cell outside GIVEN.
 kappa:  Cohen's kappa per part (P1 to P5) between the filled sheet and Claude's sealed codes.
+        Each problem with the sheet or the codes prints one line FAIL <reason>, and the command
+        exits 1. A FAIL line never shows a sealed code, because the second coder runs kappa.
 
 The frame leaves out the worked example of the codebook, whose codes the second coder has read.
 A part passes at kappa of at least 0.8. Expected agreement of 1 (both coders give one and the
@@ -44,9 +47,15 @@ COLUMNS = (list(GIVEN)
 
 
 def load_codes(path: Path) -> dict[str, dict[str, Any]]:
-    rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()
-            if line.strip()]
-    return {row["id"]: row for row in rows}
+    """Claude's sealed codes by id. A line that is no JSON object with an id raises ValueError."""
+    codes: dict[str, dict[str, Any]] = {}
+    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+        if line.strip():
+            row = json.loads(line)
+            if not isinstance(row, dict) or not isinstance(row.get("id"), str):
+                raise ValueError(f"line {number} is not a JSON object with an id")
+            codes[row["id"]] = row
+    return codes
 
 
 def draw(ids: list[str] | dict[str, Any]) -> list[str]:
@@ -95,13 +104,20 @@ def sample(codes_path: Path, sheet_path: Path, library: Path, measures_path: Pat
         print(f"tr_map.py: {measures_path} lacks the drawn ids {missing}, refusing to write"
               " a sheet", file=sys.stderr)
         return 1
-    rows = []
+    rows: list[dict[str, Any]] = []
+    blank: list[str] = []
     for pid in drawn:
         meta = json.loads((library / pid / "meta.json").read_text(encoding="utf-8"))
-        row = dict.fromkeys(COLUMNS, "")
-        row.update(id=pid, title=meta["title"], pdf_sha256=meta.get("sha256", ""),
-                   paper_file=f"docs/research/literature/{pid}/paper.txt", measure=measures[pid])
-        rows.append(row)
+        given = {"title": meta.get("title"), "pdf_sha256": meta.get("sha256"),
+                 "measure": measures[pid]}
+        blank += [f"{pid} {name}" for name, value in given.items()
+                  if not (isinstance(value, str) and value.strip())]
+        rows.append({**dict.fromkeys(COLUMNS, ""), **given, "id": pid,
+                     "paper_file": f"docs/research/literature/{pid}/paper.txt"})
+    if blank:
+        print(f"tr_map.py: no non empty text for {', '.join(blank)}, refusing to write a sheet",
+              file=sys.stderr)
+        return 1
     with sheet_path.open("w", newline="", encoding="utf-8") as fh:
         writer = csv.DictWriter(fh, fieldnames=COLUMNS)
         writer.writeheader()
@@ -110,29 +126,98 @@ def sample(codes_path: Path, sheet_path: Path, library: Path, measures_path: Pat
     return 0
 
 
-def agreement(codes_path: Path, sheet_path: Path, out: Path | None) -> int:
-    codes = load_codes(codes_path)
-    with sheet_path.open(newline="", encoding="utf-8") as fh:
-        sheet = {row["id"]: row for row in csv.DictReader(fh)}
-    drawn = draw(codes)
-    missing, extra = sorted(set(drawn) - set(sheet)), sorted(set(sheet) - set(drawn))
-    problems = [f"the sheet ids differ from the drawn sample: missing {missing}, extra {extra}"
-                ] if missing or extra else []
-    for pid in sorted(set(sheet) & set(drawn)):
+def code_of(value: object) -> str | None:
+    """value as one of VALUES after strip and lower, or None when it is not one of them."""
+    code = value.strip().lower() if isinstance(value, str) else None
+    return code if code in VALUES else None
+
+
+def sealed_codes(codes: dict[str, dict[str, Any]], drawn: list[str]
+                 ) -> tuple[dict[str, list[str]], list[str]]:
+    """Claude's codes of each part in drawn order, and one problem per code not in VALUES.
+    A problem names the id and the part, never the code."""
+    table: dict[str, list[str]] = {part: [] for part in PARTS}
+    problems: list[str] = []
+    for pid in drawn:
+        parts = codes[pid].get("parts")
         for part in PARTS:
-            value = sheet[pid].get(f"{part}_code", "").strip().lower()
-            if value not in VALUES:
-                problems.append(f"{pid} {part}: code {value!r} is not one of {', '.join(VALUES)}")
-    if problems:
-        for line in problems:
+            entry = parts.get(part) if isinstance(parts, dict) else None
+            code = code_of(entry.get("code") if isinstance(entry, dict) else None)
+            if code is None:
+                problems.append(f"the sealed code of {pid} {part} is not one of"
+                                f" {', '.join(VALUES)}")
+            else:
+                table[part].append(code)
+    return table, problems
+
+
+def sheet_codes(path: Path, drawn: list[str]) -> tuple[dict[str, list[str]], list[str]]:
+    """The second coder's codes of each part in drawn order, and the problems that stop the check.
+    Row numbers count the header as row 1, as a spreadsheet shows them."""
+    try:
+        with path.open(newline="", encoding="utf-8-sig") as fh:  # Excel "CSV UTF-8" adds a BOM
+            table = list(csv.reader(fh))
+    except (OSError, UnicodeDecodeError, csv.Error) as error:
+        return {}, [f"cannot read the sheet {path}: {error}"]
+    header, rows = (table[0], table[1:]) if table else ([], [])
+    lacking = [name for name in ("id", *(f"{part}_code" for part in PARTS)) if name not in header]
+    if lacking:  # a sheet separated by ";" reads as one column
+        return {}, [f"the sheet header lacks the columns {', '.join(lacking)}"]
+    sheet: dict[str, dict[str, str]] = {}
+    first_row: dict[str, int] = {}
+    problems: list[str] = []
+    for number, cells in enumerate(rows, start=2):
+        if not cells:
+            continue  # a blank line, which csv.DictReader skips as well
+        if len(cells) != len(header):
+            problems.append(f"row {number} has {len(cells)} cells, the header has {len(header)}")
+            continue
+        row = dict(zip(header, cells, strict=True))
+        pid = row["id"]
+        if pid in sheet:
+            problems.append(f"the id {pid} occurs on rows {first_row[pid]} and {number}")
+            continue
+        sheet[pid] = row
+        first_row[pid] = number
+    if problems:  # the checks below would only repeat these problems
+        return {}, problems
+    missing, extra = sorted(set(drawn) - set(sheet)), sorted(set(sheet) - set(drawn))
+    if missing or extra:
+        problems.append(f"the sheet ids differ from the drawn sample: missing {missing},"
+                        f" extra {extra}")
+    codes: dict[str, list[str]] = {part: [] for part in PARTS}
+    for pid in drawn:
+        if pid not in sheet:
+            continue  # the problem about the ids names it
+        for part in PARTS:
+            value = sheet[pid][f"{part}_code"]
+            code = code_of(value)
+            if code is None:
+                problems.append(f"{pid} {part}: code {value.strip().lower()!r} is not one of"
+                                f" {', '.join(VALUES)}")
+            else:
+                codes[part].append(code)
+    return codes, problems
+
+
+def agreement(codes_path: Path, sheet_path: Path, out: Path | None) -> int:
+    try:
+        codes = load_codes(codes_path)
+        drawn = draw(codes)
+    except (OSError, ValueError) as error:  # ValueError: not UTF-8, not JSON, no id, too few ids
+        print(f"FAIL cannot draw the sample from {codes_path}: {error}")
+        return 1
+    claude, sealed_problems = sealed_codes(codes, drawn)
+    coder, sheet_problems = sheet_codes(sheet_path, drawn)
+    if sheet_problems or sealed_problems:
+        for line in sheet_problems + sealed_problems:
             print(f"FAIL {line}")
         return 1
     lines = ["| part | n | observed | expected | kappa | status | Claude yes/no/unclear |"
              " second coder yes/no/unclear |", "|---|---|---|---|---|---|---|---|"]
     tally: Counter[str] = Counter()
     for part in PARTS:
-        a = [codes[pid]["parts"][part]["code"] for pid in drawn]
-        b = [sheet[pid][f"{part}_code"].strip().lower() for pid in drawn]
+        a, b = claude[part], coder[part]
         observed, expected, value = kappa(a, b)
         tally[status(value)] += 1
         shown = "undefined" if value is None else f"{value:.3f}"

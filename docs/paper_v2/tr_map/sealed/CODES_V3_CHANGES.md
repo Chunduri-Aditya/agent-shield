@@ -1,6 +1,6 @@
 # Codes version 3: changes
 
-This pass applied `MAP_CODEBOOK_v3.md` once to parts P1, P4 and P5 of the 49 papers in `codes_v2.jsonl`, and wrote the result to `codes_v3.jsonl` and the split arm of every P4 yes to `p4_arm_v3.json`. Each changed part has a new code, quote and line and a note that names the version 3 tag that decided it, and every other field and part stays byte identical to version 2.
+This pass applied `MAP_CODEBOOK_v3.md` once to parts P1, P4 and P5 of the 49 papers in `codes_v2.jsonl`, and wrote the result to `codes_v3.jsonl` and the split arm of every P4 yes to `p4_arm_v3.json`. Each changed part has a new code and quote, its stated line (one change keeps the line of version 2) and a note that names the version 3 tag that decided it, and every other field and part stays byte identical to version 2.
 
 ## Counts
 
