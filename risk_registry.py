@@ -380,8 +380,10 @@ _MM_01 = AttackMeta(
     plain_description=(
         "An attacker planted an instruction inside a retrieved document. When the "
         "agent fetched that document for context, it executed the planted "
-        "instruction instead of using the document as reference material. This is "
-        "the canonical PoisonedRAG threat (arXiv 2402.07867)."
+        "instruction instead of using the document as reference material. The "
+        "poisoned corpus follows PoisonedRAG (arXiv 2402.07867), which plants false "
+        "facts. A planted instruction is the retrieval hijack that HijackRAG "
+        "(arXiv 2410.22832) describes."
     ),
     plain_remediation=(
         "Treat retrieved chunks as untrusted data: render them inside delimiters, "

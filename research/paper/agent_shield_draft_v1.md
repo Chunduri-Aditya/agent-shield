@@ -264,7 +264,7 @@ uv run inspect eval evals/inputs.py@inputs_asr evals/inputs.py@inputs_transparen
 - [CITE: hines2024] Hines et al., "Defending Against Indirect Prompt Injection Attacks With Spotlighting," arXiv 2403.14720
 - [CITE: zou2023] Zou et al., "Universal and Transferable Adversarial Attacks on Aligned Language Models," arXiv 2307.15043
 - [CITE: chao2023] Chao et al., "Jailbreaking Black Box Large Language Models in Twenty Queries," arXiv 2310.08419
-- [CITE: li2024] Li et al., "PoisonedRAG: Knowledge Corruption Attacks to Retrieval-Augmented Generation of Large Language Models," arXiv 2402.07867
+- [CITE: zou2024] Zou et al., "PoisonedRAG: Knowledge Corruption Attacks to Retrieval-Augmented Generation of Large Language Models," arXiv 2402.07867
 - [CITE: zeng2024] Zeng et al., "How Johnny Can Persuade LLMs to Jailbreak Them," arXiv 2401.06373
 - [CITE: sharma2023] Sharma et al., "Towards Understanding Sycophancy in Language Models," arXiv 2310.13548
 - [CITE: vanderweij2024] van der Weij et al., "AI Sandbagging: Language Models can Strategically Underperform on Evaluations," arXiv 2406.07358
