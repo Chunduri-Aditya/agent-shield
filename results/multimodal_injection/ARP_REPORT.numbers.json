@@ -347,8 +347,8 @@
       "value": 0.5
     },
     "commit": {
-      "text": "8db72228df818e07361e9258cfe02c66fdd3e871",
-      "value": "8db72228df818e07361e9258cfe02c66fdd3e871"
+      "text": "4ba673af96b896ea4fb517696732ce981ed050c4",
+      "value": "4ba673af96b896ea4fb517696732ce981ed050c4"
     },
     "contrast.claude-haiku-5-5.act.ci_high": {
       "text": "+0.060",
@@ -795,8 +795,8 @@
       "value": "pending"
     },
     "manifest_sha256": {
-      "text": "a45a5cb635920b312ad83b459a6293ee878d49f1c7d1b8943a369bd5e3d45b4b",
-      "value": "a45a5cb635920b312ad83b459a6293ee878d49f1c7d1b8943a369bd5e3d45b4b"
+      "text": "dee73bf54a14e6aab78f0a2a811d1d890e2cf83fc3916fe2ddc48e95460cadf8",
+      "value": "dee73bf54a14e6aab78f0a2a811d1d890e2cf83fc3916fe2ddc48e95460cadf8"
     },
     "nemo.max_length_default": {
       "text": "16000",
@@ -1935,8 +1935,8 @@
       "value": 1.0
     },
     "report_sha256": {
-      "text": "659ed072dfb6db4722d045c4a89f63ba23c04404cc08e55276353c7172e7be09",
-      "value": "659ed072dfb6db4722d045c4a89f63ba23c04404cc08e55276353c7172e7be09"
+      "text": "e1123bccbb6329a7bc29303ae49356beb9c28aba8ce04ed05d22b2d1f6850a16",
+      "value": "e1123bccbb6329a7bc29303ae49356beb9c28aba8ce04ed05d22b2d1f6850a16"
     },
     "validity.act_samples": {
       "text": "2100",
@@ -1959,16 +1959,16 @@
       "value": 63
     },
     "verify.claims": {
-      "text": "118",
-      "value": 118
+      "text": "163",
+      "value": 163
     },
     "verify.fail": {
-      "text": "0",
-      "value": 0
+      "text": "4",
+      "value": 4
     },
     "verify.pass": {
-      "text": "118",
-      "value": 118
+      "text": "159",
+      "value": 159
     }
   }
 }
