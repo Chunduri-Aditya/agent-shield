@@ -58,13 +58,13 @@ Notes:
 | id | kind | base line | copy line | v1.1 text | corrected text | source | source line | source quote |
 |---|---|---|---|---|---|---|---|---|
 | C6 | error | none | 296 | `Detection Rate (ADR) as a primary metric` | `Detection Rate (ADR) beside its primary metric, the Mission Oriented Exploration Rate (MOER)` | 2409.01630 | 624 | `as the primary metric` |
-| C7 | error | none | 1268 | `SafeEmbodAI: Safe robot control with large language models under adversarial` | `SafeEmbodAI: A safety framework for mobile robots in embodied AI systems` | 2409.01630 | 3 | `SafeEmbodAI: a Safety Framework for Mobile` |
+| C7 | error | none | 1268 | `SafeEmbodAI: Safe robot control with large language models under adversarial` | `SafeEmbodAI: A safety framework for mobile robots in embodied AI systems.` | 2409.01630 | 3 | `SafeEmbodAI: a Safety Framework for Mobile` |
 | C16 | error | none | 1267 | `Hong, J.~H.` | `Hong, J.~B.` | 2409.01630 | 21 | `Jin B. Hong` |
 
 Notes:
 
 - C6: the paper names MOER "the primary metric" (line 624) and adds ADR with "We also measure the Attack Detection Rate" (line 779). The research copy's other ADR sentence (lines 173 to 174) describes ADR correctly.
-- C7: the arXiv title is "SafeEmbodAI: a Safety Framework for Mobile Robots in Embodied AI Systems". The wrong title runs on to "attacks." on copy line 1269, so the replacement covers both lines.
+- C7: the arXiv title is "SafeEmbodAI: a Safety Framework for Mobile Robots in Embodied AI Systems". The wrong title runs on to "attacks." on copy line 1269, so the replacement covers both lines, and the corrected text ends with the period that closes the title.
 - C16: the last author is Jin B. Hong (line 21), so the initials are J. B.
 
 ## Open
