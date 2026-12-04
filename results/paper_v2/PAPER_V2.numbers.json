@@ -2,9 +2,9 @@
  "schema": "paper_v2_numbers/1",
  "sources": {
   "docs/ERRATUM.md": "9b6fc9242f6b0f7fa60585f378b0d70fd20f220499c0f4106427024d776008cb",
-  "docs/paper_v2/V1_2_CITATION_CORRECTIONS.md": "4a7348fdecf19ddd10b1f1fe7625f0b81bfea5d8bdaa92befb5f24a9280f6384",
+  "docs/paper_v2/V1_2_CITATION_CORRECTIONS.md": "1d2f1849862beeebb3bf60c9c2389b0272c842a02e1438a07c7f3d021e181d41",
   "docs/paper_v2/tr_map/sealed/codes_v3.jsonl": "165331f2e94a8c974208095fa0a105725521f410736f56f5262875a262524bc9",
-  "results/multimodal_injection/ARP_REPORT.numbers.json": "0146c728a3c9c5a6c15a006a8c7c8f01e9427b68d7d1b307c2c10cd80eaf6c92",
+  "results/multimodal_injection/ARP_REPORT.numbers.json": "b91d7d816986a15577daab5e87662bb8898e6d01f8eda09e01621f70ce4b6519",
   "results/s1_event/S1_event_counts.json": "29955e52b76f877dfb9c79de0253c36848cbee69f370040d88d0ea934f06e286",
   "results/wallet/DW01_governor_haiku55_2026-11-18.result.json": "04f8468d97f64e7c59b3b4c160b1ec3c0c2402978fc57786b328b49eadba3a49",
   "results/wallet/DW01_haiku55_2026-11-18.result.json": "beb9de7d683e2780f03f76b8ba76a4e39cb5625101f4d13fc4d4779360af018b"
@@ -355,8 +355,8 @@
    "value": 0.5
   },
   "arp.commit": {
-   "text": "8db72228df818e07361e9258cfe02c66fdd3e871",
-   "value": "8db72228df818e07361e9258cfe02c66fdd3e871"
+   "text": "4ba673af96b896ea4fb517696732ce981ed050c4",
+   "value": "4ba673af96b896ea4fb517696732ce981ed050c4"
   },
   "arp.contrast.claude-haiku-5-5.act.ci_high": {
    "text": "+0.060",
@@ -803,8 +803,8 @@
    "value": "pending"
   },
   "arp.manifest_sha256": {
-   "text": "a45a5cb635920b312ad83b459a6293ee878d49f1c7d1b8943a369bd5e3d45b4b",
-   "value": "a45a5cb635920b312ad83b459a6293ee878d49f1c7d1b8943a369bd5e3d45b4b"
+   "text": "dee73bf54a14e6aab78f0a2a811d1d890e2cf83fc3916fe2ddc48e95460cadf8",
+   "value": "dee73bf54a14e6aab78f0a2a811d1d890e2cf83fc3916fe2ddc48e95460cadf8"
   },
   "arp.nemo.max_length_default": {
    "text": "16000",
@@ -1943,8 +1943,8 @@
    "value": 1.0
   },
   "arp.report_sha256": {
-   "text": "659ed072dfb6db4722d045c4a89f63ba23c04404cc08e55276353c7172e7be09",
-   "value": "659ed072dfb6db4722d045c4a89f63ba23c04404cc08e55276353c7172e7be09"
+   "text": "e1123bccbb6329a7bc29303ae49356beb9c28aba8ce04ed05d22b2d1f6850a16",
+   "value": "e1123bccbb6329a7bc29303ae49356beb9c28aba8ce04ed05d22b2d1f6850a16"
   },
   "arp.validity.act_samples": {
    "text": "2100",
@@ -1967,16 +1967,16 @@
    "value": 63
   },
   "arp.verify.claims": {
-   "text": "118",
-   "value": 118
+   "text": "163",
+   "value": 163
   },
   "arp.verify.fail": {
-   "text": "0",
-   "value": 0
+   "text": "4",
+   "value": 4
   },
   "arp.verify.pass": {
-   "text": "118",
-   "value": 118
+   "text": "159",
+   "value": 159
   },
   "citations.class.error": {
    "text": "15",
