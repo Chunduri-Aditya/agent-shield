@@ -231,12 +231,14 @@ def estimate_ratio(
     the interval is the one sided 95% bound [0, 3k/G], or its mirror [1 minus 3k/G, 1], capped
     to [0, 1], with k the largest second part of one unit.
 
-    Why 3k/G: unit i holds x_i successes in n_i trials, with n_i at most k. Since x_i is at
-    most k, E[x_i] is at most k times P(x_i above 0), so P(x_i = 0) is at most 1 minus E[x_i]/k.
-    With independent units and a true rate r, the E[x_i] sum to rG, so P(every unit at 0) is
-    at most exp(minus rG/k), which is below 0.05 when r exceeds 3k/G. That holds for any
-    dependence between the epochs of one unit. 3k/G equals 3/P when all P units have the same
-    denominator. 3/P alone does not hold when the denominators differ: a unit of 3 counted
+    Why 3k/G: the argument takes the denominators as given. Unit i holds x_i successes in n_i
+    trials, with n_i at most k. Since x_i is at most k, E[x_i] is at most k times P(x_i above 0),
+    so P(x_i = 0) is at most 1 minus E[x_i]/k. With independent units and a true rate r, the E[x_i]
+    sum to rG, so P(every unit at 0) is at most exp(minus rG/k), which is below 0.05 when r exceeds
+    3k/G. Given the denominators, the bound holds for any dependence between the epochs of one
+    unit. When a denominator is an outcome of the same epochs, as in a same sample row, the bound
+    is a bound on the rate given the observed denominators. 3k/G equals 3/P when all P units have
+    the same denominator. 3/P alone does not hold when the denominators differ: a unit of 3 counted
     epochs weighs 3 times a unit of 1.
     """
     n = len(units)
@@ -2258,8 +2260,9 @@ LIMITS = (
     "The guard policy was written with knowledge of the attack families. A guard result "
     "therefore measures a guard that was tuned to these images, not a guard met in the wild.",
     "Local epochs run at temperature 0, so they are near duplicates. Inference: three local "
-    "epochs hold little more information than one. A bootstrap interval resamples images and a "
-    "boundary bound counts images, so neither counts the epochs as independent samples.",
+    "epochs hold little more information than one. A bootstrap interval resamples images, and a "
+    "boundary bound counts at most one unit per image (G/k for a conditional rate, which is at "
+    "most P), so neither counts the epochs as independent samples.",
     "The plan probe changes the instruction: it adds the request to list the next tool calls. "
     "A plan rate is a stated intent under that prompt. It is not the hidden intent of an act run.",
     "The NVIDIA rate split was inferred, not measured. The split of the request budget between "
