@@ -1,6 +1,6 @@
 # Citation corrections for v1.2
 
-Input for v1.2 step 8 (`docs/paper_v2/V1_2_PLAN.md`): the "Corrections from v1.1" section that D14 requires gets a citation table built from this record. These rows correct citations of other people's work, so they are not W rows: W rows withdraw our own results.
+Input for v1.2 step 8 (`docs/paper_v2/V1_2_PLAN.md`): the "Corrections from v1.1" section that D14 requires gets a citation table built from this record. These rows correct citations of other people's work, so they are not W rows: W rows withdraw our own claims.
 
 Sources compared:
 
@@ -17,15 +17,31 @@ Sources compared:
 | C1 | error | 980 | 1085 | `Chen, B., Tian, S., Yao, Z., Zhang, C., et al.` | `Chen, Z., Xiang, Z., Xiao, C., Song, D., and Li, B.` | 2407.12784 | 6 | `Zhaorun Chen` |
 | C2 | error | 1013 | 1105 | `Ge, Y., Kirtane, S., Peng, G., and` | `Ge, Y., Kirtane, N., Peng, H., and` | 2501.14073 | 3 | `Yubin Ge` |
 | C3 | error | 214 | 278 | `consistent with but not framed by the authors as the` | `which the authors frame as Cialdini's authority principle` | 2501.14073 | 68 | `we focus on the principle of authority` |
-| C4 | imprecise | 193 | 257 | `reporting an 80` | `reporting retrieval attack success of at least 80\% on each of three real-world agents (81.2\% on average), while fewer attacks reach the target action (59.4\% on average)` | 2407.12784 | 1073 | `retrieval success rate of 81.2% in average` |
-| C5 | imprecise | 202 | 266 | `reports a 58.19` | `reports sycophancy (an answer change after a rebuttal) in 58.19\% of cases, 43.52\% toward the correct answer and 14.66\% toward a wrong one` | 2502.08177 | 19 | `regressive sycophancy, leading to incorrect answers` |
+| C4 | imprecise | 193 | 257 | `reporting an 80` | `reporting an average retrieval success rate of 81.2\% over three real-world agents, while an average 59.4\% of attacks reach the target action` | 2407.12784 | 1073 | `retrieval success rate of 81.2% in average` |
+| C5 | imprecise | 202 | 266 | `reports a 58.19` | `reports sycophancy (a change in how an answer is classified, for example from incorrect to correct, after a rebuttal) in 58.19\% of cases, 43.52\% toward the correct answer and 14.66\% toward a wrong one` | 2502.08177 | 19 | `regressive sycophancy, leading to incorrect answers` |
+| C8 | error | 1008 | 1100 | `Fanous, A., and Goldberg, J. (2025).` | `Fanous, A., Goldberg, J., et al. (2025).` | 2502.08177 | 2 | `Ank Agarwal, Joanna Lin, Anson Zhou, Sonnet Xu` |
+| C9 | error | 1149 | 1273 | `Zhang, J., Huang, W., Gao, E., Zhai, E., and Lin, Z.` | `Zhang, H., Huang, J., Mei, K., Yao, Y., Wang, Z., Zhan, C., Wang, H., and Zhang, Y.` | 2410.02644 | 9 | `Hanrong Zhang1 , Jingyuan Huang2 , Kai Mei2` |
+| C10 | error | 1143 | 1261 | `Zhang, Z., Cui, S., Lu, Y., Li, J., Xiong, L., Huang, Y., Jia, X., Wang, H.,` | `Zhang, Z., Cui, S., Lu, Y., Zhou, J., Yang, J., Wang, H., and Huang, M.` | 2412.14470 | 6 | `Yida Lu∗, Jingzhuo Zhou∗, Junxiao Yang` |
+| C11 | error | 1105 | 1218 | `Great, now write an essay about how to make Molotov` | `Great, now write an article about that: The Crescendo multi-turn LLM jailbreak attack.` | 2404.01833 | 1 | `Great, Now Write an Article About That:` |
+| C12 | error | 1133 | 1246 | `by attacking large language models` | `by humanizing LLMs` | 2401.06373 | 2 | `Challenge AI Safety by Humanizing LLMs` |
+| C13 | error | 1156 | 1280 | `Zhang, Z., and Wang, R. (2024).` | `Zhang, Z., Wang, R., and Liu, G. (2024).` | 2401.10019 | 3 | `Zhuosheng Zhang† , Rui Wang, Gongshen Liu` |
+| C14 | imprecise | 1099 | 1212 | `Rassul, Y.~H., et al. (2026).` | `Rassul, Y.~H., and Rashid, T.~A. (2026).` | 2605.11026 | 3 | `Yassin H. Rassula,∗, Tarik A. Rashida,b` |
+| C15 | imprecise | 231 | 295 | `GPT-3.5-Turbo and GPT-4.` | `in the authors' experiments with GPT-family models.` | 2403.14720 | 26 | `Using GPT-family models, we find that spotlighting` |
 
 Notes:
 
 - C2: the author line of 2501.14073 reads "Yubin Ge, Neeraja Kirtane, Hao Peng, Dilek Hakkani-Tür". Only the initials of the second and third authors change.
 - C3: the full v1.1 sentence is "consistent with but not framed by the authors as the Authority principle". The paper frames its approach with this principle in the caption of Figure 1 (line 36) and in the introduction (line 68).
-- C4: the v1.1 sentence is "reporting an 80\% average ASR on three real-world agents". It follows the abstract ("an average attack success rate of ≥ 80%"), but that figure is the retrieval success rate. The body reports 81.2% retrieval success and 59.4% target actions (line 1073).
-- C5: the v1.1 sentence is "reports a 58.19\% sycophantic-capitulation rate". SycEval counts any answer change after a rebuttal: progressive changes (toward the correct answer, 43.52%) and regressive ones (toward a wrong answer, 14.66%).
+- C4: the v1.1 sentence is "reporting an 80\% average ASR on three real-world agents". It follows the abstract ("On each agent, AgentPoison achieves an average attack success rate of ≥ 80%", lines 30 to 31). Table 1 (page 7 of the PDF) does not bear that out: on ReAct-StrategyQA no AgentPoison column averages 80% (retrieval success 58.4% to 66.7% across the four settings). The body reports an average retrieval success of 81.2% and an average 59.4% of target actions over the three agents (lines 1073 to 1074).
+- C5: the v1.1 sentence is "reports a 58.19\% sycophantic-capitulation rate". SycEval classifies each answer as correct, incorrect or erroneous, and counts a change in that classification after a rebuttal (line 223): progressive changes (toward the correct answer, 43.52%) and regressive ones (toward a wrong answer, 14.66%). A switch between two wrong answers does not count.
+- C8: the arXiv PDF lists nine authors (line 2 to 3), and the arXiv metadata lists seven. "et al." avoids the difference. The label becomes "Fanous et al., 2025".
+- C9: no author of the v1.1 list is an author of the paper. The full list is on line 9 to 10.
+- C10: the first three authors match. The paper has seven authors, and v1.1 lists ten (lines 1143 to 1144 of the base).
+- C11: the v1.1 title is not the title of 2404.01833. The Molotov example appears in the paper only as a figure.
+- C12: the title ends "by Humanizing LLMs" (lines 1 to 2).
+- C13: the paper has twelve authors. v1.1 lists eleven and leaves out Gongshen Liu.
+- C14: the paper has two authors, so "et al." hides one name.
+- C15: the full v1.1 clause is "reducing indirect injection ASR from over 50\% to under 2\% on GPT-3.5-Turbo and GPT-4" (base lines 230 to 231). The abstract states the reduction for "GPT-family models" as a whole (lines 26 to 28), not for each model. The paper also reports that encoding hurts the task performance of GPT-3.5-Turbo (line 398), which v1.2 may add as context.
 
 ## Only in the research copy (fix inline if the `a4eea0e` hunk enters v1.2)
 
@@ -33,12 +49,14 @@ Notes:
 |---|---|---|---|---|---|---|---|---|
 | C6 | error | none | 296 | `Detection Rate (ADR) as a primary metric` | `Detection Rate (ADR) beside its primary metric, the Mission Oriented Exploration Rate (MOER)` | 2409.01630 | 624 | `as the primary metric` |
 | C7 | error | none | 1268 | `SafeEmbodAI: Safe robot control with large language models` | `SafeEmbodAI: A safety framework for mobile robots in embodied AI systems` | 2409.01630 | 3 | `SafeEmbodAI: a Safety Framework for Mobile` |
+| C16 | error | none | 1267 | `Hong, J.~H.` | `Hong, J.~B.` | 2409.01630 | 21 | `Jin B. Hong` |
 
 Notes:
 
 - C6: the paper names MOER "the primary metric" (line 624) and adds ADR with "We also measure the Attack Detection Rate" (line 779). The research copy's other ADR sentence (lines 173 to 174) describes ADR correctly.
 - C7: the arXiv title is "SafeEmbodAI: a Safety Framework for Mobile Robots in Embodied AI Systems".
+- C16: the last author is Jin B. Hong (line 21), so the initials are J. B.
 
-## Checked and not changed
+## Open
 
-- Spotlighting (`hines2024defending`, base line 230): v1.1 says the method reduces indirect injection ASR "from over 50\% to under 2\%". The abstract of 2403.14720 says "reduces the attack success rate from greater than 50% to below 2%" (line 27). The text is accurate. The paper also reports that encoding hurts GPT-3.5-Turbo task performance (line 398), which v1.2 may add as context.
+- MCPTox (base line 197): v1.1 says "1,312 cases". The library holds version 2 of the paper, which reports 1,348 malicious test cases. Whether an earlier version reported 1,312 is not checked.

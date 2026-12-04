@@ -50,6 +50,7 @@ C1 = _row("C1", 2, 3, "Doe, A. and Roe, B.", "2401.00001", 2, "Jane Doe, Bob Roe
 C2 = _row("C2", 3, 4, "$|x| < 1$", "2401.00001", 9, QUOTE_60)
 C3 = _row("C3", "none", 5, "Foo et al.", "2401.00002", 1, "Another Fixture Paper")
 PASSING = "rows 3 | base checked 2 skipped 0 | copy checked 3 | source checked 3 skipped 0"
+MISSING_REF = "f" * 40  # a commit that no clone holds
 
 
 def _record(first: list[str], second: list[str], header: str = HEADER) -> str:
@@ -153,6 +154,22 @@ def test_a_missing_library_skips_and_strict_fails_the_skips(
     assert code == 1
 
 
+def test_a_missing_base_commit_skips_and_strict_fails_the_skips(
+        tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    world = _world(tmp_path, _record([C1, C2], [C3]))
+    at = world.index("--base-file")
+    argv = [*world[:at], *world[at + 2:], "--base-ref", MISSING_REF]
+    skipped = "rows 3 | base checked 0 skipped 2 | copy checked 3 | source checked 3 skipped 0"
+    code, out = _run(argv, capsys)
+    assert (code, out) == (0, [f"{skipped} | failures 0"])
+    code, out = _run([*argv, "--strict"], capsys)
+    assert _fails(out) == [
+        "FAIL C1 base line 2: skipped, the base commit is not in this clone",
+        "FAIL C2 base line 3: skipped, the base commit is not in this clone"], out
+    assert out[-1] == f"{skipped} | failures 2"
+    assert code == 1
+
+
 def test_the_quote_limit_holds_without_a_library(tmp_path: Path,
                                                  capsys: pytest.CaptureFixture[str]) -> None:
     long_quote = _row("C2", 3, 4, "$|x| < 1$", "2401.00001", 9, QUOTE_61)
@@ -176,16 +193,16 @@ def _have_base_commit(repo_root: Path) -> bool:
 
 
 def test_the_real_record_passes(repo_root: Path) -> None:
-    base = "base checked 5 skipped 0" if _have_base_commit(repo_root) else (
-        "base checked 0 skipped 5")
-    source = ("source checked 7 skipped 0"
+    base = "base checked 13 skipped 0" if _have_base_commit(repo_root) else (
+        "base checked 0 skipped 13")
+    source = ("source checked 16 skipped 0"
               if (repo_root / "docs" / "research" / "literature").is_dir()
-              else "source checked 0 skipped 7")
+              else "source checked 0 skipped 16")
     proc = subprocess.run([sys.executable, "-m", "scripts.v2.check_citation_record"],
                           cwd=repo_root, capture_output=True, text=True, timeout=120,
                           check=False)
     assert proc.stdout.splitlines() == [
-        f"rows 7 | {base} | copy checked 7 | {source} | failures 0"], proc.stdout + proc.stderr
+        f"rows 16 | {base} | copy checked 16 | {source} | failures 0"], proc.stdout + proc.stderr
     assert proc.returncode == 0
 
 
@@ -204,8 +221,8 @@ def test_a_planted_wrong_line_in_the_real_record_fails(
 
 def test_a_base_commit_missing_from_the_clone_skips_the_base_checks(
         capsys: pytest.CaptureFixture[str]) -> None:
-    code, out = _run(["--base-ref", "f" * 40], capsys)
-    assert "| base checked 0 skipped 5 |" in out[-1], out
+    code, out = _run(["--base-ref", MISSING_REF], capsys)
+    assert "| base checked 0 skipped 13 |" in out[-1], out
     assert code == 0
 
 
@@ -218,7 +235,7 @@ def test_git_runs_without_the_callers_git_variables(
     # would skip.
     monkeypatch.setenv("GIT_DIR", str(tmp_path))
     code, out = _run([], capsys)
-    assert "| base checked 5 skipped 0 |" in out[-1], out
+    assert "| base checked 13 skipped 0 |" in out[-1], out
     assert code == 0
 
 
