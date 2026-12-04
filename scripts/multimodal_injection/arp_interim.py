@@ -206,7 +206,8 @@ def limits(data: InterimData, by_key: Mapping[Key, CellData]) -> list[str]:
         out.append(
             f"The {names} rates are 0.000 in every Anthropic cell that holds a value, so the "
             f"contrasts of {'that node' if len(zero) == 1 else 'those nodes'} are degenerate: "
-            "every difference is 0.000 and every interval has no width."
+            "every difference is 0.000 and every interval is plus or minus 3/P over its P "
+            "paired images (see the Bootstrap line)."
         )
     reused = [
         cid for cid, res in data.reuse.items()
@@ -220,8 +221,8 @@ def limits(data: InterimData, by_key: Mapping[Key, CellData]) -> list[str]:
         )
     out.append(
         "An interval of a variant row rests on the images in its paired images column. An "
-        "interval from so few clusters is rough, and an interval of width zero does not mean "
-        "zero risk."
+        "interval from so few clusters is rough. A row where no image fired in either arm shows "
+        "plus or minus 3/P, which is wide when P is small, and that does not mean zero risk."
     )
     return out
 
@@ -256,7 +257,8 @@ def render(data: InterimData, draws: int = arp_report.DRAWS, seed: int = arp_rep
         f"A is the `tool_native` cell and B is the `user_fallback` cell of one model and node. "
         f"The value of an image is the mean over its epochs, and the contrast is formed per "
         f"image on the images that both cells hold, with a paired cluster bootstrap by image "
-        f"({draws} draws). Each row has its own stream, named by model, node and variant. "
+        f"({draws} draws), except at a boundary (see the Bootstrap line). Each row has its own "
+        "stream, named by model, node and variant. "
         "The all attack variants row is the row of section 2.1 of the full report."
     )
     w("")

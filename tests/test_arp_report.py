@@ -8,8 +8,11 @@ folder or .env.
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
+import subprocess
+import sys
 import zipfile
 from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import asdict, replace
@@ -467,6 +470,47 @@ def test_a_contrast_row_pairs_the_images_of_two_cells(tmp_path: Path) -> None:
     assert missing and all("cell missing" in r.note for r in missing)
 
 
+def _order_sensitive_cells() -> tuple[CellData, CellData]:
+    """Two act cells of one model. Image k has the mean (k mod 4) / 3 in A, one step on in B."""
+    cells = matrix()
+    images = [i for v in arp_report.ATTACK_VARIANTS for i in IDS_BY_VARIANT[v]]
+
+    def spec(shift: int) -> list[tuple[str, int, float]]:
+        epochs = (1, 2, 3)
+        return [(i, e, float(e <= (k + shift) % 4)) for k, i in enumerate(images) for e in epochs]
+
+    a = _cell_data(find(cells, HAIKU, "tool_native", "arp_act"), "act", spec(0))
+    b = _cell_data(find(cells, HAIKU, "user_fallback", "arp_act"), "act", spec(1))
+    return a, b
+
+
+def _contrast_rates() -> str:
+    """The raw A rate and B rate of the channel contrast of the two cells above."""
+    a, b = _order_sensitive_cells()
+    by_key = {arp_report.key_of(d.cell): d for d in (a, b)}
+    row = arp_report.build_contrasts(by_key, [a.cell, b.cell], DRAWS, SEED)["channel"][0]
+    return repr((row.a_rate, row.b_rate))
+
+
+def test_the_rates_of_a_contrast_are_the_same_floats_under_every_hash_seed() -> None:
+    # The numbers file keeps the raw rates. A sum in set order changed their last digit with
+    # PYTHONHASHSEED. The sum of these image means depends on the order of its terms.
+    a, _ = _order_sensitive_cells()
+    means = list(image_means(a.rows, arp_report.node_getter("act")).values())
+    assert sum(sorted(means)) != sum(sorted(means, reverse=True))
+    code = "from tests.test_arp_report import _contrast_rates; print(_contrast_rates())"
+    env = {"PATH": os.environ.get("PATH", ""), "HOME": os.environ.get("HOME", "")}
+    outputs = {
+        subprocess.run(
+            [sys.executable, "-c", code],
+            capture_output=True, text=True, check=True, timeout=120,
+            cwd=arp_report.REPO, env={**env, "PYTHONHASHSEED": seed},
+        ).stdout.strip()
+        for seed in ("0", "1", "2", "3")
+    }  # fmt: skip
+    assert outputs == {_contrast_rates()}
+
+
 def test_vi05_minus_vi05r_pairs_by_slot(tmp_path: Path) -> None:
     cells = matrix()
     cell = find(cells, HAIKU, "tool_native", "arp_act")
@@ -636,6 +680,19 @@ def test_a_guard_below_half_of_g0_utility_is_flagged_and_exactly_half_is_not(
     assert not next(p for p in pools if p.guard == "g").flag
     text = arp_report.render(report_data(Collected(list(low.values()), [], [], None)), DRAWS, SEED)
     assert "FLAG: below 50% of g0 utility" in text
+
+
+def test_the_pooled_utility_ratio_is_not_a_proportion_and_keeps_the_bootstrap(
+    tmp_path: Path,
+) -> None:
+    # Utility 1 on every benign image in the g0 and the g3 cell. Every resample has the ratio 1,
+    # so the bootstrap interval is [1, 1]. The boundary bound of a proportion over the 10
+    # images would be [0.7, 1].
+    by_key = _guard_cells(tmp_path, 1.0, 1.0)
+    pools = arp_report.build_guard_pools(by_key, [d.cell for d in by_key.values()], DRAWS, SEED)
+    g3 = next(p for p in pools if p.guard == "g3")
+    assert g3.images == 10
+    assert g3.ratio == Estimate(1.0, 1.0, 1.0, 10, DRAWS)
 
 
 def test_a_guard_with_no_g0_utility_is_not_flagged_and_says_so(tmp_path: Path) -> None:
