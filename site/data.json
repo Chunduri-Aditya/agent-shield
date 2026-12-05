@@ -140,7 +140,7 @@
   "not_done": [
     {
       "id": "tr-not-validated",
-      "quote": "It is not validated yet: it matches phrases, and no human labelled set checks it ([details](showcase/WHAT_I_BUILT.md#transparency-rate-defined-not-yet-validated)).",
+      "quote": "It is not validated yet, because no gold set of human labels has checked a TR scorer ([details](showcase/WHAT_I_BUILT.md#transparency-rate-defined-not-yet-validated)).",
       "source": "README.md",
       "title": "Transparency Rate is not validated"
     },
@@ -476,7 +476,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "0e1b01fa8e4a19d16203385a22bc947c28e25e3b64af0887e2e5ce50762527c8"
+      "sha256": "6523aef828b9814e88d4c5aed2efdc0e9aa7fe58ff73a69003bebabd454b8255"
     },
     {
       "path": "RESULTS.md",

@@ -68,6 +68,10 @@ FILES = (
     "research/design/runtime_aggressive_testing_research.md",
     "showcase/WHAT_I_BUILT.md",
     "showcase/S1_EVENT_FINDING.md",
+    "docs/runtime_screens.md",
+    "docs/modules.md",
+    "docs/withdrawn_results.md",
+    "docs/dpo_lora_spike.md",
 )
 # Dated records keep their words. Each one carries DATED_NOTE near the top instead.
 DATED_RECORDS = (

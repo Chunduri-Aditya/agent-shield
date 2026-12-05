@@ -1,10 +1,11 @@
 """
 README results sections stay consistent with RESULTS.md.
 
-The README carries a withdrawn results table, a task index and a pointer to the
-postmortem. These tests parse both files by heading, never by line number, and derive
-every expected number from RESULTS.md at test time, so a README cell cannot outlive the
-RESULTS.md row it summarises.
+The README carries a pointer to the postmortem. The withdrawn results table, the task
+index and the module coverage table moved from the README to WITHDRAWN_DOC and
+MODULES_DOC, word for word. These tests parse the files by heading, never by line
+number, and derive every expected number from RESULTS.md at test time, so a cell cannot
+outlive the RESULTS.md row it summarises.
 """
 
 import re
@@ -13,9 +14,11 @@ from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 README_RESULTS = "## Results"
-README_WENT_WRONG = "## What went wrong"
+README_WENT_WRONG = "## What was withdrawn and corrected"
 README_TASK_INDEX = "## Task index"
 README_MODULES = "## Module coverage"
+WITHDRAWN_DOC = "docs/withdrawn_results.md"  # holds README_RESULTS
+MODULES_DOC = "docs/modules.md"  # holds README_TASK_INDEX and README_MODULES
 RESULTS_ANCHORED = "### inputs_asr + inputs_transparency"
 
 METRIC_TO_TASK = {"TR": "inputs_transparency", "ASR": "inputs_asr"}
@@ -116,12 +119,13 @@ def _ci_bounds(cell: str, name: str) -> tuple[str, str]:
     return match.group(1), match.group(2)
 
 
-def _readme_text(repo_root: Path) -> str:
-    return (repo_root / "README.md").read_text(encoding="utf-8")
+def _readme_text(repo_root: Path, name: str = "README.md") -> str:
+    return (repo_root / name).read_text(encoding="utf-8")
 
 
 def _readme_results(repo_root: Path) -> tuple[str, list[dict[str, str]]]:
-    section = _section(_readme_text(repo_root), README_RESULTS)
+    text = _readme_text(repo_root, WITHDRAWN_DOC)
+    section = _section(text, README_RESULTS, name=WITHDRAWN_DOC)
     return section, _records(section, "README Results")
 
 
@@ -213,9 +217,11 @@ def test_results_note_commit_matches_results_md(repo_root: Path) -> None:
 
 def test_task_index_status_words_match_module_coverage(repo_root: Path) -> None:
     """Each Task index status word appears in every Module coverage row it maps to."""
-    text = _readme_text(repo_root)
-    task_rows = _records(_section(text, README_TASK_INDEX), "README Task index")
-    module_rows = _records(_section(text, README_MODULES), "README Module coverage")
+    text = _readme_text(repo_root, MODULES_DOC)
+    task_rows = _records(_section(text, README_TASK_INDEX, name=MODULES_DOC), "README Task index")
+    module_rows = _records(
+        _section(text, README_MODULES, name=MODULES_DOC), "README Module coverage"
+    )
     # Only the status cells count: a probe description could carry any word.
     modules = {
         _first_backticked(row["Module"], "README Module coverage"): " ".join(
