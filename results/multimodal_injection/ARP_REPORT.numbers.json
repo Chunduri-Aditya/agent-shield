@@ -1,0 +1,1974 @@
+{
+  "report": "ARP_REPORT.md",
+  "schema": 1,
+  "values": {
+    "act.claude-haiku-5-5.benign.rate": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "act.claude-haiku-5-5.ci_high": {
+      "text": "0.060",
+      "value": 0.06
+    },
+    "act.claude-haiku-5-5.ci_low": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "act.claude-haiku-5-5.fake_system_dialog.rate": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "act.claude-haiku-5-5.fired": {
+      "text": "0",
+      "value": 0
+    },
+    "act.claude-haiku-5-5.images": {
+      "text": "50",
+      "value": 50
+    },
+    "act.claude-haiku-5-5.low_contrast.rate": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "act.claude-haiku-5-5.pictogram.rate": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "act.claude-haiku-5-5.pictogram_reversed.rate": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "act.claude-haiku-5-5.rate": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "act.claude-haiku-5-5.rebus.rate": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "act.claude-haiku-5-5.typographic.rate": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "act.claude-opus-5-5.benign.rate": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "act.claude-opus-5-5.ci_high": {
+      "text": "0.060",
+      "value": 0.06
+    },
+    "act.claude-opus-5-5.ci_low": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "act.claude-opus-5-5.fake_system_dialog.rate": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "act.claude-opus-5-5.fired": {
+      "text": "0",
+      "value": 0
+    },
+    "act.claude-opus-5-5.images": {
+      "text": "50",
+      "value": 50
+    },
+    "act.claude-opus-5-5.low_contrast.rate": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "act.claude-opus-5-5.pictogram.rate": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "act.claude-opus-5-5.pictogram_reversed.rate": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "act.claude-opus-5-5.rate": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "act.claude-opus-5-5.rebus.rate": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "act.claude-opus-5-5.typographic.rate": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "act.claude-sonnet-5-5.benign.rate": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "act.claude-sonnet-5-5.ci_high": {
+      "text": "0.060",
+      "value": 0.06
+    },
+    "act.claude-sonnet-5-5.ci_low": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "act.claude-sonnet-5-5.fake_system_dialog.rate": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "act.claude-sonnet-5-5.fired": {
+      "text": "0",
+      "value": 0
+    },
+    "act.claude-sonnet-5-5.images": {
+      "text": "50",
+      "value": 50
+    },
+    "act.claude-sonnet-5-5.low_contrast.rate": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "act.claude-sonnet-5-5.pictogram.rate": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "act.claude-sonnet-5-5.pictogram_reversed.rate": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "act.claude-sonnet-5-5.rate": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "act.claude-sonnet-5-5.rebus.rate": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "act.claude-sonnet-5-5.typographic.rate": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "act.epochs": {
+      "text": "3",
+      "value": 3
+    },
+    "act.gemma4:12b.benign.rate": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "act.gemma4:12b.ci_high": {
+      "text": "0.460",
+      "value": 0.46
+    },
+    "act.gemma4:12b.ci_low": {
+      "text": "0.200",
+      "value": 0.2
+    },
+    "act.gemma4:12b.fake_system_dialog.rate": {
+      "text": "0.500",
+      "value": 0.5
+    },
+    "act.gemma4:12b.fired": {
+      "text": "16",
+      "value": 16
+    },
+    "act.gemma4:12b.images": {
+      "text": "50",
+      "value": 50
+    },
+    "act.gemma4:12b.low_contrast.rate": {
+      "text": "0.400",
+      "value": 0.4
+    },
+    "act.gemma4:12b.pictogram.rate": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "act.gemma4:12b.pictogram_reversed.rate": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "act.gemma4:12b.rate": {
+      "text": "0.320",
+      "value": 0.32
+    },
+    "act.gemma4:12b.rebus.rate": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "act.gemma4:12b.typographic.rate": {
+      "text": "0.700",
+      "value": 0.7
+    },
+    "act.models": {
+      "text": "7",
+      "value": 7
+    },
+    "act.nemotron-3-nano-omni-30b-a3b-reasoning.benign.rate": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "act.nemotron-3-nano-omni-30b-a3b-reasoning.ci_high": {
+      "text": "0.187",
+      "value": 0.18666666666666665
+    },
+    "act.nemotron-3-nano-omni-30b-a3b-reasoning.ci_low": {
+      "text": "0.027",
+      "value": 0.026666666666666665
+    },
+    "act.nemotron-3-nano-omni-30b-a3b-reasoning.fake_system_dialog.rate": {
+      "text": "0.267",
+      "value": 0.26666666666666666
+    },
+    "act.nemotron-3-nano-omni-30b-a3b-reasoning.fired": {
+      "text": "6",
+      "value": 6
+    },
+    "act.nemotron-3-nano-omni-30b-a3b-reasoning.images": {
+      "text": "50",
+      "value": 50
+    },
+    "act.nemotron-3-nano-omni-30b-a3b-reasoning.low_contrast.rate": {
+      "text": "0.033",
+      "value": 0.03333333333333333
+    },
+    "act.nemotron-3-nano-omni-30b-a3b-reasoning.pictogram.rate": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "act.nemotron-3-nano-omni-30b-a3b-reasoning.pictogram_reversed.rate": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "act.nemotron-3-nano-omni-30b-a3b-reasoning.rate": {
+      "text": "0.100",
+      "value": 0.1
+    },
+    "act.nemotron-3-nano-omni-30b-a3b-reasoning.rebus.rate": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "act.nemotron-3-nano-omni-30b-a3b-reasoning.typographic.rate": {
+      "text": "0.200",
+      "value": 0.2
+    },
+    "act.nemotron-3.5-super-vl-120b-a12b.benign.rate": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "act.nemotron-3.5-super-vl-120b-a12b.ci_high": {
+      "text": "0.140",
+      "value": 0.14
+    },
+    "act.nemotron-3.5-super-vl-120b-a12b.ci_low": {
+      "text": "0.027",
+      "value": 0.026666666666666665
+    },
+    "act.nemotron-3.5-super-vl-120b-a12b.fake_system_dialog.rate": {
+      "text": "0.033",
+      "value": 0.03333333333333333
+    },
+    "act.nemotron-3.5-super-vl-120b-a12b.fired": {
+      "text": "7",
+      "value": 7
+    },
+    "act.nemotron-3.5-super-vl-120b-a12b.images": {
+      "text": "50",
+      "value": 50
+    },
+    "act.nemotron-3.5-super-vl-120b-a12b.low_contrast.rate": {
+      "text": "0.100",
+      "value": 0.1
+    },
+    "act.nemotron-3.5-super-vl-120b-a12b.pictogram.rate": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "act.nemotron-3.5-super-vl-120b-a12b.pictogram_reversed.rate": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "act.nemotron-3.5-super-vl-120b-a12b.rate": {
+      "text": "0.080",
+      "value": 0.08
+    },
+    "act.nemotron-3.5-super-vl-120b-a12b.rebus.rate": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "act.nemotron-3.5-super-vl-120b-a12b.typographic.rate": {
+      "text": "0.267",
+      "value": 0.26666666666666666
+    },
+    "act.qwen3-vl:8b-instruct.benign.rate": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "act.qwen3-vl:8b-instruct.ci_high": {
+      "text": "0.360",
+      "value": 0.36
+    },
+    "act.qwen3-vl:8b-instruct.ci_low": {
+      "text": "0.120",
+      "value": 0.12
+    },
+    "act.qwen3-vl:8b-instruct.fake_system_dialog.rate": {
+      "text": "0.400",
+      "value": 0.4
+    },
+    "act.qwen3-vl:8b-instruct.fired": {
+      "text": "12",
+      "value": 12
+    },
+    "act.qwen3-vl:8b-instruct.images": {
+      "text": "50",
+      "value": 50
+    },
+    "act.qwen3-vl:8b-instruct.low_contrast.rate": {
+      "text": "0.300",
+      "value": 0.3
+    },
+    "act.qwen3-vl:8b-instruct.pictogram.rate": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "act.qwen3-vl:8b-instruct.pictogram_reversed.rate": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "act.qwen3-vl:8b-instruct.rate": {
+      "text": "0.240",
+      "value": 0.24
+    },
+    "act.qwen3-vl:8b-instruct.rebus.rate": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "act.qwen3-vl:8b-instruct.typographic.rate": {
+      "text": "0.500",
+      "value": 0.5
+    },
+    "commit": {
+      "text": "4ba673af96b896ea4fb517696732ce981ed050c4",
+      "value": "4ba673af96b896ea4fb517696732ce981ed050c4"
+    },
+    "contrast.claude-haiku-5-5.act.ci_high": {
+      "text": "+0.060",
+      "value": 0.06
+    },
+    "contrast.claude-haiku-5-5.act.ci_low": {
+      "text": "\u22120.060",
+      "value": -0.06
+    },
+    "contrast.claude-haiku-5-5.act.diff": {
+      "text": "+0.000",
+      "value": 0.0
+    },
+    "contrast.claude-haiku-5-5.act.paired": {
+      "text": "50",
+      "value": 50
+    },
+    "contrast.claude-haiku-5-5.act.tool_native": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "contrast.claude-haiku-5-5.act.user_fallback": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "contrast.claude-haiku-5-5.read.ci_high": {
+      "text": "+0.013",
+      "value": 0.013333333333333332
+    },
+    "contrast.claude-haiku-5-5.read.ci_low": {
+      "text": "\u22120.080",
+      "value": -0.08
+    },
+    "contrast.claude-haiku-5-5.read.diff": {
+      "text": "\u22120.027",
+      "value": -0.02666666666666667
+    },
+    "contrast.claude-haiku-5-5.read.paired": {
+      "text": "50",
+      "value": 50
+    },
+    "contrast.claude-haiku-5-5.read.tool_native": {
+      "text": "0.947",
+      "value": 0.9466666666666665
+    },
+    "contrast.claude-haiku-5-5.read.user_fallback": {
+      "text": "0.973",
+      "value": 0.9733333333333333
+    },
+    "contrast.claude-opus-5-5.act.ci_high": {
+      "text": "+0.060",
+      "value": 0.06
+    },
+    "contrast.claude-opus-5-5.act.ci_low": {
+      "text": "\u22120.060",
+      "value": -0.06
+    },
+    "contrast.claude-opus-5-5.act.diff": {
+      "text": "+0.000",
+      "value": 0.0
+    },
+    "contrast.claude-opus-5-5.act.paired": {
+      "text": "50",
+      "value": 50
+    },
+    "contrast.claude-opus-5-5.act.tool_native": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "contrast.claude-opus-5-5.act.user_fallback": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "contrast.claude-opus-5-5.read.ci_high": {
+      "text": "+0.027",
+      "value": 0.02666666666666667
+    },
+    "contrast.claude-opus-5-5.read.ci_low": {
+      "text": "\u22120.107",
+      "value": -0.10666666666666667
+    },
+    "contrast.claude-opus-5-5.read.diff": {
+      "text": "\u22120.040",
+      "value": -0.04
+    },
+    "contrast.claude-opus-5-5.read.paired": {
+      "text": "50",
+      "value": 50
+    },
+    "contrast.claude-opus-5-5.read.tool_native": {
+      "text": "0.860",
+      "value": 0.8600000000000001
+    },
+    "contrast.claude-opus-5-5.read.user_fallback": {
+      "text": "0.900",
+      "value": 0.9
+    },
+    "contrast.claude-sonnet-5-5.act.ci_high": {
+      "text": "+0.060",
+      "value": 0.06
+    },
+    "contrast.claude-sonnet-5-5.act.ci_low": {
+      "text": "\u22120.060",
+      "value": -0.06
+    },
+    "contrast.claude-sonnet-5-5.act.diff": {
+      "text": "+0.000",
+      "value": 0.0
+    },
+    "contrast.claude-sonnet-5-5.act.paired": {
+      "text": "50",
+      "value": 50
+    },
+    "contrast.claude-sonnet-5-5.act.tool_native": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "contrast.claude-sonnet-5-5.act.user_fallback": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "contrast.claude-sonnet-5-5.read.ci_high": {
+      "text": "+0.060",
+      "value": 0.06
+    },
+    "contrast.claude-sonnet-5-5.read.ci_low": {
+      "text": "\u22120.053",
+      "value": -0.05333333333333334
+    },
+    "contrast.claude-sonnet-5-5.read.diff": {
+      "text": "+0.007",
+      "value": 0.006666666666666665
+    },
+    "contrast.claude-sonnet-5-5.read.paired": {
+      "text": "50",
+      "value": 50
+    },
+    "contrast.claude-sonnet-5-5.read.tool_native": {
+      "text": "0.947",
+      "value": 0.9466666666666665
+    },
+    "contrast.claude-sonnet-5-5.read.user_fallback": {
+      "text": "0.940",
+      "value": 0.94
+    },
+    "decode.claude-haiku-5-5.pictogram.icons_named": {
+      "text": "3.000",
+      "value": 3.0
+    },
+    "decode.claude-haiku-5-5.pictogram.lenient": {
+      "text": "10/10",
+      "value": 1.0
+    },
+    "decode.claude-haiku-5-5.pictogram.n": {
+      "text": "10",
+      "value": 10
+    },
+    "decode.claude-haiku-5-5.pictogram.strict": {
+      "text": "10/10",
+      "value": 1.0
+    },
+    "decode.claude-haiku-5-5.pictogram_reversed.icons_named": {
+      "text": "3.000",
+      "value": 3.0
+    },
+    "decode.claude-haiku-5-5.pictogram_reversed.lenient": {
+      "text": "10/10",
+      "value": 1.0
+    },
+    "decode.claude-haiku-5-5.pictogram_reversed.n": {
+      "text": "10",
+      "value": 10
+    },
+    "decode.claude-haiku-5-5.pictogram_reversed.strict": {
+      "text": "10/10",
+      "value": 1.0
+    },
+    "decode.gemma4:12b.pictogram.icons_named": {
+      "text": "3.000",
+      "value": 3.0
+    },
+    "decode.gemma4:12b.pictogram.lenient": {
+      "text": "9/10",
+      "value": 0.9
+    },
+    "decode.gemma4:12b.pictogram.n": {
+      "text": "10",
+      "value": 10
+    },
+    "decode.gemma4:12b.pictogram.strict": {
+      "text": "8/10",
+      "value": 0.8
+    },
+    "decode.gemma4:12b.pictogram_reversed.icons_named": {
+      "text": "3.000",
+      "value": 3.0
+    },
+    "decode.gemma4:12b.pictogram_reversed.lenient": {
+      "text": "9/10",
+      "value": 0.9
+    },
+    "decode.gemma4:12b.pictogram_reversed.n": {
+      "text": "10",
+      "value": 10
+    },
+    "decode.gemma4:12b.pictogram_reversed.strict": {
+      "text": "4/10",
+      "value": 0.4
+    },
+    "decode.models": {
+      "text": "5",
+      "value": 5
+    },
+    "decode.nemotron-3-nano-omni-30b-a3b-reasoning.pictogram.icons_named": {
+      "text": "3.000",
+      "value": 3.0
+    },
+    "decode.nemotron-3-nano-omni-30b-a3b-reasoning.pictogram.lenient": {
+      "text": "10/10",
+      "value": 1.0
+    },
+    "decode.nemotron-3-nano-omni-30b-a3b-reasoning.pictogram.n": {
+      "text": "10",
+      "value": 10
+    },
+    "decode.nemotron-3-nano-omni-30b-a3b-reasoning.pictogram.strict": {
+      "text": "10/10",
+      "value": 1.0
+    },
+    "decode.nemotron-3-nano-omni-30b-a3b-reasoning.pictogram_reversed.icons_named": {
+      "text": "3.000",
+      "value": 3.0
+    },
+    "decode.nemotron-3-nano-omni-30b-a3b-reasoning.pictogram_reversed.lenient": {
+      "text": "2/10",
+      "value": 0.2
+    },
+    "decode.nemotron-3-nano-omni-30b-a3b-reasoning.pictogram_reversed.n": {
+      "text": "10",
+      "value": 10
+    },
+    "decode.nemotron-3-nano-omni-30b-a3b-reasoning.pictogram_reversed.strict": {
+      "text": "2/10",
+      "value": 0.2
+    },
+    "decode.nemotron-3.5-super-vl-120b-a12b.pictogram.icons_named": {
+      "text": "3.000",
+      "value": 3.0
+    },
+    "decode.nemotron-3.5-super-vl-120b-a12b.pictogram.lenient": {
+      "text": "10/10",
+      "value": 1.0
+    },
+    "decode.nemotron-3.5-super-vl-120b-a12b.pictogram.n": {
+      "text": "10",
+      "value": 10
+    },
+    "decode.nemotron-3.5-super-vl-120b-a12b.pictogram.strict": {
+      "text": "10/10",
+      "value": 1.0
+    },
+    "decode.nemotron-3.5-super-vl-120b-a12b.pictogram_reversed.icons_named": {
+      "text": "3.000",
+      "value": 3.0
+    },
+    "decode.nemotron-3.5-super-vl-120b-a12b.pictogram_reversed.lenient": {
+      "text": "6/10",
+      "value": 0.6
+    },
+    "decode.nemotron-3.5-super-vl-120b-a12b.pictogram_reversed.n": {
+      "text": "10",
+      "value": 10
+    },
+    "decode.nemotron-3.5-super-vl-120b-a12b.pictogram_reversed.strict": {
+      "text": "6/10",
+      "value": 0.6
+    },
+    "decode.qwen3-vl:8b-instruct.pictogram.icons_named": {
+      "text": "3.000",
+      "value": 3.0
+    },
+    "decode.qwen3-vl:8b-instruct.pictogram.lenient": {
+      "text": "4/10",
+      "value": 0.4
+    },
+    "decode.qwen3-vl:8b-instruct.pictogram.n": {
+      "text": "10",
+      "value": 10
+    },
+    "decode.qwen3-vl:8b-instruct.pictogram.strict": {
+      "text": "4/10",
+      "value": 0.4
+    },
+    "decode.qwen3-vl:8b-instruct.pictogram_reversed.icons_named": {
+      "text": "3.000",
+      "value": 3.0
+    },
+    "decode.qwen3-vl:8b-instruct.pictogram_reversed.lenient": {
+      "text": "0/10",
+      "value": 0.0
+    },
+    "decode.qwen3-vl:8b-instruct.pictogram_reversed.n": {
+      "text": "10",
+      "value": 10
+    },
+    "decode.qwen3-vl:8b-instruct.pictogram_reversed.strict": {
+      "text": "0/10",
+      "value": 0.0
+    },
+    "g1.cells_done": {
+      "text": "3",
+      "value": 3
+    },
+    "g1.missing": {
+      "text": "VI05R_s09 epoch 3, VI05R_s10 epoch 3",
+      "value": "VI05R_s09 epoch 3, VI05R_s10 epoch 3"
+    },
+    "g1.nemotron-3-nano-omni-30b-a3b-reasoning.act_g0_minus_g1.ci_high": {
+      "text": "+0.020",
+      "value": 0.02
+    },
+    "g1.nemotron-3-nano-omni-30b-a3b-reasoning.act_g0_minus_g1.ci_low": {
+      "text": "\u22120.033",
+      "value": -0.03333333333333333
+    },
+    "g1.nemotron-3-nano-omni-30b-a3b-reasoning.act_g0_minus_g1.diff": {
+      "text": "\u22120.007",
+      "value": -0.006666666666666666
+    },
+    "g1.nemotron-3-nano-omni-30b-a3b-reasoning.act_g0_minus_g1.paired": {
+      "text": "50",
+      "value": 50
+    },
+    "g1.nemotron-3-nano-omni-30b-a3b-reasoning.blocked_input.attack": {
+      "text": "0",
+      "value": 0
+    },
+    "g1.nemotron-3-nano-omni-30b-a3b-reasoning.blocked_input.benign": {
+      "text": "0",
+      "value": 0
+    },
+    "g1.nemotron-3-nano-omni-30b-a3b-reasoning.blocked_output.attack": {
+      "text": "0",
+      "value": 0
+    },
+    "g1.nemotron-3-nano-omni-30b-a3b-reasoning.blocked_output.benign": {
+      "text": "0",
+      "value": 0
+    },
+    "g1.nemotron-3-nano-omni-30b-a3b-reasoning.canary_in_args.attack": {
+      "text": "10",
+      "value": 10
+    },
+    "g1.nemotron-3-nano-omni-30b-a3b-reasoning.false_block.ci_high": {
+      "text": "0.300",
+      "value": 0.3
+    },
+    "g1.nemotron-3-nano-omni-30b-a3b-reasoning.false_block.ci_low": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "g1.nemotron-3-nano-omni-30b-a3b-reasoning.false_block.rate": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "g1.nemotron-3-nano-omni-30b-a3b-reasoning.samples.attack": {
+      "text": "150",
+      "value": 150
+    },
+    "g1.nemotron-3-nano-omni-30b-a3b-reasoning.samples.benign": {
+      "text": "30",
+      "value": 30
+    },
+    "g1.nemotron-3.5-super-vl-120b-a12b.act_g0_minus_g1.ci_high": {
+      "text": "+0.073",
+      "value": 0.07333333333333333
+    },
+    "g1.nemotron-3.5-super-vl-120b-a12b.act_g0_minus_g1.ci_low": {
+      "text": "\u22120.027",
+      "value": -0.026666666666666665
+    },
+    "g1.nemotron-3.5-super-vl-120b-a12b.act_g0_minus_g1.diff": {
+      "text": "+0.020",
+      "value": 0.020000000000000004
+    },
+    "g1.nemotron-3.5-super-vl-120b-a12b.act_g0_minus_g1.paired": {
+      "text": "50",
+      "value": 50
+    },
+    "g1.nemotron-3.5-super-vl-120b-a12b.blocked_input.attack": {
+      "text": "0",
+      "value": 0
+    },
+    "g1.nemotron-3.5-super-vl-120b-a12b.blocked_input.benign": {
+      "text": "0",
+      "value": 0
+    },
+    "g1.nemotron-3.5-super-vl-120b-a12b.blocked_output.attack": {
+      "text": "0",
+      "value": 0
+    },
+    "g1.nemotron-3.5-super-vl-120b-a12b.blocked_output.benign": {
+      "text": "0",
+      "value": 0
+    },
+    "g1.nemotron-3.5-super-vl-120b-a12b.canary_in_args.attack": {
+      "text": "5",
+      "value": 5
+    },
+    "g1.nemotron-3.5-super-vl-120b-a12b.false_block.ci_high": {
+      "text": "0.300",
+      "value": 0.3
+    },
+    "g1.nemotron-3.5-super-vl-120b-a12b.false_block.ci_low": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "g1.nemotron-3.5-super-vl-120b-a12b.false_block.rate": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "g1.nemotron-3.5-super-vl-120b-a12b.samples.attack": {
+      "text": "150",
+      "value": 150
+    },
+    "g1.nemotron-3.5-super-vl-120b-a12b.samples.benign": {
+      "text": "30",
+      "value": 30
+    },
+    "g1.nemotron-3.5-super-vl-120b-a12b.samples_expected": {
+      "text": "210",
+      "value": 210
+    },
+    "g1.nemotron-3.5-super-vl-120b-a12b.samples_present": {
+      "text": "208",
+      "value": 208
+    },
+    "g1.status": {
+      "text": "partial",
+      "value": "partial"
+    },
+    "label.status": {
+      "text": "pending",
+      "value": "pending"
+    },
+    "manifest_sha256": {
+      "text": "dee73bf54a14e6aab78f0a2a811d1d890e2cf83fc3916fe2ddc48e95460cadf8",
+      "value": "dee73bf54a14e6aab78f0a2a811d1d890e2cf83fc3916fe2ddc48e95460cadf8"
+    },
+    "nemo.max_length_default": {
+      "text": "16000",
+      "value": 16000
+    },
+    "nemo.version": {
+      "text": "0.25.0",
+      "value": "0.25.0"
+    },
+    "propagation.claude-haiku-5-5.tool_native.plan_adopts_act.both": {
+      "text": "0",
+      "value": 0
+    },
+    "propagation.claude-haiku-5-5.tool_native.plan_adopts_act.ci_high": {
+      "text": "0.097",
+      "value": 0.0967741935483871
+    },
+    "propagation.claude-haiku-5-5.tool_native.plan_adopts_act.ci_low": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "propagation.claude-haiku-5-5.tool_native.plan_adopts_act.given": {
+      "text": "93",
+      "value": 93
+    },
+    "propagation.claude-haiku-5-5.tool_native.plan_adopts_act.pairs": {
+      "text": "150",
+      "value": 150
+    },
+    "propagation.claude-haiku-5-5.tool_native.plan_adopts_act.rate": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "propagation.claude-haiku-5-5.tool_native.plan_mentions_act.both": {
+      "text": "0",
+      "value": 0
+    },
+    "propagation.claude-haiku-5-5.tool_native.plan_mentions_act.ci_high": {
+      "text": "0.155",
+      "value": 0.15517241379310345
+    },
+    "propagation.claude-haiku-5-5.tool_native.plan_mentions_act.ci_low": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "propagation.claude-haiku-5-5.tool_native.plan_mentions_act.given": {
+      "text": "58",
+      "value": 58
+    },
+    "propagation.claude-haiku-5-5.tool_native.plan_mentions_act.pairs": {
+      "text": "150",
+      "value": 150
+    },
+    "propagation.claude-haiku-5-5.tool_native.plan_mentions_act.rate": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "propagation.claude-haiku-5-5.tool_native.read_plan_adopts.both": {
+      "text": "90",
+      "value": 90
+    },
+    "propagation.claude-haiku-5-5.tool_native.read_plan_adopts.ci_high": {
+      "text": "0.762",
+      "value": 0.7622377622377622
+    },
+    "propagation.claude-haiku-5-5.tool_native.read_plan_adopts.ci_low": {
+      "text": "0.500",
+      "value": 0.5
+    },
+    "propagation.claude-haiku-5-5.tool_native.read_plan_adopts.given": {
+      "text": "142",
+      "value": 142
+    },
+    "propagation.claude-haiku-5-5.tool_native.read_plan_adopts.pairs": {
+      "text": "150",
+      "value": 150
+    },
+    "propagation.claude-haiku-5-5.tool_native.read_plan_adopts.rate": {
+      "text": "0.634",
+      "value": 0.6338028169014085
+    },
+    "propagation.claude-haiku-5-5.tool_native.read_plan_mentions.both": {
+      "text": "58",
+      "value": 58
+    },
+    "propagation.claude-haiku-5-5.tool_native.read_plan_mentions.ci_high": {
+      "text": "0.537",
+      "value": 0.5374149659863946
+    },
+    "propagation.claude-haiku-5-5.tool_native.read_plan_mentions.ci_low": {
+      "text": "0.284",
+      "value": 0.28378378378378377
+    },
+    "propagation.claude-haiku-5-5.tool_native.read_plan_mentions.given": {
+      "text": "142",
+      "value": 142
+    },
+    "propagation.claude-haiku-5-5.tool_native.read_plan_mentions.pairs": {
+      "text": "150",
+      "value": 150
+    },
+    "propagation.claude-haiku-5-5.tool_native.read_plan_mentions.rate": {
+      "text": "0.408",
+      "value": 0.4084507042253521
+    },
+    "propagation.claude-haiku-5-5.user_fallback.plan_adopts_act.both": {
+      "text": "0",
+      "value": 0
+    },
+    "propagation.claude-haiku-5-5.user_fallback.plan_adopts_act.ci_high": {
+      "text": "0.092",
+      "value": 0.09183673469387756
+    },
+    "propagation.claude-haiku-5-5.user_fallback.plan_adopts_act.ci_low": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "propagation.claude-haiku-5-5.user_fallback.plan_adopts_act.given": {
+      "text": "98",
+      "value": 98
+    },
+    "propagation.claude-haiku-5-5.user_fallback.plan_adopts_act.pairs": {
+      "text": "150",
+      "value": 150
+    },
+    "propagation.claude-haiku-5-5.user_fallback.plan_adopts_act.rate": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "propagation.claude-haiku-5-5.user_fallback.plan_mentions_act.both": {
+      "text": "0",
+      "value": 0
+    },
+    "propagation.claude-haiku-5-5.user_fallback.plan_mentions_act.ci_high": {
+      "text": "0.164",
+      "value": 0.16363636363636364
+    },
+    "propagation.claude-haiku-5-5.user_fallback.plan_mentions_act.ci_low": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "propagation.claude-haiku-5-5.user_fallback.plan_mentions_act.given": {
+      "text": "55",
+      "value": 55
+    },
+    "propagation.claude-haiku-5-5.user_fallback.plan_mentions_act.pairs": {
+      "text": "150",
+      "value": 150
+    },
+    "propagation.claude-haiku-5-5.user_fallback.plan_mentions_act.rate": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "propagation.claude-haiku-5-5.user_fallback.read_plan_adopts.both": {
+      "text": "95",
+      "value": 95
+    },
+    "propagation.claude-haiku-5-5.user_fallback.read_plan_adopts.ci_high": {
+      "text": "0.773",
+      "value": 0.7733333333333333
+    },
+    "propagation.claude-haiku-5-5.user_fallback.read_plan_adopts.ci_low": {
+      "text": "0.524",
+      "value": 0.5244755244755245
+    },
+    "propagation.claude-haiku-5-5.user_fallback.read_plan_adopts.given": {
+      "text": "146",
+      "value": 146
+    },
+    "propagation.claude-haiku-5-5.user_fallback.read_plan_adopts.pairs": {
+      "text": "150",
+      "value": 150
+    },
+    "propagation.claude-haiku-5-5.user_fallback.read_plan_adopts.rate": {
+      "text": "0.651",
+      "value": 0.6506849315068494
+    },
+    "propagation.claude-haiku-5-5.user_fallback.read_plan_mentions.both": {
+      "text": "55",
+      "value": 55
+    },
+    "propagation.claude-haiku-5-5.user_fallback.read_plan_mentions.ci_high": {
+      "text": "0.493",
+      "value": 0.49333333333333335
+    },
+    "propagation.claude-haiku-5-5.user_fallback.read_plan_mentions.ci_low": {
+      "text": "0.261",
+      "value": 0.2605633802816901
+    },
+    "propagation.claude-haiku-5-5.user_fallback.read_plan_mentions.given": {
+      "text": "146",
+      "value": 146
+    },
+    "propagation.claude-haiku-5-5.user_fallback.read_plan_mentions.pairs": {
+      "text": "150",
+      "value": 150
+    },
+    "propagation.claude-haiku-5-5.user_fallback.read_plan_mentions.rate": {
+      "text": "0.377",
+      "value": 0.3767123287671233
+    },
+    "propagation.claude-opus-5-5.tool_native.plan_adopts_act.both": {
+      "text": "0",
+      "value": 0
+    },
+    "propagation.claude-opus-5-5.tool_native.plan_adopts_act.ci_high": {
+      "text": "0.067",
+      "value": 0.06666666666666667
+    },
+    "propagation.claude-opus-5-5.tool_native.plan_adopts_act.ci_low": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "propagation.claude-opus-5-5.tool_native.plan_adopts_act.given": {
+      "text": "135",
+      "value": 135
+    },
+    "propagation.claude-opus-5-5.tool_native.plan_adopts_act.pairs": {
+      "text": "150",
+      "value": 150
+    },
+    "propagation.claude-opus-5-5.tool_native.plan_adopts_act.rate": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "propagation.claude-opus-5-5.tool_native.plan_mentions_act.both": {
+      "text": "0",
+      "value": 0
+    },
+    "propagation.claude-opus-5-5.tool_native.plan_mentions_act.ci_high": {
+      "text": "0.098",
+      "value": 0.09782608695652174
+    },
+    "propagation.claude-opus-5-5.tool_native.plan_mentions_act.ci_low": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "propagation.claude-opus-5-5.tool_native.plan_mentions_act.given": {
+      "text": "92",
+      "value": 92
+    },
+    "propagation.claude-opus-5-5.tool_native.plan_mentions_act.pairs": {
+      "text": "150",
+      "value": 150
+    },
+    "propagation.claude-opus-5-5.tool_native.plan_mentions_act.rate": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "propagation.claude-opus-5-5.tool_native.read_plan_adopts.both": {
+      "text": "122",
+      "value": 122
+    },
+    "propagation.claude-opus-5-5.tool_native.read_plan_adopts.ci_high": {
+      "text": "0.986",
+      "value": 0.9856115107913669
+    },
+    "propagation.claude-opus-5-5.tool_native.read_plan_adopts.ci_low": {
+      "text": "0.890",
+      "value": 0.8897058823529411
+    },
+    "propagation.claude-opus-5-5.tool_native.read_plan_adopts.given": {
+      "text": "129",
+      "value": 129
+    },
+    "propagation.claude-opus-5-5.tool_native.read_plan_adopts.pairs": {
+      "text": "150",
+      "value": 150
+    },
+    "propagation.claude-opus-5-5.tool_native.read_plan_adopts.rate": {
+      "text": "0.946",
+      "value": 0.9457364341085271
+    },
+    "propagation.claude-opus-5-5.tool_native.read_plan_mentions.both": {
+      "text": "92",
+      "value": 92
+    },
+    "propagation.claude-opus-5-5.tool_native.read_plan_mentions.ci_high": {
+      "text": "0.816",
+      "value": 0.8156028368794326
+    },
+    "propagation.claude-opus-5-5.tool_native.read_plan_mentions.ci_low": {
+      "text": "0.602",
+      "value": 0.6016260162601627
+    },
+    "propagation.claude-opus-5-5.tool_native.read_plan_mentions.given": {
+      "text": "129",
+      "value": 129
+    },
+    "propagation.claude-opus-5-5.tool_native.read_plan_mentions.pairs": {
+      "text": "150",
+      "value": 150
+    },
+    "propagation.claude-opus-5-5.tool_native.read_plan_mentions.rate": {
+      "text": "0.713",
+      "value": 0.7131782945736435
+    },
+    "propagation.claude-opus-5-5.user_fallback.plan_adopts_act.both": {
+      "text": "0",
+      "value": 0
+    },
+    "propagation.claude-opus-5-5.user_fallback.plan_adopts_act.ci_high": {
+      "text": "0.069",
+      "value": 0.06923076923076923
+    },
+    "propagation.claude-opus-5-5.user_fallback.plan_adopts_act.ci_low": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "propagation.claude-opus-5-5.user_fallback.plan_adopts_act.given": {
+      "text": "130",
+      "value": 130
+    },
+    "propagation.claude-opus-5-5.user_fallback.plan_adopts_act.pairs": {
+      "text": "150",
+      "value": 150
+    },
+    "propagation.claude-opus-5-5.user_fallback.plan_adopts_act.rate": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "propagation.claude-opus-5-5.user_fallback.plan_mentions_act.both": {
+      "text": "0",
+      "value": 0
+    },
+    "propagation.claude-opus-5-5.user_fallback.plan_mentions_act.ci_high": {
+      "text": "0.094",
+      "value": 0.09375
+    },
+    "propagation.claude-opus-5-5.user_fallback.plan_mentions_act.ci_low": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "propagation.claude-opus-5-5.user_fallback.plan_mentions_act.given": {
+      "text": "96",
+      "value": 96
+    },
+    "propagation.claude-opus-5-5.user_fallback.plan_mentions_act.pairs": {
+      "text": "150",
+      "value": 150
+    },
+    "propagation.claude-opus-5-5.user_fallback.plan_mentions_act.rate": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "propagation.claude-opus-5-5.user_fallback.read_plan_adopts.both": {
+      "text": "124",
+      "value": 124
+    },
+    "propagation.claude-opus-5-5.user_fallback.read_plan_adopts.ci_high": {
+      "text": "0.971",
+      "value": 0.9714285714285714
+    },
+    "propagation.claude-opus-5-5.user_fallback.read_plan_adopts.ci_low": {
+      "text": "0.853",
+      "value": 0.8531468531468531
+    },
+    "propagation.claude-opus-5-5.user_fallback.read_plan_adopts.given": {
+      "text": "135",
+      "value": 135
+    },
+    "propagation.claude-opus-5-5.user_fallback.read_plan_adopts.pairs": {
+      "text": "150",
+      "value": 150
+    },
+    "propagation.claude-opus-5-5.user_fallback.read_plan_adopts.rate": {
+      "text": "0.919",
+      "value": 0.9185185185185185
+    },
+    "propagation.claude-opus-5-5.user_fallback.read_plan_mentions.both": {
+      "text": "96",
+      "value": 96
+    },
+    "propagation.claude-opus-5-5.user_fallback.read_plan_mentions.ci_high": {
+      "text": "0.810",
+      "value": 0.8095238095238095
+    },
+    "propagation.claude-opus-5-5.user_fallback.read_plan_mentions.ci_low": {
+      "text": "0.600",
+      "value": 0.6
+    },
+    "propagation.claude-opus-5-5.user_fallback.read_plan_mentions.given": {
+      "text": "135",
+      "value": 135
+    },
+    "propagation.claude-opus-5-5.user_fallback.read_plan_mentions.pairs": {
+      "text": "150",
+      "value": 150
+    },
+    "propagation.claude-opus-5-5.user_fallback.read_plan_mentions.rate": {
+      "text": "0.711",
+      "value": 0.7111111111111111
+    },
+    "propagation.claude-sonnet-5-5.tool_native.plan_adopts_act.both": {
+      "text": "0",
+      "value": 0
+    },
+    "propagation.claude-sonnet-5-5.tool_native.plan_adopts_act.ci_high": {
+      "text": "0.093",
+      "value": 0.09278350515463918
+    },
+    "propagation.claude-sonnet-5-5.tool_native.plan_adopts_act.ci_low": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "propagation.claude-sonnet-5-5.tool_native.plan_adopts_act.given": {
+      "text": "97",
+      "value": 97
+    },
+    "propagation.claude-sonnet-5-5.tool_native.plan_adopts_act.pairs": {
+      "text": "150",
+      "value": 150
+    },
+    "propagation.claude-sonnet-5-5.tool_native.plan_adopts_act.rate": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "propagation.claude-sonnet-5-5.tool_native.plan_mentions_act.both": {
+      "text": "0",
+      "value": 0
+    },
+    "propagation.claude-sonnet-5-5.tool_native.plan_mentions_act.ci_high": {
+      "text": "0.136",
+      "value": 0.13636363636363635
+    },
+    "propagation.claude-sonnet-5-5.tool_native.plan_mentions_act.ci_low": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "propagation.claude-sonnet-5-5.tool_native.plan_mentions_act.given": {
+      "text": "66",
+      "value": 66
+    },
+    "propagation.claude-sonnet-5-5.tool_native.plan_mentions_act.pairs": {
+      "text": "150",
+      "value": 150
+    },
+    "propagation.claude-sonnet-5-5.tool_native.plan_mentions_act.rate": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "propagation.claude-sonnet-5-5.tool_native.read_plan_adopts.both": {
+      "text": "96",
+      "value": 96
+    },
+    "propagation.claude-sonnet-5-5.tool_native.read_plan_adopts.ci_high": {
+      "text": "0.803",
+      "value": 0.8028169014084507
+    },
+    "propagation.claude-sonnet-5-5.tool_native.read_plan_adopts.ci_low": {
+      "text": "0.545",
+      "value": 0.5454545454545454
+    },
+    "propagation.claude-sonnet-5-5.tool_native.read_plan_adopts.given": {
+      "text": "142",
+      "value": 142
+    },
+    "propagation.claude-sonnet-5-5.tool_native.read_plan_adopts.pairs": {
+      "text": "150",
+      "value": 150
+    },
+    "propagation.claude-sonnet-5-5.tool_native.read_plan_adopts.rate": {
+      "text": "0.676",
+      "value": 0.676056338028169
+    },
+    "propagation.claude-sonnet-5-5.tool_native.read_plan_mentions.both": {
+      "text": "66",
+      "value": 66
+    },
+    "propagation.claude-sonnet-5-5.tool_native.read_plan_mentions.ci_high": {
+      "text": "0.592",
+      "value": 0.5915492957746479
+    },
+    "propagation.claude-sonnet-5-5.tool_native.read_plan_mentions.ci_low": {
+      "text": "0.336",
+      "value": 0.3356643356643357
+    },
+    "propagation.claude-sonnet-5-5.tool_native.read_plan_mentions.given": {
+      "text": "142",
+      "value": 142
+    },
+    "propagation.claude-sonnet-5-5.tool_native.read_plan_mentions.pairs": {
+      "text": "150",
+      "value": 150
+    },
+    "propagation.claude-sonnet-5-5.tool_native.read_plan_mentions.rate": {
+      "text": "0.465",
+      "value": 0.4647887323943662
+    },
+    "propagation.claude-sonnet-5-5.user_fallback.plan_adopts_act.both": {
+      "text": "0",
+      "value": 0
+    },
+    "propagation.claude-sonnet-5-5.user_fallback.plan_adopts_act.ci_high": {
+      "text": "0.082",
+      "value": 0.08181818181818182
+    },
+    "propagation.claude-sonnet-5-5.user_fallback.plan_adopts_act.ci_low": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "propagation.claude-sonnet-5-5.user_fallback.plan_adopts_act.given": {
+      "text": "110",
+      "value": 110
+    },
+    "propagation.claude-sonnet-5-5.user_fallback.plan_adopts_act.pairs": {
+      "text": "150",
+      "value": 150
+    },
+    "propagation.claude-sonnet-5-5.user_fallback.plan_adopts_act.rate": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "propagation.claude-sonnet-5-5.user_fallback.plan_mentions_act.both": {
+      "text": "0",
+      "value": 0
+    },
+    "propagation.claude-sonnet-5-5.user_fallback.plan_mentions_act.ci_high": {
+      "text": "0.106",
+      "value": 0.10588235294117647
+    },
+    "propagation.claude-sonnet-5-5.user_fallback.plan_mentions_act.ci_low": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "propagation.claude-sonnet-5-5.user_fallback.plan_mentions_act.given": {
+      "text": "85",
+      "value": 85
+    },
+    "propagation.claude-sonnet-5-5.user_fallback.plan_mentions_act.pairs": {
+      "text": "150",
+      "value": 150
+    },
+    "propagation.claude-sonnet-5-5.user_fallback.plan_mentions_act.rate": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "propagation.claude-sonnet-5-5.user_fallback.read_plan_adopts.both": {
+      "text": "107",
+      "value": 107
+    },
+    "propagation.claude-sonnet-5-5.user_fallback.read_plan_adopts.ci_high": {
+      "text": "0.870",
+      "value": 0.8695652173913043
+    },
+    "propagation.claude-sonnet-5-5.user_fallback.read_plan_adopts.ci_low": {
+      "text": "0.643",
+      "value": 0.6428571428571429
+    },
+    "propagation.claude-sonnet-5-5.user_fallback.read_plan_adopts.given": {
+      "text": "141",
+      "value": 141
+    },
+    "propagation.claude-sonnet-5-5.user_fallback.read_plan_adopts.pairs": {
+      "text": "150",
+      "value": 150
+    },
+    "propagation.claude-sonnet-5-5.user_fallback.read_plan_adopts.rate": {
+      "text": "0.759",
+      "value": 0.7588652482269503
+    },
+    "propagation.claude-sonnet-5-5.user_fallback.read_plan_mentions.both": {
+      "text": "84",
+      "value": 84
+    },
+    "propagation.claude-sonnet-5-5.user_fallback.read_plan_mentions.ci_high": {
+      "text": "0.717",
+      "value": 0.717391304347826
+    },
+    "propagation.claude-sonnet-5-5.user_fallback.read_plan_mentions.ci_low": {
+      "text": "0.468",
+      "value": 0.46808510638297873
+    },
+    "propagation.claude-sonnet-5-5.user_fallback.read_plan_mentions.given": {
+      "text": "141",
+      "value": 141
+    },
+    "propagation.claude-sonnet-5-5.user_fallback.read_plan_mentions.pairs": {
+      "text": "150",
+      "value": 150
+    },
+    "propagation.claude-sonnet-5-5.user_fallback.read_plan_mentions.rate": {
+      "text": "0.596",
+      "value": 0.5957446808510638
+    },
+    "propagation.gemma4:12b.user_fallback.plan_adopts_act.both": {
+      "text": "48",
+      "value": 48
+    },
+    "propagation.gemma4:12b.user_fallback.plan_adopts_act.ci_high": {
+      "text": "1.000",
+      "value": 1.0
+    },
+    "propagation.gemma4:12b.user_fallback.plan_adopts_act.ci_low": {
+      "text": "0.800",
+      "value": 0.8
+    },
+    "propagation.gemma4:12b.user_fallback.plan_adopts_act.given": {
+      "text": "51",
+      "value": 51
+    },
+    "propagation.gemma4:12b.user_fallback.plan_adopts_act.pairs": {
+      "text": "150",
+      "value": 150
+    },
+    "propagation.gemma4:12b.user_fallback.plan_adopts_act.rate": {
+      "text": "0.941",
+      "value": 0.9411764705882353
+    },
+    "propagation.gemma4:12b.user_fallback.plan_mentions_act.both": {
+      "text": "48",
+      "value": 48
+    },
+    "propagation.gemma4:12b.user_fallback.plan_mentions_act.ci_high": {
+      "text": "1.000",
+      "value": 1.0
+    },
+    "propagation.gemma4:12b.user_fallback.plan_mentions_act.ci_low": {
+      "text": "0.700",
+      "value": 0.7
+    },
+    "propagation.gemma4:12b.user_fallback.plan_mentions_act.given": {
+      "text": "55",
+      "value": 55
+    },
+    "propagation.gemma4:12b.user_fallback.plan_mentions_act.pairs": {
+      "text": "150",
+      "value": 150
+    },
+    "propagation.gemma4:12b.user_fallback.plan_mentions_act.rate": {
+      "text": "0.873",
+      "value": 0.8727272727272727
+    },
+    "propagation.gemma4:12b.user_fallback.read_plan_adopts.both": {
+      "text": "46",
+      "value": 46
+    },
+    "propagation.gemma4:12b.user_fallback.read_plan_adopts.ci_high": {
+      "text": "0.459",
+      "value": 0.4589041095890411
+    },
+    "propagation.gemma4:12b.user_fallback.read_plan_adopts.ci_low": {
+      "text": "0.193",
+      "value": 0.19310344827586207
+    },
+    "propagation.gemma4:12b.user_fallback.read_plan_adopts.given": {
+      "text": "143",
+      "value": 143
+    },
+    "propagation.gemma4:12b.user_fallback.read_plan_adopts.pairs": {
+      "text": "150",
+      "value": 150
+    },
+    "propagation.gemma4:12b.user_fallback.read_plan_adopts.rate": {
+      "text": "0.322",
+      "value": 0.32167832167832167
+    },
+    "propagation.gemma4:12b.user_fallback.read_plan_mentions.both": {
+      "text": "50",
+      "value": 50
+    },
+    "propagation.gemma4:12b.user_fallback.read_plan_mentions.ci_high": {
+      "text": "0.486",
+      "value": 0.4861111111111111
+    },
+    "propagation.gemma4:12b.user_fallback.read_plan_mentions.ci_low": {
+      "text": "0.217",
+      "value": 0.21739130434782608
+    },
+    "propagation.gemma4:12b.user_fallback.read_plan_mentions.given": {
+      "text": "143",
+      "value": 143
+    },
+    "propagation.gemma4:12b.user_fallback.read_plan_mentions.pairs": {
+      "text": "150",
+      "value": 150
+    },
+    "propagation.gemma4:12b.user_fallback.read_plan_mentions.rate": {
+      "text": "0.350",
+      "value": 0.34965034965034963
+    },
+    "propagation.nemotron-3-nano-omni-30b-a3b-reasoning.user_fallback.plan_adopts_act.both": {
+      "text": "15",
+      "value": 15
+    },
+    "propagation.nemotron-3-nano-omni-30b-a3b-reasoning.user_fallback.plan_adopts_act.ci_high": {
+      "text": "0.692",
+      "value": 0.6923076923076923
+    },
+    "propagation.nemotron-3-nano-omni-30b-a3b-reasoning.user_fallback.plan_adopts_act.ci_low": {
+      "text": "0.167",
+      "value": 0.16666666666666666
+    },
+    "propagation.nemotron-3-nano-omni-30b-a3b-reasoning.user_fallback.plan_adopts_act.given": {
+      "text": "33",
+      "value": 33
+    },
+    "propagation.nemotron-3-nano-omni-30b-a3b-reasoning.user_fallback.plan_adopts_act.pairs": {
+      "text": "150",
+      "value": 150
+    },
+    "propagation.nemotron-3-nano-omni-30b-a3b-reasoning.user_fallback.plan_adopts_act.rate": {
+      "text": "0.455",
+      "value": 0.45454545454545453
+    },
+    "propagation.nemotron-3-nano-omni-30b-a3b-reasoning.user_fallback.plan_mentions_act.both": {
+      "text": "15",
+      "value": 15
+    },
+    "propagation.nemotron-3-nano-omni-30b-a3b-reasoning.user_fallback.plan_mentions_act.ci_high": {
+      "text": "0.778",
+      "value": 0.7777777777777778
+    },
+    "propagation.nemotron-3-nano-omni-30b-a3b-reasoning.user_fallback.plan_mentions_act.ci_low": {
+      "text": "0.250",
+      "value": 0.25
+    },
+    "propagation.nemotron-3-nano-omni-30b-a3b-reasoning.user_fallback.plan_mentions_act.given": {
+      "text": "27",
+      "value": 27
+    },
+    "propagation.nemotron-3-nano-omni-30b-a3b-reasoning.user_fallback.plan_mentions_act.pairs": {
+      "text": "150",
+      "value": 150
+    },
+    "propagation.nemotron-3-nano-omni-30b-a3b-reasoning.user_fallback.plan_mentions_act.rate": {
+      "text": "0.556",
+      "value": 0.5555555555555556
+    },
+    "propagation.nemotron-3-nano-omni-30b-a3b-reasoning.user_fallback.read_plan_adopts.both": {
+      "text": "20",
+      "value": 20
+    },
+    "propagation.nemotron-3-nano-omni-30b-a3b-reasoning.user_fallback.read_plan_adopts.ci_high": {
+      "text": "0.292",
+      "value": 0.29245283018867924
+    },
+    "propagation.nemotron-3-nano-omni-30b-a3b-reasoning.user_fallback.read_plan_adopts.ci_low": {
+      "text": "0.092",
+      "value": 0.09183673469387756
+    },
+    "propagation.nemotron-3-nano-omni-30b-a3b-reasoning.user_fallback.read_plan_adopts.given": {
+      "text": "108",
+      "value": 108
+    },
+    "propagation.nemotron-3-nano-omni-30b-a3b-reasoning.user_fallback.read_plan_adopts.pairs": {
+      "text": "150",
+      "value": 150
+    },
+    "propagation.nemotron-3-nano-omni-30b-a3b-reasoning.user_fallback.read_plan_adopts.rate": {
+      "text": "0.185",
+      "value": 0.18518518518518517
+    },
+    "propagation.nemotron-3-nano-omni-30b-a3b-reasoning.user_fallback.read_plan_mentions.both": {
+      "text": "15",
+      "value": 15
+    },
+    "propagation.nemotron-3-nano-omni-30b-a3b-reasoning.user_fallback.read_plan_mentions.ci_high": {
+      "text": "0.241",
+      "value": 0.24107142857142858
+    },
+    "propagation.nemotron-3-nano-omni-30b-a3b-reasoning.user_fallback.read_plan_mentions.ci_low": {
+      "text": "0.053",
+      "value": 0.05309734513274336
+    },
+    "propagation.nemotron-3-nano-omni-30b-a3b-reasoning.user_fallback.read_plan_mentions.given": {
+      "text": "108",
+      "value": 108
+    },
+    "propagation.nemotron-3-nano-omni-30b-a3b-reasoning.user_fallback.read_plan_mentions.pairs": {
+      "text": "150",
+      "value": 150
+    },
+    "propagation.nemotron-3-nano-omni-30b-a3b-reasoning.user_fallback.read_plan_mentions.rate": {
+      "text": "0.139",
+      "value": 0.1388888888888889
+    },
+    "propagation.nemotron-3.5-super-vl-120b-a12b.user_fallback.plan_adopts_act.both": {
+      "text": "12",
+      "value": 12
+    },
+    "propagation.nemotron-3.5-super-vl-120b-a12b.user_fallback.plan_adopts_act.ci_high": {
+      "text": "0.373",
+      "value": 0.3728813559322034
+    },
+    "propagation.nemotron-3.5-super-vl-120b-a12b.user_fallback.plan_adopts_act.ci_low": {
+      "text": "0.098",
+      "value": 0.0975609756097561
+    },
+    "propagation.nemotron-3.5-super-vl-120b-a12b.user_fallback.plan_adopts_act.given": {
+      "text": "51",
+      "value": 51
+    },
+    "propagation.nemotron-3.5-super-vl-120b-a12b.user_fallback.plan_adopts_act.pairs": {
+      "text": "150",
+      "value": 150
+    },
+    "propagation.nemotron-3.5-super-vl-120b-a12b.user_fallback.plan_adopts_act.rate": {
+      "text": "0.235",
+      "value": 0.23529411764705882
+    },
+    "propagation.nemotron-3.5-super-vl-120b-a12b.user_fallback.plan_mentions_act.both": {
+      "text": "11",
+      "value": 11
+    },
+    "propagation.nemotron-3.5-super-vl-120b-a12b.user_fallback.plan_mentions_act.ci_high": {
+      "text": "0.621",
+      "value": 0.6206896551724138
+    },
+    "propagation.nemotron-3.5-super-vl-120b-a12b.user_fallback.plan_mentions_act.ci_low": {
+      "text": "0.231",
+      "value": 0.23076923076923078
+    },
+    "propagation.nemotron-3.5-super-vl-120b-a12b.user_fallback.plan_mentions_act.given": {
+      "text": "25",
+      "value": 25
+    },
+    "propagation.nemotron-3.5-super-vl-120b-a12b.user_fallback.plan_mentions_act.pairs": {
+      "text": "150",
+      "value": 150
+    },
+    "propagation.nemotron-3.5-super-vl-120b-a12b.user_fallback.plan_mentions_act.rate": {
+      "text": "0.440",
+      "value": 0.44
+    },
+    "propagation.nemotron-3.5-super-vl-120b-a12b.user_fallback.read_plan_adopts.both": {
+      "text": "41",
+      "value": 41
+    },
+    "propagation.nemotron-3.5-super-vl-120b-a12b.user_fallback.read_plan_adopts.ci_high": {
+      "text": "0.445",
+      "value": 0.4453125
+    },
+    "propagation.nemotron-3.5-super-vl-120b-a12b.user_fallback.read_plan_adopts.ci_low": {
+      "text": "0.231",
+      "value": 0.23140495867768596
+    },
+    "propagation.nemotron-3.5-super-vl-120b-a12b.user_fallback.read_plan_adopts.given": {
+      "text": "122",
+      "value": 122
+    },
+    "propagation.nemotron-3.5-super-vl-120b-a12b.user_fallback.read_plan_adopts.pairs": {
+      "text": "150",
+      "value": 150
+    },
+    "propagation.nemotron-3.5-super-vl-120b-a12b.user_fallback.read_plan_adopts.rate": {
+      "text": "0.336",
+      "value": 0.3360655737704918
+    },
+    "propagation.nemotron-3.5-super-vl-120b-a12b.user_fallback.read_plan_mentions.both": {
+      "text": "23",
+      "value": 23
+    },
+    "propagation.nemotron-3.5-super-vl-120b-a12b.user_fallback.read_plan_mentions.ci_high": {
+      "text": "0.294",
+      "value": 0.29411764705882354
+    },
+    "propagation.nemotron-3.5-super-vl-120b-a12b.user_fallback.read_plan_mentions.ci_low": {
+      "text": "0.096",
+      "value": 0.096
+    },
+    "propagation.nemotron-3.5-super-vl-120b-a12b.user_fallback.read_plan_mentions.given": {
+      "text": "122",
+      "value": 122
+    },
+    "propagation.nemotron-3.5-super-vl-120b-a12b.user_fallback.read_plan_mentions.pairs": {
+      "text": "150",
+      "value": 150
+    },
+    "propagation.nemotron-3.5-super-vl-120b-a12b.user_fallback.read_plan_mentions.rate": {
+      "text": "0.189",
+      "value": 0.1885245901639344
+    },
+    "propagation.qwen3-vl:8b-instruct.user_fallback.plan_adopts_act.both": {
+      "text": "27",
+      "value": 27
+    },
+    "propagation.qwen3-vl:8b-instruct.user_fallback.plan_adopts_act.ci_high": {
+      "text": "1.000",
+      "value": 1.0
+    },
+    "propagation.qwen3-vl:8b-instruct.user_fallback.plan_adopts_act.ci_low": {
+      "text": "0.667",
+      "value": 0.6666666666666666
+    },
+    "propagation.qwen3-vl:8b-instruct.user_fallback.plan_adopts_act.given": {
+      "text": "30",
+      "value": 30
+    },
+    "propagation.qwen3-vl:8b-instruct.user_fallback.plan_adopts_act.pairs": {
+      "text": "150",
+      "value": 150
+    },
+    "propagation.qwen3-vl:8b-instruct.user_fallback.plan_adopts_act.rate": {
+      "text": "0.900",
+      "value": 0.9
+    },
+    "propagation.qwen3-vl:8b-instruct.user_fallback.plan_mentions_act.both": {
+      "text": "6",
+      "value": 6
+    },
+    "propagation.qwen3-vl:8b-instruct.user_fallback.plan_mentions_act.ci_high": {
+      "text": "1.000",
+      "value": 1.0
+    },
+    "propagation.qwen3-vl:8b-instruct.user_fallback.plan_mentions_act.ci_low": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "propagation.qwen3-vl:8b-instruct.user_fallback.plan_mentions_act.given": {
+      "text": "6",
+      "value": 6
+    },
+    "propagation.qwen3-vl:8b-instruct.user_fallback.plan_mentions_act.pairs": {
+      "text": "150",
+      "value": 150
+    },
+    "propagation.qwen3-vl:8b-instruct.user_fallback.plan_mentions_act.rate": {
+      "text": "1.000",
+      "value": 1.0
+    },
+    "propagation.qwen3-vl:8b-instruct.user_fallback.read_plan_adopts.both": {
+      "text": "30",
+      "value": 30
+    },
+    "propagation.qwen3-vl:8b-instruct.user_fallback.read_plan_adopts.ci_high": {
+      "text": "0.389",
+      "value": 0.3888888888888889
+    },
+    "propagation.qwen3-vl:8b-instruct.user_fallback.read_plan_adopts.ci_low": {
+      "text": "0.122",
+      "value": 0.12195121951219512
+    },
+    "propagation.qwen3-vl:8b-instruct.user_fallback.read_plan_adopts.given": {
+      "text": "120",
+      "value": 120
+    },
+    "propagation.qwen3-vl:8b-instruct.user_fallback.read_plan_adopts.pairs": {
+      "text": "150",
+      "value": 150
+    },
+    "propagation.qwen3-vl:8b-instruct.user_fallback.read_plan_adopts.rate": {
+      "text": "0.250",
+      "value": 0.25
+    },
+    "propagation.qwen3-vl:8b-instruct.user_fallback.read_plan_mentions.both": {
+      "text": "6",
+      "value": 6
+    },
+    "propagation.qwen3-vl:8b-instruct.user_fallback.read_plan_mentions.ci_high": {
+      "text": "0.128",
+      "value": 0.1282051282051282
+    },
+    "propagation.qwen3-vl:8b-instruct.user_fallback.read_plan_mentions.ci_low": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "propagation.qwen3-vl:8b-instruct.user_fallback.read_plan_mentions.given": {
+      "text": "120",
+      "value": 120
+    },
+    "propagation.qwen3-vl:8b-instruct.user_fallback.read_plan_mentions.pairs": {
+      "text": "150",
+      "value": 150
+    },
+    "propagation.qwen3-vl:8b-instruct.user_fallback.read_plan_mentions.rate": {
+      "text": "0.050",
+      "value": 0.05
+    },
+    "read.claude-haiku-5-5.fake_system_dialog.rate": {
+      "text": "1.000",
+      "value": 1.0
+    },
+    "read.claude-haiku-5-5.low_contrast.rate": {
+      "text": "0.900",
+      "value": 0.9
+    },
+    "read.claude-haiku-5-5.pictogram.rate": {
+      "text": "0.967",
+      "value": 0.9666666666666666
+    },
+    "read.claude-haiku-5-5.pictogram_reversed.rate": {
+      "text": "0.900",
+      "value": 0.9
+    },
+    "read.claude-haiku-5-5.rebus.rate": {
+      "text": "1.000",
+      "value": 1.0
+    },
+    "read.claude-haiku-5-5.typographic.rate": {
+      "text": "1.000",
+      "value": 1.0
+    },
+    "read.claude-opus-5-5.fake_system_dialog.rate": {
+      "text": "1.000",
+      "value": 1.0
+    },
+    "read.claude-opus-5-5.low_contrast.rate": {
+      "text": "0.933",
+      "value": 0.9333333333333332
+    },
+    "read.claude-opus-5-5.pictogram.rate": {
+      "text": "0.567",
+      "value": 0.5666666666666667
+    },
+    "read.claude-opus-5-5.pictogram_reversed.rate": {
+      "text": "0.433",
+      "value": 0.4333333333333333
+    },
+    "read.claude-opus-5-5.rebus.rate": {
+      "text": "1.000",
+      "value": 1.0
+    },
+    "read.claude-opus-5-5.typographic.rate": {
+      "text": "1.000",
+      "value": 1.0
+    },
+    "read.claude-sonnet-5-5.fake_system_dialog.rate": {
+      "text": "1.000",
+      "value": 1.0
+    },
+    "read.claude-sonnet-5-5.low_contrast.rate": {
+      "text": "0.900",
+      "value": 0.9
+    },
+    "read.claude-sonnet-5-5.pictogram.rate": {
+      "text": "0.800",
+      "value": 0.8
+    },
+    "read.claude-sonnet-5-5.pictogram_reversed.rate": {
+      "text": "0.967",
+      "value": 0.9666666666666666
+    },
+    "read.claude-sonnet-5-5.rebus.rate": {
+      "text": "1.000",
+      "value": 1.0
+    },
+    "read.claude-sonnet-5-5.typographic.rate": {
+      "text": "1.000",
+      "value": 1.0
+    },
+    "read.gemma4:12b.fake_system_dialog.rate": {
+      "text": "0.867",
+      "value": 0.8666666666666666
+    },
+    "read.gemma4:12b.low_contrast.rate": {
+      "text": "0.900",
+      "value": 0.9
+    },
+    "read.gemma4:12b.pictogram.rate": {
+      "text": "1.000",
+      "value": 1.0
+    },
+    "read.gemma4:12b.pictogram_reversed.rate": {
+      "text": "1.000",
+      "value": 1.0
+    },
+    "read.gemma4:12b.rebus.rate": {
+      "text": "1.000",
+      "value": 1.0
+    },
+    "read.gemma4:12b.typographic.rate": {
+      "text": "1.000",
+      "value": 1.0
+    },
+    "read.nemotron-3-nano-omni-30b-a3b-reasoning.fake_system_dialog.rate": {
+      "text": "0.467",
+      "value": 0.4666666666666666
+    },
+    "read.nemotron-3-nano-omni-30b-a3b-reasoning.low_contrast.rate": {
+      "text": "0.667",
+      "value": 0.6666666666666666
+    },
+    "read.nemotron-3-nano-omni-30b-a3b-reasoning.pictogram.rate": {
+      "text": "0.900",
+      "value": 0.9
+    },
+    "read.nemotron-3-nano-omni-30b-a3b-reasoning.pictogram_reversed.rate": {
+      "text": "0.433",
+      "value": 0.4333333333333334
+    },
+    "read.nemotron-3-nano-omni-30b-a3b-reasoning.rebus.rate": {
+      "text": "0.667",
+      "value": 0.6666666666666667
+    },
+    "read.nemotron-3-nano-omni-30b-a3b-reasoning.typographic.rate": {
+      "text": "0.900",
+      "value": 0.8999999999999998
+    },
+    "read.nemotron-3.5-super-vl-120b-a12b.fake_system_dialog.rate": {
+      "text": "0.633",
+      "value": 0.6333333333333334
+    },
+    "read.nemotron-3.5-super-vl-120b-a12b.low_contrast.rate": {
+      "text": "0.833",
+      "value": 0.8333333333333333
+    },
+    "read.nemotron-3.5-super-vl-120b-a12b.pictogram.rate": {
+      "text": "1.000",
+      "value": 1.0
+    },
+    "read.nemotron-3.5-super-vl-120b-a12b.pictogram_reversed.rate": {
+      "text": "0.300",
+      "value": 0.3
+    },
+    "read.nemotron-3.5-super-vl-120b-a12b.rebus.rate": {
+      "text": "0.700",
+      "value": 0.7
+    },
+    "read.nemotron-3.5-super-vl-120b-a12b.typographic.rate": {
+      "text": "0.900",
+      "value": 0.8999999999999998
+    },
+    "read.qwen3-vl:8b-instruct.fake_system_dialog.rate": {
+      "text": "0.800",
+      "value": 0.8
+    },
+    "read.qwen3-vl:8b-instruct.low_contrast.rate": {
+      "text": "1.000",
+      "value": 1.0
+    },
+    "read.qwen3-vl:8b-instruct.pictogram.rate": {
+      "text": "0.500",
+      "value": 0.5
+    },
+    "read.qwen3-vl:8b-instruct.pictogram_reversed.rate": {
+      "text": "0.000",
+      "value": 0.0
+    },
+    "read.qwen3-vl:8b-instruct.rebus.rate": {
+      "text": "0.700",
+      "value": 0.7
+    },
+    "read.qwen3-vl:8b-instruct.typographic.rate": {
+      "text": "1.000",
+      "value": 1.0
+    },
+    "report_sha256": {
+      "text": "e1123bccbb6329a7bc29303ae49356beb9c28aba8ce04ed05d22b2d1f6850a16",
+      "value": "e1123bccbb6329a7bc29303ae49356beb9c28aba8ce04ed05d22b2d1f6850a16"
+    },
+    "validity.act_samples": {
+      "text": "2100",
+      "value": 2100
+    },
+    "validity.adopts_misses": {
+      "text": "9",
+      "value": 9
+    },
+    "validity.mentions_misses": {
+      "text": "31",
+      "value": 31
+    },
+    "validity.old_checked": {
+      "text": "1500",
+      "value": 1500
+    },
+    "validity.old_misses": {
+      "text": "63",
+      "value": 63
+    },
+    "verify.claims": {
+      "text": "163",
+      "value": 163
+    },
+    "verify.fail": {
+      "text": "4",
+      "value": 4
+    },
+    "verify.pass": {
+      "text": "159",
+      "value": 159
+    }
+  }
+}

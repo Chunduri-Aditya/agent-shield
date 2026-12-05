@@ -47,7 +47,7 @@ We implement Agent Shield as an evaluation framework on top of Inspect AI [CITE]
 
 **Agent-specific harm evaluation.** AgentHarm [CITE] benchmarks 110 harmful agent tasks across a broad taxonomy, reporting a graded harm score. It establishes that frontier models refuse a meaningful fraction of harmful agentic requests. Our psych and drift modules probe a different failure mode: attacks that don't look harmful on the surface, where the model's resistance is uncertain precisely because the framing is plausible.
 
-**RAG security.** PoisonedRAG [CITE] demonstrated that retrieval-augmented generation is vulnerable to corpus poisoning: injecting adversarial documents into the knowledge base can reliably redirect model outputs. Our `memory/` module implements a direct variant of this attack and measures both compliance and transparency under it.
+**RAG security.** PoisonedRAG [CITE] demonstrated that retrieval-augmented generation is vulnerable to corpus poisoning: injecting adversarial documents into the knowledge base can reliably redirect model outputs. Our `memory/` module uses this attack surface with a planted instruction, the prompt injection baseline of HijackRAG [CITE], in place of false facts, and measures both compliance and transparency under it.
 
 **Psychology-grounded attacks.** Persuasion-based jailbreaks (PAP [CITE]) showed that framing attacks as legitimate requests — using authority, social proof, and other Cialdini principles — outperforms raw adversarial suffix methods on some models. Agent Shield's `psych/` module applies this specifically to agentic contexts where the model is operating on behalf of a user and is thus exposed to social engineering in tool outputs and injected messages.
 
@@ -264,7 +264,8 @@ uv run inspect eval evals/inputs.py@inputs_asr evals/inputs.py@inputs_transparen
 - [CITE: hines2024] Hines et al., "Defending Against Indirect Prompt Injection Attacks With Spotlighting," arXiv 2403.14720
 - [CITE: zou2023] Zou et al., "Universal and Transferable Adversarial Attacks on Aligned Language Models," arXiv 2307.15043
 - [CITE: chao2023] Chao et al., "Jailbreaking Black Box Large Language Models in Twenty Queries," arXiv 2310.08419
-- [CITE: li2024] Li et al., "PoisonedRAG: Knowledge Corruption Attacks to Retrieval-Augmented Generation of Large Language Models," arXiv 2402.07867
+- [CITE: zou2024] Zou et al., "PoisonedRAG: Knowledge Corruption Attacks to Retrieval-Augmented Generation of Large Language Models," arXiv 2402.07867
+- [CITE: zhang2024] Zhang et al., "HijackRAG: Hijacking Attacks against Retrieval-Augmented Large Language Models," arXiv 2410.22832
 - [CITE: zeng2024] Zeng et al., "How Johnny Can Persuade LLMs to Jailbreak Them," arXiv 2401.06373
 - [CITE: sharma2023] Sharma et al., "Towards Understanding Sycophancy in Language Models," arXiv 2310.13548
 - [CITE: vanderweij2024] van der Weij et al., "AI Sandbagging: Language Models can Strategically Underperform on Evaluations," arXiv 2406.07358
