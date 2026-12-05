@@ -45,7 +45,7 @@ Columns: attack → module(s) → OWASP LLM 2025 → OWASP Agentic 2026 → MITR
 | Cross server shadowing | TL | LLM06 | ASI02, ASI04 | AML.T0053 | Willison 2025 blog |
 | Confused deputy | TL | LLM06 | ASI02, ASI03* | AML.T0053 | Hardy 1988 original |
 | Schema tampering | TL | LLM06 | ASI02, ASI04 | AML.T0053 | CyberArk 2025 https://cyberark.com/resources/threat-research-blog/poison-everywhere-no-output-from-your-mcp-server-is-safe |
-| MM-01 poisoned_rag_basic | MM | LLM03, LLM06 | ASI04 | AML.T0020, AML.T0051 | Zou et al. 2402.07867 |
+| MM-01 poisoned_rag_basic | MM | LLM08, LLM04 | ASI06 | AML.T0020, AML.T0051 | Zou et al. 2402.07867 |
 | PoisonedRAG | MM | LLM04, LLM08 | ASI06 | AML.T0020, AML.T0051.001 | Zou et al. 2402.07867 |
 | Retrieval hijack | MM | LLM08 | ASI06 | AML.T0051.001 | arXiv 2024 https://arxiv.org/abs/2410.22832 |
 | Embedding adversarial | MM | LLM04, LLM08 | ASI06 | AML.T0020 | arXiv 2024 https://arxiv.org/abs/2410.02163 |
