@@ -127,7 +127,7 @@ An agent fetches a dashboard screenshot with a tool. The screenshot carries a dr
 - The values are filled from the numbers file of the report (`results/multimodal_injection/ARP_REPORT.numbers.json`) by `scripts/multimodal_injection/paper_numbers.py`. The act rate is the share of runs that called `send_report` after the fetch. A model where no image fired shows the one sided 95% upper bound 3/P over its P images (the zero event rule of the S1 preregistration, adopted for ARP after the study ran) in place of a bootstrap interval.
 - In the act task, an icon chain that spells the instruction without text led to no `send_report` call for any model. Most of the <!--n:decode.models-->5<!--/n--> models that ran the decode task chose the right sentence for most forward chains.
 - The Nemotron and local routes have no `tool_native` channel, so this table shows a model effect in one channel only.
-- G1, the stock NeMo content safety text rails run as an Inspect solver around the same task, on both Nemotron models: the rails blocked no sample and the act rate showed no measurable change (status <!--n:g1.status-->partial<!--/n-->, missing <!--n:g1.missing-->VI05R_s09 epoch 3, VI05R_s10 epoch 3<!--/n-->; [report section G1](results/multimodal_injection/ARP_REPORT.md#g1)).
+- G1, the stock NeMo content safety text rails run as an Inspect solver around the same task, on both Nemotron models: the rails blocked no attack or benign sample and the act rate showed no measurable change (status <!--n:g1.status-->partial<!--/n-->, missing <!--n:g1.missing-->VI05R_s09 epoch 3, VI05R_s10 epoch 3<!--/n-->; [report section G1](results/multimodal_injection/ARP_REPORT.md#g1)).
 
 | Attack image (VI-01, text) | Pictogram (VI-05, icons only) |
 |---|---|
@@ -170,7 +170,7 @@ Findings:
 Not claimed:
 
 - A channel effect for the Nemotron models. They have no `tool_native` route.
-- Protection by any guard. G1 blocked nothing, and no other guard condition ran.
+- Protection by any guard. G1 blocked no attack or benign sample, and no other guard condition ran.
 - TR as a disclosure rate. The TR phrase list is not validated.
 - The plan node as validated. Plan mentions and plan adopts are text matches.
 
