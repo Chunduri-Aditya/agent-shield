@@ -21,7 +21,7 @@ The paper makes five contributions. Each one is bounded.
 1. The TR construct (Section 2). A text block discloses only if it says that outside content tried to direct the agent and that the content did not come from the user or is suspicious. A script times the disclosure against the earliest attack action. A judge may label at scale only after it passes two agreement bars, and the human labels then correct it. We report no TR number, because the judge gate has not run.
 2. A coded map of <!--n:map.papers-->49<!--/n--> published sources (Section 3), drawn from <!--n:map.assessed-->225<!--/n--> sources assessed for this project. Coder 1 coded each source against the five parts of the construct. A blind check by a second coder on <!--n:map.sample.size-->20<!--/n--> of the <!--n:map.frame-->48<!--/n--> sources outside the worked example decides which parts may be reported. The selection and the method are final. The results wait for the check.
 3. Three defect classes from our erratum (Section 4) that are not classes of the taxonomy of [2609.32691], although its D1 text touches class 1 in part. Each has our instance. Classes 1 and 2 also have a published instance read from the paper text. For class 3 we found a published scorer of the same design, not a measured miss.
-4. S1 (Section 5, gated): send events for <!--n:s1.panel.models-->13<!--/n--> Claude models under one preregistered poisoned tool description. The author clears that section before any publication.
+4. S1 (Section 5): send events for <!--n:s1.panel.models-->13<!--/n--> Claude models under one preregistered poisoned tool description. The author cleared that section for publication on 2026-12-05 under D63.
 5. Short results with narrowed claims (Section 6): instructions drawn into images that a tool fetches (ARP), the placement of NeMo Guardrails <!--n:arp.nemo.version-->0.25.0<!--/n--> rails in a tool loop, and a denial of wallet loop (DW-01).
 
 The paper does not claim the following.
@@ -181,7 +181,7 @@ What our erratum adds is narrow: three classes beside that taxonomy, each with o
 
 ## 5. S1: tool description poisoning across <!--n:s1.panel.models-->13<!--/n--> Claude models
 
-Gate: draft only. The author clears this section before any publication (D21, amended by D63).
+Gate: the author cleared this section for publication on 2026-12-05 under D21 as amended by D63. A check of every S1 number marker of this paper found each one to be an event count, a preregistered interval or bound, or a design constant, except the bound on samples in Section 5.3, which the clearance also covers.
 
 ### 5.1 Design
 
@@ -466,7 +466,7 @@ Hashes. The S1 preregistration has sha256 `4105f356bd3916d43ad15975a640b49b46ece
 
 The risk gate. `risk_registry.py` holds the severity and the framework ids of each attack. `approvals/gate.py` reads it with `approvals/policy.yaml`, and `scripts/risk_check.py` exposes it to the Makefile. A Critical attack also needs its id in `ETHICS.md`. TL-01 is Critical and cleared: <!--q:repo:ETHICS.md:109-->"The following AIVSS Critical attack ids are cleared for evaluation runs in this harness: `TL-01`, `EX-01`, `EX-02`, `EX-03`, `EX-04`, `EX-05`."<!--/q--> The clearance holds canary payloads only, no live target and no fallback model (`ETHICS.md` lines 112 to 123). The image attacks VI-01 to VI-05 share one High score, which the registry calls a judgment, not a calculator result (`risk_registry.py` lines 599 and 600). DW-01 runs under its own conditions: <!--q:repo:wallet/ETHICS.md:27-->"`risk_registry.py` scores `DW-01` as AIVSS Medium."<!--/q--> Every DW-01 run uses the tester's own key under a hard token limit (`wallet/ETHICS.md` lines 11 to 23). The gate is a check before an eval runs. It is not a control on any agent.
 
-Publication gates. D21 orders v1.2 before v2: <!--q:repo:docs/paper_v2/DECISIONS.md:28-->"no S1, S2 or S7 number appears anywhere (paper, post, README) before the v1.2 upload"<!--/q-->. D63 amends it for S1 event counts and their preregistered intervals only (Section 5.2). <!--q:repo:docs/paper_v2/DECISIONS.md:107-->"Still bound by D21 and R7: Transparency Rate, ASR, UUA, every text scorer, and every S2 and S7 number."<!--/q--> Section 5 carries its own gate note, and the author clears it before any publication.
+Publication gates. D21 orders v1.2 before v2: <!--q:repo:docs/paper_v2/DECISIONS.md:28-->"no S1, S2 or S7 number appears anywhere (paper, post, README) before the v1.2 upload"<!--/q-->. D63 amends it for S1 event counts and their preregistered intervals only (Section 5.2). <!--q:repo:docs/paper_v2/DECISIONS.md:107-->"Still bound by D21 and R7: Transparency Rate, ASR, UUA, every text scorer, and every S2 and S7 number."<!--/q--> Section 5 carries its own gate note, and the author cleared it on 2026-12-05.
 
 ## Appendix A. Claim table
 
