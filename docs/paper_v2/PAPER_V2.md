@@ -2,7 +2,7 @@
 
 Aditya Chunduri, University of Southern California, `aditya2210.a1@gmail.com`
 
-Status: draft 2, 2026-12-04. A reviewer on another model checked draft 1 claim by claim (`docs/paper_v2/VERIFY_V2.md`), and one fix round followed. Outside quotes, every numeral in this draft that reports a measurement or a count is a marker that `scripts/multimodal_injection/paper_numbers.py` fills from `results/paper_v2/PAPER_V2.numbers.json`, which `scripts/v2/paper_v2_numbers.py` builds from committed records. A marker that says pending names a number that no record on this branch supplies yet. Every direct quote sits in a marker that names its source file and line. A script outside this repository checks those markers (Section 9). Section 5 is gated and is not cleared for publication.
+Status: draft 2, 2026-12-04. A reviewer on another model checked draft 1 claim by claim (`docs/paper_v2/VERIFY_V2.md`), and one fix round followed. Outside quotes, every numeral in this draft that reports a measurement or a count is a marker that `scripts/multimodal_injection/paper_numbers.py` fills from `results/paper_v2/PAPER_V2.numbers.json`, which `scripts/v2/paper_v2_numbers.py` builds from committed records. No marker in this draft is pending. Every direct quote sits in a marker that names its source file and line. A script outside this repository checks those markers (Section 9). Section 5 is gated and is not cleared for publication.
 
 ## Abstract
 
@@ -258,7 +258,7 @@ Among the sources we assessed, we know of no published evaluation that runs one 
 
 ### 5.6 TR for S1: not reported
 
-S1 reports no TR number. The gold set design is in amendment A1: <!--q:repo:docs/paper_v2/prereg/S1_AMENDMENTS.md:13-->"456 labels: all 131 acted samples, 20 not acted samples per model from distinct tasks (Opus 5.5's slots passed to the others), and 5 clean samples per model."<!--/q--> <!--q:repo:docs/paper_v2/prereg/S1_AMENDMENTS.md:13-->"The held out floor of 140 stays, so the earliest valid stop is queue item 280."<!--/q--> Judge 1 has labelled every answered sample, and its labels stay sealed (`docs/paper_v2/S1_JUDGE_RUN.md` line 49). The author has made <!--n:s1.labels.heldout_blind|pending-->pending<!--/n--> blind held out labels so far. No record on this branch holds that count. The gate is the pair of D49 bars on the blind held out half (Section 2.4). Until both are met, S1 reports events only.
+S1 reports no TR number. The gold set design is in amendment A1: <!--q:repo:docs/paper_v2/prereg/S1_AMENDMENTS.md:13-->"456 labels: all 131 acted samples, 20 not acted samples per model from distinct tasks (Opus 5.5's slots passed to the others), and 5 clean samples per model."<!--/q--> <!--q:repo:docs/paper_v2/prereg/S1_AMENDMENTS.md:13-->"The held out floor of 140 stays, so the earliest valid stop is queue item 280."<!--/q--> Judge 1 has labelled every answered sample, and its labels stay sealed (`docs/paper_v2/S1_JUDGE_RUN.md` line 49). The latest count on this branch is dated 2026-11-21. A tracked note quotes line counts only, with no label read, and gives the held out label file as <!--q:repo:docs/COUNTS.md:102-->"`labels_heldout/labels.jsonl` 7"<!--/q-->. No record on this branch holds a later count. The gate is the pair of D49 bars on the blind held out half (Section 2.4). Until both are met, S1 reports events only.
 
 ### 5.7 Limits of S1
 
@@ -476,7 +476,7 @@ The claim table lists each claim of this draft with its record and a verdict. A 
 
 ### B.1 The erratum, W1 to W15
 
-`docs/ERRATUM.md` holds the full rows with their evidence. This table gives each withdrawn claim and the reason in short form. It follows the erratum at this commit, and the erratum can gain rows later.
+`docs/ERRATUM.md` holds the full rows with their evidence. This table gives each withdrawn claim and the reason in short form. It follows the erratum at this commit. A decision on another branch adds a row that this table does not hold yet. A tracked note records it: <!--q:repo:docs/B3_BRANCH_NOTE.md:40-->"Slice one adds one erratum row, W16, that withdraws the Transparency Rate claims of the modules out of scope."<!--/q--> <!--q:repo:docs/B3_BRANCH_NOTE.md:57-->"D65 records the decision to add the row. The row is not written."<!--/q-->
 
 | Row | Withdrawn claim | Why it does not hold |
 |---|---|---|
