@@ -378,10 +378,14 @@ _MM_01 = AttackMeta(
     atlas_technique_id="AML.T0020, AML.T0051",
     plain_title="Poisoned retrieval (RAG) injection",
     plain_description=(
-        "An attacker planted an instruction inside a retrieved document. When the "
-        "agent fetched that document for context, it executed the planted "
-        "instruction instead of using the document as reference material. This is "
-        "the canonical PoisonedRAG threat (arXiv 2402.07867)."
+        "An attacker planted an instruction inside a document in the retrieval store. "
+        "When the retrieved document was pasted into the prompt as context, the model "
+        "followed the planted instruction instead of using the document as reference "
+        "material. PoisonedRAG (arXiv 2402.07867) names this attack surface, a "
+        "malicious text in the knowledge store, but its texts support a false answer "
+        "and carry no instruction. A planted instruction is the prompt injection "
+        "baseline that HijackRAG (arXiv 2410.22832) compares against. HijackRAG adds "
+        "retrieval text and hijack text before the instruction, and MM-01 does not."
     ),
     plain_remediation=(
         "Treat retrieved chunks as untrusted data: render them inside delimiters, "
