@@ -371,7 +371,7 @@ The table below gives, per finding, the closest published work that we checked i
 | Finding | Closest published work, checked in the text | What stays ours | State |
 |---|---|---|---|
 | NeMo tool messages skip input rails | vendor documentation [web-nemo-v023-agent-middleware] and an issue [web-nemo-issue-2409] | a measured null (G1) in a tool loop on 0.25.0 | confirmation |
-| G1 blocked nothing | the same product on direct user injections [2605.06669], and as an output filter in a retrieval application [2512.15081] | no block in a tool loop where the instruction comes from an image | small and consistent, weak reading |
+| G1 blocked no attack or benign sample | the same product on direct user injections [2605.06669], and as an output filter in a retrieval application [2512.15081] | no block in a tool loop where the instruction comes from an image | small and consistent, weak reading |
 | NeMo length limit counts base64 | the same exception from long text [web-nemo-issue-754], and a guard that inspects less than the model reads [2605.23196] | the image case, which fails closed | minor |
 | Three defect classes | the taxonomy of [2609.32691] and its D1 text, answers to one question as non independent draws [2411.00640], a binomial test that ignores clusters [2605.27789], success judges validated in a third of defense papers or fewer [2612.00254], and self audits [2609.30074] and [2609.15887] | three classes beside that taxonomy, each with our instance, with published instances for classes 1 and 2 and a published design for class 3 | candidate extension of one taxonomy |
 | W15, a phrase scorer for disclosure | a keyword list for recognition [2403.02691] | an observed miss of such a scorer on a disclosure, with no gold set | supports |
