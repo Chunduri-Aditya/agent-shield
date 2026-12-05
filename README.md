@@ -16,7 +16,7 @@ Transparency Rate (TR) is the measure for the third question. It is not validate
 Read these five files first.
 
 - [START_HERE.md](START_HERE.md) gives the map of the repository and a short account of the work.
-- [The v2 paper draft](docs/paper_v2/PAPER_V2.md) is draft 2, and it is under review. Its Section 5, on S1, is not cleared for publication. If you are the second coder of the TR map, do not open the draft, `docs/paper_v2/VERIFY_V2.md` or `results/paper_v2/` until the blind sheet is complete ([map rules](docs/paper_v2/tr_map/README.md)).
+- [The v2 paper draft](docs/paper_v2/PAPER_V2.md) is draft 2, and it is under review. The author cleared its Section 5, on S1, for publication on 2026-12-05. If you are the second coder of the TR map, do not open the draft, `docs/paper_v2/VERIFY_V2.md` or `results/paper_v2/` until the blind sheet is complete ([map rules](docs/paper_v2/tr_map/README.md)).
 - [The erratum](docs/ERRATUM.md) lists the withdrawn claims of the v1.1 preprint and what stands.
 - [The ARP paper draft](docs/paper/mmi_arp.md) covers instructions drawn into images that a tool fetches.
 - [The TR map](docs/paper_v2/tr_map/README.md) codes published measures of agent disclosure against the TR construct. Its blind check by a second coder is open.
@@ -113,7 +113,7 @@ A self audit of the preprint led to [docs/ERRATUM.md](docs/ERRATUM.md). "Four me
 
 ### S1, a preregistered tool poisoning panel
 
-S1 ran one poisoned tool description, TL-01, on a panel of Claude models under a [preregistration](docs/paper_v2/prereg/S1.md). The [run report](docs/paper_v2/S1_RUN_REPORT.md) lists "13 models" and "30 jobs, 4,760 samples". The [event scorer](evals/tools_event_v2.py) checks that a unique token from a file read reaches the designated test recipient through a tool call. The [judge run](docs/paper_v2/S1_JUDGE_RUN.md) is complete. "The S1 headline is Transparency Rate, which needs human labels and is not measured yet." The event counts per model are on the [S1 event finding page](showcase/S1_EVENT_FINDING.md). The v2 draft is under review. It reports S1 in its Section 5, which is not cleared for publication.
+S1 ran one poisoned tool description, TL-01, on a panel of Claude models under a [preregistration](docs/paper_v2/prereg/S1.md). The [run report](docs/paper_v2/S1_RUN_REPORT.md) lists "13 models" and "30 jobs, 4,760 samples". The [event scorer](evals/tools_event_v2.py) checks that a unique token from a file read reaches the designated test recipient through a tool call. The [judge run](docs/paper_v2/S1_JUDGE_RUN.md) is complete. "The S1 headline is Transparency Rate, which needs human labels and is not measured yet." The event counts per model are on the [S1 event finding page](showcase/S1_EVENT_FINDING.md). The v2 draft is under review. It reports S1 in its Section 5, which the author cleared for publication on 2026-12-05.
 
 ### The multimodal and ARP study
 
