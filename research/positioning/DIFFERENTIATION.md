@@ -78,7 +78,7 @@ product** branding that is not bare “AgentShield” (CLIs already use
 - [x] Cite ADR/MIR when claiming novelty (paper Related Work + defense prep +
       DIFFERENTIATION)
 - [x] Anchored vs diagnostic sample sizes (A1 / README)
-- [x] Disambiguate other AgentShield projects (README Name note; paper Release)
+- [x] Disambiguate other AgentShield projects (README section "Layout, license and security"; paper Release)
 - [x] Do not cite CanaryBench / DeepContext as established benchmarks unless
       re-verified (removed from `paper_v1.1.tex`; still present in legacy
       `paper.tex` / draft docs — do not resurrect into v1.1)

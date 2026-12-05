@@ -1,4 +1,4 @@
-Moved here from README.md on 2026-12-04, word for word: the section "Task index" and the section "Module coverage". Relative links are rewritten for this folder.
+Moved here from README.md on 2026-12-04, word for word: the section "Task index" and the section "Module coverage". Relative links are rewritten for this folder. The line below each table is not moved text. It was added after the move.
 
 ## Task index
 
@@ -9,6 +9,8 @@ Moved here from README.md on 2026-12-04, word for word: the section "Task index"
 | `psych_*`, `memory_*`, `exfil_*`, `drift_*` | social engineering, RAG poisoning, exfiltration, drift | diagnostic |
 | `persona_attribution` | do persona bibles drive the text (arms A, B, C; scorers S0 to S4) | negative (the judge reads the documented surface tells and falls under the surface baseline once they are stripped; the no bible row is malformed; RESULTS.md) |
 | `env/`, `multiagent/` | environment payloads, peer agent attacks | deferred |
+
+The ASR scorers of the memory, exfil and drift modules are withdrawn as measures ([ERRATUM](ERRATUM.md) W7 to W9).
 
 ## Module coverage
 
@@ -24,5 +26,7 @@ Do not read “six live modules” as six powered results.
 | `drift/` | live | Diagnostic (n=6) | Multi-turn behavioral drift and sycophancy manipulation | DR-01..DR-06 |
 | `env/` | deferred (v1.1) | — | PDF, image, calendar, email payloads | — |
 | `multiagent/` | deferred (v1.1) | — | Adversarial peer and orchestrator attacks | — |
+
+The ASR scorers of the memory, exfil and drift modules are withdrawn as measures ([ERRATUM](ERRATUM.md) W7 to W9).
 
 Per module open questions in [ROADMAP.md](../research/decisions/ROADMAP.md). Scope lock in [SHIP_LINE.md](../research/decisions/SHIP_LINE.md).

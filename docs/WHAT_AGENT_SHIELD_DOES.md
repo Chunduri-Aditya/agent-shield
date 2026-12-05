@@ -199,7 +199,7 @@ This layer gives a host an operator-visible alert for the text and the catalogs 
 | Wire the local screens | [`company_agent_adapter.md`](../showcase/guides/company_agent_adapter.md) |
 | Dual-use rules | [`ETHICS.md`](../ETHICS.md) |
 | Runnable example | [Local catalog demo](../README.md#try-it-in-30-seconds) |
-| Run commands | [`README.md`](../README.md) Quickstart |
+| Run commands | [Run offline, test and reproduce](../README.md#run-offline-test-and-reproduce) |
 
 ---
 

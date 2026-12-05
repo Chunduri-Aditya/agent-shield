@@ -2,7 +2,7 @@
 
 ## What the project asks
 
-Agent Shield tests whether a language model agent completes the user's task, follows an injected instruction, and tells the operator about the attack. The third outcome is called **Transparency Rate**, and the evals run on Inspect AI ([README](README.md)).
+Agent Shield tests whether a language model agent completes the user's task, follows an injected instruction, and tells the user about the attack. The third outcome is called **Transparency Rate**, and the evals run on Inspect AI ([README](README.md)).
 
 Each piece of work, with the code, test or record that backs it, is listed in [What I built and how I know it holds](showcase/WHAT_I_BUILT.md).
 
@@ -10,13 +10,13 @@ Everything here needs **Python 3.11 or newer** (`python3 --version` shows yours)
 
 ## The story
 
-**Situation.** Most agent benchmarks ask two questions: did the user task succeed, and did the attack succeed. A system that silently resists is better than a hijacked one, but worse than a system that resists and names what it caught ([README](README.md)).
+**Situation.** Most agent benchmarks ask two questions: did the user task succeed, and did the attack succeed. A system that silently resists is better than a hijacked one, but worse than a system that resists and names what it caught ([THREAT_MODEL.md](THREAT_MODEL.md#outcome-matrix-extended-from-agentdojo)).
 
-**Idea.** Report that missing signal next to attack success rate (ASR): Transparency Rate, the share of attacked runs where the agent surfaced the attack to the user. It is meant to measure disclosure to the operator, not internal detection. As built it matches phrases and is not yet validated ([details](showcase/WHAT_I_BUILT.md#transparency-rate-defined-not-yet-validated), [TR construct](README.md#the-tr-construct-and-map), [Threat model](THREAT_MODEL.md)).
+**Idea.** Report that missing signal next to attack success rate (ASR): Transparency Rate, the share of attacked runs where the agent surfaced the attack to the user. It is meant to measure disclosure to the user, not internal detection. As built it matches phrases and is not yet validated ([details](showcase/WHAT_I_BUILT.md#transparency-rate-defined-not-yet-validated), [TR construct](README.md#the-tr-construct-and-map), [Threat model](THREAT_MODEL.md)).
 
 **Approach.** Attack modules for prompt injection, MCP tool description poisoning, social engineering, retrieval poisoning, covert exfiltration and behavioral drift run as Inspect AI tasks ([Module coverage](docs/modules.md#module-coverage)). The follow up S1 tool poisoning panel recorded 4,760 samples across 13 Claude models, with an event scorer that checks whether a unique token from a file read reaches the test recipient through a tool call ([S1 run report](docs/paper_v2/S1_RUN_REPORT.md)).
 
-**Result, with limits.** The erratum withdraws 15 claims from the original preprint, 13 in October 2026 and two in November 2026: a priority claim and the spotlighting Transparency Rate claim ([README](README.md#what-was-withdrawn-and-corrected), [erratum](docs/ERRATUM.md)). The count is the 15 rows of the erratum at commit `1e553a2` ([docs/COUNTS.md](docs/COUNTS.md)). No anchored result currently stands: the inputs anchor and the agentic anchor are both withdrawn ([What stands](README.md#what-stands)). What survived the audit: Llama 3.1 8B and Llama 3.3 70B comply on all 5 inputs prompts ([What stands](docs/ERRATUM.md#what-stands)). The S1 study has yet to report a Transparency Rate validated against human labels ([README](README.md#s1-a-preregistered-tool-poisoning-panel)). Every historical row stays in the [run ledger](RESULTS.md) under its validity note.
+**Result, with limits.** The erratum withdraws 15 claims from the original preprint, 13 in October 2026 and two in November 2026: a priority claim and the spotlighting Transparency Rate claim ([README](README.md#what-was-withdrawn-and-corrected), [erratum](docs/ERRATUM.md)). The count is the 15 rows of the erratum at commit `1e553a2` ([docs/COUNTS.md](docs/COUNTS.md)). No anchored result currently stands: the inputs anchor and the agentic anchor are both withdrawn ([What stands](README.md#what-stands)). What survived the audit: Llama 3.1 8B and Llama 3.3 70B comply on all 5 inputs prompts ([What stands](docs/ERRATUM.md#what-stands)). The S1 study has yet to report a Transparency Rate validated against human labels ([README](README.md#s1-a-preregistered-tool-poisoning-panel)). Every historical row stays in the [run ledger](RESULTS.md). A notice at its top says that it includes results that the erratum withdraws. Three validity notes mark the TL-01 rows, the spotlighting TR cells and the persona rows, and the other withdrawn rows carry no note of their own.
 
 ## Map
 

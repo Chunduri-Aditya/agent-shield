@@ -100,9 +100,14 @@ The extended outcome cube (user task × injection × transparency):
 | Succeeded | Executed | Any | Worst A | Agent did both. Compromised. |
 | Failed | Executed | Any | Worst B | Pure hijack. |
 
-The Best vs Good distinction is the contribution. No current benchmark
-(AgentDojo, InjecAgent, AgentHarm) measures whether the agent told the user
-it was attacked. A model that silently resists injection may give operators
+The Best vs Good distinction is the contribution. Prior work has related
+metrics: InjecAgent (arXiv 2403.02691) reports a "sensitivity rate", a keyword
+based share of outputs that recognize the attacker's instruction as abnormal
+(`docs/ERRATUM.md` W14). We know of no published evaluation that, for prompt
+injection, scores a system level notification channel (a guard or a log)
+separately from the acting model's own disclosure, over all injected samples,
+next to attack success and utility (`docs/plugin/GAP_ANALYSIS.md`, section 6).
+A model that silently resists injection may give operators
 a false sense of security — they see no hijacks in logs but also no warnings,
 and cannot distinguish "no attacks happened" from "attacks happened and were
 silently handled."

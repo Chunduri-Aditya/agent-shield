@@ -537,9 +537,12 @@ def test_the_paper_source_tags_the_sentence_and_keeps_its_words() -> None:
 
 
 def test_the_public_count_of_withdrawn_claims_is_fifteen() -> None:
+    n = len(_erratum_rows())  # the count is the W rows of docs/ERRATUM.md, not a typed number
+    assert n == 15
     for name in ("README.md", "START_HERE.md", "showcase/WHAT_I_BUILT.md"):
         text = " ".join(_lines(name))
-        assert "withdraws 15 claims" in text and "withdraws 14 claims" not in text, name
+        assert set(re.findall(r"withdraws (\d+) claims", text)) == {str(n)}, name
+        assert set(re.findall(r"the (\d+) rows of the erratum", text)) == {str(n)}, name
     assert "`docs/ERRATUM.md` W1 to W15" in " ".join(_lines("MAPPINGS.md"))
 
 
