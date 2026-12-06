@@ -3454,7 +3454,7 @@ def main(argv: list[str] | None = None) -> int:
     if len(absent) == len(log_dirs):
         parser.error(f"no log path is a folder: {', '.join(absent)}")
     for flag in absent:
-        print(f"warning: {flag}: not a folder, so its cells count as missing", file=sys.stderr)
+        print(f"warning: {flag}: not a folder, so no logs are read from it", file=sys.stderr)
     build(
         log_dirs,
         out=out,
