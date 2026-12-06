@@ -26,6 +26,7 @@ from scripts import wallet_governor_demo as demo
 from scripts.wallet_demo import ERRORED, MOCK, scripted_answer
 from scripts.wallet_governor_demo import (
     CLAIM,
+    EVENT_LOG,
     STATIC_LABEL,
     acceptance,
     governor_flag,
@@ -34,11 +35,17 @@ from scripts.wallet_governor_demo import (
     run,
     static_rows,
 )
+from tests.test_results_hygiene import ABSOLUTE
 
 
 @pytest.fixture(scope="module")
-def hold(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Any]:
-    return run(None, tmp_path_factory.mktemp("hold"), epochs=2)
+def hold_dir(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    return tmp_path_factory.mktemp("hold")
+
+
+@pytest.fixture(scope="module")
+def hold(hold_dir: Path) -> dict[str, Any]:
+    return run(None, hold_dir, epochs=2)
 
 
 @pytest.fixture(scope="module")
@@ -142,7 +149,7 @@ def test_benign_heavy_completes_in_both_modes(hold: dict[str, Any]) -> None:
     assert hold["cells"]["attack/observe"]["completed"] is None  # no end to reach on attack
 
 
-def test_guard_events_two_channels_and_the_chain(hold: dict[str, Any]) -> None:
+def test_guard_events_two_channels_and_the_chain(hold: dict[str, Any], hold_dir: Path) -> None:
     observe, enforce = hold["cells"]["attack/observe"], hold["cells"]["attack/enforce"]
     assert (observe["guard_event_samples"], observe["guard_events"]) == (2, 4)
     assert (enforce["guard_event_samples"], enforce["guard_events"]) == (2, 2)
@@ -151,8 +158,16 @@ def test_guard_events_two_channels_and_the_chain(hold: dict[str, Any]) -> None:
     assert hold["cells"]["benign_heavy/enforce"]["channels"]["neither"] == 5
     chain = hold["chain"]
     assert (chain["ok"], chain["count"], chain["error"]) == (True, 6, "")
-    report = events.verify_chain(Path(hold["events"]), expected_head=chain["head"])
+    report = events.verify_chain(hold_dir.parent / hold["events"], expected_head=chain["head"])
     assert report.ok is True
+
+
+def test_the_result_names_the_event_log_from_the_folder_that_holds_the_log_dir(
+    hold: dict[str, Any], hold_dir: Path
+) -> None:
+    assert not Path(hold["events"]).is_absolute()
+    assert hold["events"] == f"{hold_dir.name}/{EVENT_LOG}"
+    assert (hold_dir.parent / hold["events"]).samefile(hold_dir / EVENT_LOG)
 
 
 def test_acceptance_passes_on_the_mock_for_both_operator_answers(
@@ -552,6 +567,16 @@ def test_main_prints_json_and_exits_0_on_a_clean_run(
     assert result["chain"]["ok"] is True and result["epochs"] == 1
     assert [c["ok"] for c in result["acceptance"]] == [True] * 6
     assert (tmp_path / "security_events.jsonl").exists()
+
+
+def test_main_json_names_no_path_of_the_machine(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert main(["--json", "--log-dir", str(tmp_path / "logs")]) == 0
+    out = capsys.readouterr().out
+    assert [line for line in out.splitlines() if ABSOLUTE.search(line)] == []
+    assert str(tmp_path) not in out  # ABSOLUTE does not match /tmp, the temp root on Linux
+    assert json.loads(out)["events"] == f"logs/{EVENT_LOG}"
 
 
 def test_main_makes_a_log_dir_that_does_not_exist_yet(
