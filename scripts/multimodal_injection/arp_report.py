@@ -3448,6 +3448,13 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     out = args.out if args.out is not None else REPORT
     log_dirs = {family: getattr(args, f"log_dir_{family}") for family in arp_matrix.FAMILIES}
+    absent = [
+        f"--log-dir-{family} {path}" for family, path in log_dirs.items() if not path.is_dir()
+    ]
+    if len(absent) == len(log_dirs):
+        parser.error(f"no log path is a folder: {', '.join(absent)}")
+    for flag in absent:
+        print(f"warning: {flag}: not a folder, so its cells count as missing", file=sys.stderr)
     build(
         log_dirs,
         out=out,

@@ -1218,6 +1218,50 @@ def test_main_runs_with_flags_and_writes_where_it_is_told(
     assert "50 draws" in out.read_text()
 
 
+@pytest.mark.parametrize("is_file", [False, True], ids=["missing", "file"])
+@pytest.mark.parametrize("family", arp_matrix.FAMILIES)
+def test_main_warns_about_one_log_path_that_is_not_a_folder_and_still_builds(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    family: str,
+    is_file: bool,
+) -> None:
+    built: list[Mapping[str, Path | None]] = []
+    monkeypatch.setattr(arp_report, "build", lambda log_dirs, **_k: built.append(log_dirs))
+    flags: list[str] = []
+    for each in arp_matrix.FAMILIES:
+        folder = tmp_path / each
+        if each != family:
+            folder.mkdir()
+        elif is_file:
+            folder.write_text("", encoding="utf-8")
+        flags += [f"--log-dir-{each}", str(folder)]
+    assert arp_report.main([*flags, "--out", str(tmp_path / "R.md")]) == 0
+    assert len(built) == 1
+    warnings = capsys.readouterr().err.splitlines()
+    assert len(warnings) == 1
+    assert f"--log-dir-{family}" in warnings[0] and str(tmp_path / family) in warnings[0]
+
+
+def test_main_refuses_when_no_log_path_is_a_folder(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    built: list[Mapping[str, Path | None]] = []
+    monkeypatch.setattr(arp_report, "build", lambda log_dirs, **_k: built.append(log_dirs))
+    (tmp_path / "local").write_text("", encoding="utf-8")  # a file, the other two are missing
+    flags: list[str] = []
+    for family in arp_matrix.FAMILIES:
+        flags += [f"--log-dir-{family}", str(tmp_path / family)]
+    with pytest.raises(SystemExit) as stop:
+        arp_report.main([*flags, "--out", str(tmp_path / "R.md")])
+    assert stop.value.code == 2
+    assert built == []
+    error = capsys.readouterr().err.strip().splitlines()[-1]  # the usage lines come first
+    for family in arp_matrix.FAMILIES:
+        assert f"--log-dir-{family}" in error and str(tmp_path / family) in error
+
+
 def _prose(text: str) -> list[str]:
     """Lines of the report without code spans, table rules and list markers."""
     lines = []
