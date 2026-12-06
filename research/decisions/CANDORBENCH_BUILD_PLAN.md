@@ -283,7 +283,7 @@ not. Nothing in the suite tests paraphrase recall or benign false positives, whi
 the 0.600 FDR above was shipping undetected. The gap is coverage, not a suite that cannot
 fail. Ship the two corpora above as tests and that closes.
 
-Note: pytest tracebacks print a stale rootdir of `/Users/chunduri/Desktop/agent-shield`,
+Note: pytest tracebacks print a stale rootdir of `~/Desktop/agent-shield`,
 which does not exist. Live imports resolve correctly to `Desktop/Projects/agent-shield`.
 Cache artifact from the pre move layout, harmless, but clear `.pytest_cache` and the root
 `__pycache__` so it stops misdirecting future debugging.

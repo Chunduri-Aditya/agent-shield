@@ -50,7 +50,7 @@ Batch results (`judge_s1.py status`, `DATA/v2_s1/judge/RUN_STATUS.md`):
 - **Morning folders:** `DATA/v2_s1/labels_heldout/` (226 held out items, 51 relabel items, loads in `label.py`) and `DATA/v2_s1/verify/dev/` (230 dev items, each with the judge's form, loads in `verify.py`). `tr_stats.py` and `tr_ppi.py` ran on the real files: with 0 human labels, the D49 bar reads "not met", as it should.
 
 ## Morning steps (Aditya)
-DATA below is `/Users/chunduri/Desktop/Projects/agent-shield-complete/agent-shield-pilot-data/v2_s1`. Run the tools from the repo root with no Claude session open while you label or verify (D44).
+DATA below is `../agent-shield-pilot-data/v2_s1`, relative to the repo root. Run the tools from the repo root with no Claude session open while you label or verify (D44).
 
 1. Read `DATA/judge/RUN_STATUS.md`. It holds operational counts only: every batch judged, valid forms, the served model and the stop reasons.
 2. The four defaults in the table above are confirmed (D55).
