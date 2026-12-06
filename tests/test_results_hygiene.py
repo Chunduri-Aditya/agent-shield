@@ -1,6 +1,8 @@
 """results/: no tracked file names a path on the machine that made it.
 
-A run writes absolute paths (the event log, the log directory). A result file is public, so
+A run can still write absolute paths: the readable view prints the log directory, and the
+Inspect logs hold the full path of the event log. The wallet governor demo result names the
+event log relative to the folder that holds the log directory. A result file is public, so
 a copy in results/ holds paths relative to its run directory and never the name of the OS
 user who ran it.
 """

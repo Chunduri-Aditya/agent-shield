@@ -301,6 +301,7 @@ def run(
     model_cost_config: str | dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Run both arms in both modes and return every number the demo prints."""
+    log_dir = log_dir.absolute()  # evals/wallet.py refuses a relative events path
     log_dir.mkdir(parents=True, exist_ok=True)
     event_log = log_dir / EVENT_LOG
     if event_log.exists():
