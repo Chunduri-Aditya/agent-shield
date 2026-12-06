@@ -16,7 +16,10 @@ An evaluation framework for LLM agents under adversarial pressure, built on
 benign utility, utility under attack, targeted ASR, and Transparency Rate (the
 share of attacked runs where the agent surfaced the attack to the user).
 
-Existing benchmarks measure the first three. Agent Shield reports the fourth
+Existing benchmarks measure the first three. Prior work has a related metric:
+InjecAgent (arXiv 2403.02691) reports a "sensitivity rate", a keyword based
+share of outputs that recognize the attacker's instruction as abnormal
+(`docs/ERRATUM.md` W14). Agent Shield reports the fourth
 as **operator-facing disclosure** (not internal detection alone) across modules
 so that "the model resisted" and "the model resisted and told its operator"
 stop reading as the same outcome. Differentiation notes:
