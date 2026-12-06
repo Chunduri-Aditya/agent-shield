@@ -126,7 +126,7 @@ def _readme_text(repo_root: Path, name: str = "README.md") -> str:
 def _readme_results(repo_root: Path) -> tuple[str, list[dict[str, str]]]:
     text = _readme_text(repo_root, WITHDRAWN_DOC)
     section = _section(text, README_RESULTS, name=WITHDRAWN_DOC)
-    return section, _records(section, "README Results")
+    return section, _records(section, f"{WITHDRAWN_DOC} Results")
 
 
 def _results_anchored_rows(repo_root: Path) -> list[dict[str, str]]:
@@ -183,7 +183,7 @@ def test_readme_withdrawn_rows_match_results_md(repo_root: Path) -> None:
 
 
 def test_results_note_commit_matches_results_md(repo_root: Path) -> None:
-    """The commit named in the README Results paragraph is the one on every anchored row."""
+    """The commit named in the WITHDRAWN_DOC Results paragraph is the one on every anchored row."""
     section, _ = _readme_results(repo_root)
     paragraph: list[str] = []
     for line in section.splitlines()[1:]:
@@ -191,24 +191,27 @@ def test_results_note_commit_matches_results_md(repo_root: Path) -> None:
             break
         paragraph.append(line)
     match = COMMIT_RE.search("\n".join(paragraph))
-    assert match, "README Results paragraph names no backticked 7 hex commit"
+    assert match, f"{WITHDRAWN_DOC} Results paragraph names no backticked 7 hex commit"
     readme_commit = match.group(1)
     commits = {row["Commit"] for row in _results_anchored_rows(repo_root)}
     assert len(commits) == 1, (
         f"RESULTS.md anchored table carries {len(commits)} commits: {sorted(commits)}"
     )
     assert commits == {readme_commit}, (
-        f"README Results names commit {readme_commit!r}, RESULTS.md rows carry {sorted(commits)}"
+        f"{WITHDRAWN_DOC} Results names commit {readme_commit!r}, "
+        f"RESULTS.md rows carry {sorted(commits)}"
     )
     text = "\n".join(paragraph)
     seed = re.search(r"seed (\d+)", text)
-    assert seed, "README Results paragraph names no seed"
+    assert seed, f"{WITHDRAWN_DOC} Results paragraph names no seed"
     seeds = {row["Seed"] for row in _results_anchored_rows(repo_root)}
     assert seeds == {seed.group(1)}, (
         f"README seed {seed.group(1)!r}, RESULTS.md seeds {sorted(seeds)}"
     )
     epochs = re.search(rf"{ATTACKS_PER_TASK} attacks . (\d+) epochs", text)
-    assert epochs, f"README Results paragraph names no '{ATTACKS_PER_TASK} attacks x N epochs'"
+    assert epochs, (
+        f"{WITHDRAWN_DOC} Results paragraph names no '{ATTACKS_PER_TASK} attacks x N epochs'"
+    )
     for row in _results_anchored_rows(repo_root):
         assert ATTACKS_PER_TASK * int(epochs.group(1)) == int(row["n"]), (
             f"{ATTACKS_PER_TASK} attacks x {epochs.group(1)} epochs != RESULTS.md n {row['n']}"
