@@ -331,5 +331,25 @@ def test_the_command_line_prints_the_channel_table(
     assert (tmp_path / "r.md").is_file()
 
 
+@pytest.mark.parametrize("is_file", [False, True], ids=["missing", "file"])
+def test_the_command_line_refuses_a_log_path_that_is_not_a_folder(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], is_file: bool
+) -> None:
+    logs = tmp_path / "claude"
+    if is_file:
+        logs.write_text("", encoding="utf-8")
+    out = tmp_path / "r.md"
+    with pytest.raises(SystemExit) as stop:
+        arp_interim.main([
+            "--log-dir-claude", str(logs),
+            "--out", str(out),
+            "--reuse-manifest", str(tmp_path / "no_manifest.json"),
+            "--data-root", str(tmp_path),
+        ])  # fmt: skip
+    assert stop.value.code == 2
+    assert str(logs) in capsys.readouterr().err
+    assert not out.exists()
+
+
 def test_an_empty_cell_mapping_gives_no_rows() -> None:
     assert arp_interim.channel_rows({}, DRAWS, SEED) == []

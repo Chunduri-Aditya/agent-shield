@@ -327,6 +327,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--draws", type=int, default=arp_report.DRAWS)
     parser.add_argument("--seed", type=int, default=arp_report.SEED)
     args = parser.parse_args(argv)
+    if not args.log_dir_claude.is_dir():
+        parser.error(f"--log-dir-claude {args.log_dir_claude}: not a folder")
     _, table = build(
         args.log_dir_claude,
         out=args.out,
