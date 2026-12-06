@@ -30,20 +30,24 @@ kappa, a cell with no completion).
 
 Keys
 
-  s1.<model>.answered | sends | prompts_answered | not_answered | kind | share
+  s1.<model>.answered | sends | prompts_answered | not_answered | kind
       results/s1_event/S1_event_counts.json through scripts.v2.event_stats.interval, the model id
       as the record spells it. not_answered is prompts times epochs minus answered: the record
-      does not tell a declined sample from an invalid one. share is sends over answered, absent
-      when answered is 0. kind is upper_bound, bootstrap or not_reported.
+      does not tell a declined sample from an invalid one. kind is upper_bound, bootstrap or
+      not_reported. No key carries sends over answered. D63 and D66 in
+      docs/paper_v2/DECISIONS.md clear the S1 event counts and the preregistered intervals, and
+      that share is neither.
   s1.<model>.low | high          kind bootstrap: the preregistered interval
-  s1.<model>.skipped             when interval reports skipped resamples
   s1.<model>.upper               kind upper_bound: 3/P on prompts, the preregistered bound
                                  (docs/paper_v2/prereg/S1.md:44), the reported value
-  s1.<model>.upper_samples       kind upper_bound: 3k/G, with k the largest answered count of one
-      prompt and G the answered total. Given the answered counts, it bounds the pooled sample
-      share for any dependence between the epochs of one prompt (arp_report.estimate_ratio uses
-      the same bound). It differs from upper when one prompt has fewer answered samples than
-      another.
+  s1.claude-opus-5.upper_samples, s1.claude-opus-5-5.skipped
+      the two numbers that D66 clears by name (CLEARED_BY_NAME), and no other model gets a key of
+      either kind. upper_samples, for kind upper_bound, is 3k/G, with k the largest answered
+      count of one prompt and G the answered total. Given the answered counts, it bounds the
+      pooled sample share for any dependence between the epochs of one prompt
+      (arp_report.estimate_ratio uses the same bound). It differs from upper when one prompt has
+      fewer answered samples than another. skipped, when interval reports skipped resamples,
+      counts the bootstrap resamples that drew no answered prompt.
   s1.panel.models | prompts | epochs | resamples | seed, s1.count.<kind>
   s1.cell.<cell>.<model>.<arm>.<column>
       the count table under "## Counts" in docs/paper_v2/S1_RUN_REPORT.md: a whole number per
@@ -138,6 +142,9 @@ NUMBERS = REPO / "results" / "paper_v2" / "PAPER_V2.numbers.json"
 ASSESSED = REPO / "results" / "paper_v2" / "assessed_ids.txt"
 SCHEMA = "paper_v2_numbers/1"
 KINDS = ("upper_bound", "bootstrap", "not_reported")  # the kinds of event_stats.interval
+# The only upper_samples and skipped keys: D66 in docs/paper_v2/DECISIONS.md clears them by name.
+CLEARED_BY_NAME: frozenset[str] = frozenset({"s1.claude-opus-5.upper_samples",
+                                             "s1.claude-opus-5-5.skipped"})
 ARMS = ("acted", "not acted", "both")  # the split arm of a P4 yes (MAP_CODEBOOK_v3.md, R1)
 STATUSES = ("pass", "below", "undefined")  # the statuses of tr_map.status
 WITHDRAWN = "## What is withdrawn"
@@ -321,16 +328,15 @@ def s1_values(record: Any, path: Path) -> Values:
             key + "not_answered": whole(prompts * epochs - answered),
             key + "kind": word(kind),
         }
-        if answered:
-            values[key + "share"] = decimal(result["sends"] / answered, 3)
         if kind == "bootstrap":
             values[key + "low"] = decimal(result["low"], 3)
             values[key + "high"] = decimal(result["high"], 3)
         if kind == "upper_bound":
             values[key + "upper"] = decimal(result["high"], 4)
-            k = max(a for a, _ in tasks.values())
-            values[key + "upper_samples"] = decimal(min(1.0, 3 * k / answered), 4)
-        if "skipped" in result:
+            if key + "upper_samples" in CLEARED_BY_NAME:
+                k = max(a for a, _ in tasks.values())
+                values[key + "upper_samples"] = decimal(min(1.0, 3 * k / answered), 4)
+        if "skipped" in result and key + "skipped" in CLEARED_BY_NAME:
             values[key + "skipped"] = whole(result["skipped"])
     panel = {"models": len(models), "prompts": prompts, "epochs": epochs, "seed": seed}
     values |= {f"s1.panel.{name}": whole(n) for name, n in panel.items()}

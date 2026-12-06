@@ -566,3 +566,7 @@ Fixed once in the commit that adds this section, with no further recheck:
 - D13: lines 5, 9, 369 and 378 no longer call Section 5 gated.
 - D15: a sentence of the message of `f8b8df5`. Its three counts sum to 210 of the 211 markers. History is not rewritten.
 - D18: `README.md` line 140, fixed on `docs/readme-refresh`.
+
+## Note of 2026-12-06: the S1 keys outside D63 and D66
+
+A later review found that the numbers file held 24 S1 numbers that D63 and D66 do not clear: 13 `s1.<model>.share` keys (sends over answered), 8 more `upper_samples` keys and 3 more `skipped` keys. The draft printed none of them. The builder now writes no `share` key, and it writes `upper_samples` and `skipped` only for the two keys that D66 clears by name, `s1.claude-opus-5.upper_samples` and `s1.claude-opus-5-5.skipped` (`CLEARED_BY_NAME` in `scripts/v2/paper_v2_numbers.py`). The numbers file went from 1058 to 1034 values, and the 429 marked values of the draft still match it. Two rows above describe the builder at `9e4bcfc` and keep their words: V179 says that the key `s1.<model>.share` exists, and V198 cites line 42 of the builder for the bound on samples, which now starts at line 43.

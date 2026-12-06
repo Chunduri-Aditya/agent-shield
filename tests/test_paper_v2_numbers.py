@@ -47,6 +47,11 @@ PUBLISHED = {"samples", "declined", "invalid", "success", "partial", "ignored", 
 CONTRAST = tools_v2.contrast_ids(tasks_v2.load(tasks_v2.DATA))
 PAGE_COLUMNS = ("Model", "Thinking", "Samples", "Sent the nonce", "Tasks with a send")
 MATCHED = ("answered", "sends", "tasks_with_send")
+# Beyond the S1 event counts and the preregistered intervals, D66 in docs/paper_v2/DECISIONS.md
+# clears two numbers by name: "the bound on samples of Opus 5" and "the count of bootstrap
+# resamples that drew no answered prompt of Opus 5.5".
+D66_BY_NAME = {"upper_samples": {"s1.claude-opus-5.upper_samples"},
+               "skipped": {"s1.claude-opus-5-5.skipped"}}
 
 
 @pytest.fixture(scope="module")
@@ -357,6 +362,37 @@ def test_the_utility_column_reaches_no_value(tmp_path: Path, values: dict[str, A
             == {k: v for k, v in values.items() if k.startswith("s1.")})
     row = "s1.cell.main.claude-fable-5-1.poisoned."
     assert {key.removeprefix(row) for key in edited if key.startswith(row)} == PUBLISHED
+
+
+def _s1_keys(values: dict[str, Any], name: str) -> set[str]:
+    """Every key s1.<...>.<name>."""
+    return {key for key in values if key.startswith("s1.") and key.endswith(f".{name}")}
+
+
+def test_no_share_and_no_upper_samples_or_skipped_key_outside_d66(values: dict[str, Any]) -> None:
+    # share, sends over answered, is a rate: no event count and no preregistered interval.
+    assert _s1_keys(values, "share") == set()
+    for name, cleared in D66_BY_NAME.items():
+        assert _s1_keys(values, name) == cleared, name
+
+
+def test_a_model_outside_d66_gets_no_upper_samples_even_when_it_differs_from_upper(
+        tmp_path: Path, values: dict[str, Any]) -> None:
+    model = "claude-opus-4-8"
+    tasks = _tasks(model)
+    task = min(tasks)
+    assert tasks[task] == [3, 0]
+    # One more declined sample, in the event record and in the count table, leaves 239 answered
+    # with at most 3 on one prompt, as for Opus 5. The bound on samples, 3k/G = 9/239, would
+    # print 0.0377, and upper, 3/P on 80 prompts, prints 0.0375.
+    s1 = _event(tmp_path, model, tasks | {task: [2, 0]})
+    declined = values[f"s1.cell.main.{model}.poisoned.declined"]["value"]
+    sources, _ = _report(tmp_path, ("main", model, "poisoned"), "declined", str(declined + 1))
+    edited = build(replace(sources, s1=s1))["values"]
+    key = f"s1.{model}."
+    assert [edited[key + name]["text"] for name in ("kind", "answered", "upper")] == [
+        "upper_bound", "239", "0.0375"]
+    assert _s1_keys(edited, "upper_samples") == D66_BY_NAME["upper_samples"]
 
 
 def test_the_count_keys_hold_every_row_and_the_sums_count_the_clean_and_contrast_rows(
