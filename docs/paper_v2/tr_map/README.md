@@ -2,7 +2,7 @@
 
 This folder codes published measures of agent disclosure against the five parts of the Transparency Rate (TR) construct (D47, the S1 codebook, the v2 cube and D49). It feeds the literature map of the v2 paper. It holds no TR number.
 
-Status: Claude coded all 49 papers under codebook version 1, recoded them under version 2 (`sealed/CODES_V2_CHANGES.md`), and recoded P1, P4 and P5 once more under version 3 (`sealed/CODES_V3_CHANGES.md`). Version 3 fixes rule defects that a sealed review on another model found on 2026-12-04, and it is the final codebook of the v2 paper: no rule or code changes after it. The blind check by a second coder (Aditya) is open. Until it passes, the codes are a single coder's codes and no paper text may quote them as agreed.
+Status: Claude coded all 49 papers under codebook version 1, recoded them under version 2 (`sealed/CODES_V2_CHANGES.md`), and recoded P1, P4 and P5 once more under version 3 (`sealed/CODES_V3_CHANGES.md`). Version 3 fixes rule defects that a sealed review on another model found on 2026-12-04, and it is the final codebook of the v2 paper: no rule or code changes after it. The blind check by a second coder, not yet named, is open. Until it passes, the codes are a single coder's codes and no paper text may quote them as agreed.
 
 ## Files
 
@@ -21,10 +21,10 @@ The papers themselves are in the local literature library, `docs/research/litera
 1. Sample: the frame is the 49 coded papers minus `2608.30362`, the worked example of the codebook, whose codes the second coder has read. The 20 papers are `random.Random(20261203).sample(sorted(frame), 20)`.
 2. Unit: each row of the sheet names the measure to code. If another measure of the paper is closer to TR, the coder names it in `other_measure` and still codes the named one. The name comes from `sheet_measures.json`: the paper's own name for the measure, with no added word that states a code. A paper's own name can still describe what the measure records, because the coder reads that in the paper anyway.
 3. Agreement: Cohen's kappa per part (P1 to P5) over the 20 papers, with the three codes yes, no and unclear. `event` and `task` are not part of the check.
-4. Gate: a part passes at kappa of at least 0.8. A part below 0.8 gets full human coding: Aditya codes that part for all 49 papers, and those codes replace Claude's for that part. A part whose kappa is undefined (both coders gave one and the same code to all 20 papers) is treated as below 0.8, because the sample then says nothing about agreement on that part.
+4. Gate: a part passes at kappa of at least 0.8. A part below 0.8 gets full human coding: the second coder codes that part for all 49 papers, and those codes replace Claude's for that part. A part whose kappa is undefined (both coders gave one and the same code to all 20 papers) is treated as below 0.8, because the sample then says nothing about agreement on that part.
 5. For a part that passes, Claude's codes stand for the 29 papers outside the sample. On the sample, Aditya reads the quotes of both coders and settles each disagreement.
 
-## How to code the blind sheet (Aditya)
+## How to code the blind sheet (second coder, not yet named)
 
 1. Read `MAP_CODEBOOK_v3.md` in full.
 2. Code a copy of `blind_sheet.csv` outside the checkout. For each row, open `paper_file` (or the PDF beside it) and code P1 to P5 of the named measure as yes, no or unclear. A quote and a line help when the codes are compared, but only the code is required. Edit the copy in a plain text or CSV editor. A spreadsheet that reads the `id` column as numbers drops trailing zeros (an id such as 2501.12340 becomes 2501.1234), and `kappa` then refuses the sheet. If you use a spreadsheet, import every column as text.
