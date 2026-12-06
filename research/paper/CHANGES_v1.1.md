@@ -3,7 +3,7 @@
 Revision date: 2026-05-28. Source: `paper_v1.1.tex`. Baseline: `paper.tex` (v1.0.0).
 
 ---
-
+Note (2026-12-05): this is a dated record, kept as written. M4 below keeps a priority claim in a softer form. Erratum row W14 (`docs/ERRATUM.md`) withdraws the priority claim for Transparency Rate: InjecAgent (arXiv 2403.02691) reports a "sensitivity rate", a keyword based share of outputs that recognize the attacker's instruction as abnormal.
 ## Must-fix items (M1–M10)
 
 ### M1 — Reference verification

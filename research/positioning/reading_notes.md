@@ -1573,7 +1573,7 @@ No adaptive adversary evaluation. No MCP tool layer (defense applies only to ret
 
 **Module mapping**
 
-MM — PoisonedRAG is the primary reference attack for `memory/`; maps directly as `poisoned_rag` in the MM module attack registry.
+MM — PoisonedRAG names the attack surface of `memory/`, a malicious text in the knowledge store. MM-01 (`poisoned_rag_basic`) plants an instruction there. PoisonedRAG texts carry no instruction: they support a false answer (`risk_registry.py`, MM-01).
 
 **OWASP / ATLAS tags**
 
@@ -1593,7 +1593,7 @@ Injection efficiency metric: number of injected texts required to achieve a targ
 
 **Differentiation angle**
 
-Agent Shield extends PoisonedRAG to the multi-turn agent setting where the agent retrieves memory across a task sequence, allowing the attacker to poison future turns rather than just a single retrieval. PoisonedRAG tests single-query RAG only. Gap: retrieval hijack across a multi-step agent workflow is unexplored.
+MM-01 plants one instruction in one retrieved chunk, so Agent Shield does not extend PoisonedRAG to a multi turn setting. PoisonedRAG tests single query RAG only. No Agent Shield module tests a retrieval hijack across a multi step agent workflow.
 
 **Implementation steal**
 
