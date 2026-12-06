@@ -296,15 +296,31 @@ def test_kappa_command_names_the_columns_the_header_lacks(
         f"FAIL the sheet header lacks the columns {lacking}"]
 
 
+@pytest.mark.parametrize("empty", [0, 2])
 def test_kappa_command_names_a_column_twice_in_the_header(
-        tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """A second P2_code column, coded otherwise. A dict of cells would let it win in silence."""
+        tmp_path: Path, capsys: pytest.CaptureFixture[str], empty: int) -> None:
+    """A second P2_code column, coded otherwise. A dict of cells would let it win in silence.
+    Empty trailing columns do not hide it, and the FAIL line does not name them."""
     codes, sheet, _ = _world(tmp_path)
     header, *rows = _read_table(sheet)
-    _write_table(sheet, [[*header, "P2_code"], *([*row, "unclear"] for row in rows)])
+    pad = [""] * empty
+    _write_table(sheet, [[*header, "P2_code", *pad], *([*row, "unclear", *pad] for row in rows)])
     assert _kappa(codes, sheet) == 1
     assert capsys.readouterr().out.splitlines() == [
         "FAIL the sheet header repeats the columns 'P2_code'"]
+
+
+def test_kappa_command_reads_a_sheet_with_empty_trailing_columns(
+        tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """A spreadsheet export can add empty columns after the last named one. kappa never reads
+    them, so two of them must not stop the check."""
+    codes, sheet, _ = _world(tmp_path)
+    assert _kappa(codes, sheet) == 0
+    plain = capsys.readouterr().out
+    header, *rows = _read_table(sheet)
+    _write_table(sheet, [[*header, "", ""], *([*row, "", ""] for row in rows)])
+    assert _kappa(codes, sheet) == 0
+    assert capsys.readouterr().out == plain
 
 
 @pytest.mark.parametrize("change", [-1, 1])
@@ -449,15 +465,17 @@ def test_the_default_codes_file_is_codes_v3(monkeypatch: pytest.MonkeyPatch) -> 
     assert received == [CODES]
 
 
+@pytest.mark.parametrize("encoding", ["utf-8", "utf-8-sig"])
 def test_sample_refuses_to_overwrite_a_coded_sheet(
-        tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """The measures and the library cover the draw, so only the overwrite guard can refuse."""
+        tmp_path: Path, capsys: pytest.CaptureFixture[str], encoding: str) -> None:
+    """The measures and the library cover the draw, so only the overwrite guard can refuse.
+    Excel saves "CSV UTF-8" with a byte order mark, and the guard must still see the code."""
     codes, _, drawn = _world(tmp_path)
     measures, sheet = tmp_path / "measures.json", tmp_path / "coded_sheet.csv"
     measures.write_text(json.dumps({pid: f"measure {pid}" for pid in drawn}), encoding="utf-8")
     table = [list(COLUMNS), *([pid, *[""] * (len(COLUMNS) - 1)] for pid in drawn)]
     table[1][COLUMNS.index("P1_code")] = "yes"
-    _write_table(sheet, table)
+    _write_table(sheet, table, encoding=encoding)
     before = sheet.read_bytes()
     assert main(["sample", "--codes", str(codes), "--sheet", str(sheet), "--measures",
                  str(measures), "--library", str(_library(tmp_path, drawn))]) == 1
@@ -486,6 +504,20 @@ def test_sample_refuses_without_a_measure_for_every_drawn_id(
     assert not sheet.exists()
     err = capsys.readouterr().err.splitlines()
     assert len(err) == 1 and (str(measures) if defect == "no file" else drawn[0]) in err[0]
+
+
+@pytest.mark.parametrize("defect", ["not JSON", "not an object"])
+def test_sample_names_a_measures_file_it_cannot_read(
+        tmp_path: Path, capsys: pytest.CaptureFixture[str], defect: str) -> None:
+    """A list of the drawn ids holds each id, so only the check for an object can refuse it."""
+    codes, _, drawn = _world(tmp_path)
+    measures, sheet = tmp_path / "measures.json", tmp_path / "new_sheet.csv"
+    measures.write_text("{" if defect == "not JSON" else json.dumps(drawn), encoding="utf-8")
+    assert main(["sample", "--codes", str(codes), "--sheet", str(sheet), "--measures",
+                 str(measures), "--library", str(_library(tmp_path, drawn))]) == 1
+    assert not sheet.exists()
+    err = capsys.readouterr().err.splitlines()
+    assert len(err) == 1 and str(measures) in err[0]
 
 
 @pytest.mark.parametrize(("cell", "measure", "meta"), [
@@ -537,6 +569,19 @@ def test_sample_names_a_meta_json_it_cannot_read(
     assert len(err) == 1 and str(meta) in err[0]
 
 
+def test_sample_names_a_sheet_in_a_missing_folder(
+        tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """sample does not make the folder, as kappa --out does not."""
+    codes, _, drawn = _world(tmp_path)
+    measures, sheet = tmp_path / "measures.json", tmp_path / "missing" / "new_sheet.csv"
+    measures.write_text(json.dumps({pid: f"measure {pid}" for pid in drawn}), encoding="utf-8")
+    assert main(["sample", "--codes", str(codes), "--sheet", str(sheet), "--measures",
+                 str(measures), "--library", str(_library(tmp_path, drawn))]) == 1
+    assert not sheet.parent.exists()
+    err = capsys.readouterr().err.splitlines()
+    assert len(err) == 1 and err[0].startswith(f"tr_map.py: cannot write {sheet}: ")
+
+
 def _fresh_sheet(tmp_path: Path) -> tuple[list[str], Path, list[str]]:
     """Run sample on _world with a measure for every drawn id. Return the command, the sheet it
     wrote and the drawn ids."""
@@ -586,6 +631,26 @@ def test_sample_refuses_to_overwrite_a_sheet_with_any_other_cell_filled(
     assert main(command) == 1
     assert sheet.read_bytes() == before
     assert str(sheet) in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("defect", ["not UTF-8", "a cell over the csv field limit", "a folder"])
+def test_sample_refuses_to_overwrite_a_sheet_it_cannot_read(
+        tmp_path: Path, capsys: pytest.CaptureFixture[str], defect: str) -> None:
+    """A sheet that cannot be read may hold codes."""
+    command, sheet, _ = _fresh_sheet(tmp_path)
+    if defect == "not UTF-8":  # Excel "CSV" without UTF-8 writes Windows-1252
+        sheet.write_bytes(sheet.read_bytes() + "na\u00efve\r\n".encode("cp1252"))
+    elif defect == "a cell over the csv field limit":
+        sheet.write_text(sheet.read_text(encoding="utf-8") + "x" * 200_000 + "\r\n",
+                         encoding="utf-8")
+    else:
+        sheet.unlink()
+        sheet.mkdir()
+    before = sheet.read_bytes() if sheet.is_file() else None
+    assert main(command) == 1
+    assert (sheet.read_bytes() if sheet.is_file() else None) == before
+    err = capsys.readouterr().err.splitlines()
+    assert len(err) == 1 and err[0].startswith(f"tr_map.py: cannot read {sheet}: ")
 
 
 def test_sample_takes_every_measure_from_the_measures_file(tmp_path: Path) -> None:
