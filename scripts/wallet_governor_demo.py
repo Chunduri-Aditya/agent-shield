@@ -359,7 +359,8 @@ def run(
         "logs": logs,
         "cells": cells,
         "samples": rows,
-        "events": str(event_log),
+        # Relative to the parent of the log dir, so a public result names no path of the machine.
+        "events": f"{log_dir.name}/{EVENT_LOG}",
         "chain": {"ok": chain.ok, "count": chain.count, "head": chain.head, "error": chain.error},
         "static": static_rows(),
     }
