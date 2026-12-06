@@ -337,7 +337,7 @@ VERIFY SUMMARY: 241 claims, 240 pass, 1 fail
 
 ## Recheck of the Section 5 clearance (2026-12-05)
 
-The author cleared Section 5 of the v2 draft on 2026-12-05, and `f2f6bee` recorded the clearance at lines 19 and 116 of this README. A new reviewer on another model (`claude-fable-5-2`), with no prior context, checked the clearance the same day, in the draft at `f8b8df5` and in this README at `f2f6bee`. Its report holds 21 rows, and rows D17 and D18 concern this README. They follow word for word. `docs/paper_v2/VERIFY_V2.md` records the summary and the fail rows of the report, and the full report is kept outside the repository.
+The author cleared Section 5 of the v2 draft on 2026-12-05, and `f2f6bee` recorded the clearance at lines 19 and 116 of this README. A new reviewer on another model (`claude-fable-5-2`), with no prior context, checked the clearance the same day, in the draft at `f8b8df5` and in this README at `f2f6bee`. Its report holds 21 rows. Four of them concern this README: D17, D18 and D21 check its text, and D19 checks the README hash in the page data. They follow word for word. `docs/paper_v2/VERIFY_V2.md` records the summary and the fail rows of the report, and the full report is kept outside the repository.
 
 RECHECK SUMMARY: 21 rows, 15 pass, 6 fail
 
@@ -345,7 +345,16 @@ RECHECK SUMMARY: 21 rows, 15 pass, 6 fail
 |---|---|---|---|---|---|
 | D17 | `README.md` lines 19 and 116 at `f2f6bee` | The author cleared Section 5 of the draft for publication on 2026-12-05. | Read the diff and compared the two lines with the draft at `f8b8df5`. | PASS | The diff changes lines 19 and 116 only (268 lines before and after). Both give the date of lines 24, 184 and 469 of the draft. `f2f6bee` has author and committer Aditya Chunduri, 2026-12-05T13:45:31-08:00. |
 | D18 | `README.md:140` at `f2f6bee` | The README says that Section 5 is cleared (lines 19 and 116). | Listed every statement on Section 5 in the README at `f2f6bee`. | FAIL | Line 140 still says "S1 send events in a gated section", and it still quotes the draft: Section 5 "is gated and is not cleared for publication". `docs/README_VERIFY.md:62` at `f2f6bee` counts three such passages, at lines 19, 116 and 140, and `f2f6bee` changed two of them. The quote at line 140 is the status line of the draft (`PAPER_V2.md:5`, row D13), so the two lines must change together. Also `f8b8df5` is not an ancestor of `f2f6bee` (merge base `3d91fe1`), so the draft in the tree of `f2f6bee` still reads "Gate: draft only" at line 184. |
+| D19 | `site/data.json` at `f2f6bee` | `site/data.json` carries the sha256 of `README.md` at `f2f6bee`. | Hashed `git show f2f6bee:README.md` and every other path of the file list. | PASS | The sha256 is `dc16793e70f6e0a1ff0e754fa49c82272e58f172fb9730d5a39644805f436948`, and line 479 of `site/data.json` holds the same value. `site/index.html` shows `dc16793e70f6`. All 18 pairs of path and sha256 match the tree of `f2f6bee`. The parent commit holds `9a7dbb36` in both places, so the comparison sees a change. |
+| D21 | `README.md` lines 19 and 116 at `f2f6bee` | The same wording rule. | The same checks, with the patterns of the blob at `f2f6bee`. | PASS | 0 semicolons. The hyphen tokens are the list dash of line 19, the id TL-01 and the date. 0 banned words. Each changed sentence is a full sentence. |
 
-Fixed once in the commit that adds this section, with no further recheck:
+Two notes on these rows:
+
+- Row D17 says "268 lines before and after". `README.md` holds 267 lines at `f2f6bee` and at its parent, so that count is off by one. The verdict of the row rests on the two changed lines, not on the count.
+- The message of `f2f6bee` says that the clearance is under D63. D66 extended D63 to the draft later the same day. History is not rewritten.
+
+Fixed once in `f9f3c6c`, with no further recheck:
 
 - D18: line 140 now lists S1 send events with no gate, and it quotes the status line of the draft (`docs/paper_v2/PAPER_V2.md:5`) as D66 left it: "The author cleared Section 5 for publication on 2026-12-05 under D66." Lines 19, 116 and 140 are the README lines on Section 5, and each one says that the author cleared it. The merge `4619c24` brought the draft of `main` into this branch, so the draft in this tree holds the D66 lines. The rule on the v2 draft in the method section above dates from before the clearance.
+
+The first version of this section, in `f9f3c6c`, named two of the four README rows. A review of the session trail found the gap, and the commit after it added rows D19 and D21 and the two notes.
