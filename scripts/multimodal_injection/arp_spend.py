@@ -109,6 +109,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--pgid", type=int, help="process group to stop at the cap (--watch)")
     parser.add_argument("--interval", type=float, default=INTERVAL_SECONDS)
     args = parser.parse_args(argv)
+    if not args.log_dir.is_dir():
+        parser.error(f"log_dir {args.log_dir}: not a folder")
     if not args.watch:
         spent, unreadable = total_spend(args.log_dir)
         print(f"{spent:.4f} USD, {unreadable} logs unreadable")

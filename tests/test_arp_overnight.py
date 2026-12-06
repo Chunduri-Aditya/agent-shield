@@ -674,6 +674,46 @@ def test_the_cache_reads_an_unchanged_log_once(tmp_path: Path) -> None:
     assert calls == ["x.eval", "x.eval"]
 
 
+@pytest.mark.parametrize("mode", [[], ["--watch", "--pgid", "1"]], ids=["total", "watch"])
+@pytest.mark.parametrize("is_file", [False, True], ids=["missing", "file"])
+def test_the_command_line_refuses_a_log_path_that_is_not_a_folder(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    is_file: bool,
+    mode: list[str],
+) -> None:
+    logs = tmp_path / "claude"
+    if is_file:
+        logs.write_text("", encoding="utf-8")
+
+    def never(*_args: object, **_kwargs: object) -> Any:
+        raise AssertionError("the spend was summed or watched on a path that is not a folder")
+
+    monkeypatch.setattr(arp_spend, "total_spend", never)
+    monkeypatch.setattr(arp_spend, "watch", never)
+    with pytest.raises(SystemExit) as stop:
+        arp_spend.main([str(logs), *mode])
+    assert stop.value.code == 2
+    assert str(logs) in capsys.readouterr().err
+
+
+def test_the_command_line_reads_an_existing_folder_in_both_modes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert arp_spend.main([str(tmp_path)]) == 0
+    assert capsys.readouterr().out == "0.0000 USD, 0 logs unreadable\n"
+    watched: list[Path] = []
+
+    def record(log_dir: Path, *_args: object) -> int:
+        watched.append(log_dir)
+        return 0
+
+    monkeypatch.setattr(arp_spend, "watch", record)
+    assert arp_spend.main([str(tmp_path), "--watch", "--pgid", "1"]) == 0
+    assert watched == [tmp_path]
+
+
 # ---------------------------------------------------------------------------
 # Guardrails config
 # ---------------------------------------------------------------------------
