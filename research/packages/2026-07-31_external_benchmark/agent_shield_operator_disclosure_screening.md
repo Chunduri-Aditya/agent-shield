@@ -2,6 +2,8 @@
 
 Snapshot date: 2026-07-31
 
+Note (2026-12-05): this is a dated record, kept as written. It screens the root READMEs of GitHub repositories only. Erratum row W14 (`docs/ERRATUM.md`) withdraws the priority claim for Transparency Rate: InjecAgent (arXiv 2403.02691) reports a "sensitivity rate", a keyword based share of outputs that recognize the attacker's instruction as abnormal.
+
 This ledger compares the central Agent Shield differentiator against every exact-name, non-fork public GitHub repository found in the census. It checks each root README for a public claim equivalent to **Transparency Rate as operator-facing disclosure by the acting agent**. It is a claim/positioning screen, not proof that an unmentioned feature cannot exist elsewhere in code, private deployments, papers, issues, or future versions.
 
 - Repositories screened: **171**

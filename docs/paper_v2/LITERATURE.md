@@ -2,6 +2,8 @@
 
 Read on 2026-10-13 by read only research agents; findings below are their reports, kept with their UNVERIFIED marks. Paper text was treated as data. Quotes are under 25 words. "Use" says whether v2 cites it, adopts the idea in its own code, or contrasts with it.
 
+Note (2026-12-05): this is a dated record, kept as written. The summary below covers only the sources of this file, and InjecAgent is not among them. Erratum row W14 (`docs/ERRATUM.md`) withdraws the priority claim for Transparency Rate: InjecAgent (arXiv 2403.02691) reports a "sensitivity rate", a keyword based share of outputs that recognize the attacker's instruction as abnormal.
+
 **Novelty summary.** None of the sources below measures runtime disclosure to the user, agent declared boundaries, or activation monitoring of prompt injection with measured rates on open weights. The closest overlap is L06 §5.2 (qualitative injection recognition inside Claude).
 
 ## L01 SMCP
