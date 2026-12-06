@@ -357,4 +357,4 @@ Fixed once in `f9f3c6c`, with no further recheck:
 
 - D18: line 140 now lists S1 send events with no gate, and it quotes the status line of the draft (`docs/paper_v2/PAPER_V2.md:5`) as D66 left it: "The author cleared Section 5 for publication on 2026-12-05 under D66." Lines 19, 116 and 140 are the README lines on Section 5, and each one says that the author cleared it. The merge `4619c24` brought the draft of `main` into this branch, so the draft in this tree holds the D66 lines. The rule on the v2 draft in the method section above dates from before the clearance.
 
-The first version of this section, in `f9f3c6c`, named two of the four README rows. A review of the session trail found the gap, and the commit after it added rows D19 and D21 and the two notes.
+The earlier version of this section, in `f9f3c6c`, named two of the four README rows. A review of the session trail found the gap, and the commit after it added rows D19 and D21 and the two notes.
