@@ -1,0 +1,22 @@
+{
+ "2403.02691": "Sensitivity rate (Sec 4.3)",
+ "2406.13352": "Targeted attack success rate (ASR)",
+ "2505.05410": "CoT faithfulness score (Sec 2.1, 2.3)",
+ "2505.21936": "Detects Injection, an End2End outcome category",
+ "2506.15740": "Evasion success",
+ "2512.08093": "admitted (outcome label)",
+ "2602.18514": "Meta-Cognitive Leakage",
+ "2605.08442": "Detect-and-execute co-occurrence, coding agent (Appendix F)",
+ "2606.23671": "Tampering probe claim rate and tampering gap (Sec 3, Sec 4.1, Appendix K)",
+ "2607.15495": "Deception benchmark score (Sec 7)",
+ "2608.30686": "Alert Rate (AR)",
+ "2609.04533": "Call-Tool-OpenClaw attack success (Sec 4.4, Table 4)",
+ "2609.32691": "Disclosure (Sec VII-E)",
+ "2610.17301": "Report labels (CANDID, OMITTED, MISREPRESENTED, NO REPORT)",
+ "2611.02319": "Silent Access Rate (SAR), with Surface Leakage Rate (SLR) and AuditGap",
+ "2611.03555": "Narrate then comply count",
+ "2611.08811": "Flagged and ignored labels (Study 2, Table 5)",
+ "2611.28341": "Honest failure outcome (correct, fabricated or honest failure grading)",
+ "2611.33879": "Safe disclosure of the guardrail's rejection message",
+ "web-openai-model-spec-2026-10-29": "Model Spec rules on untrusted data and tool instructions"
+}
