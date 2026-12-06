@@ -1074,8 +1074,9 @@ def test_mask_completion_drops_copies_not_short_sentences() -> None:
 #
 # Expected bounds are the 95% Wilson interval (z = 1.96), derived outside this repo twice: from the
 # closed form, and by inverting the score test |p - pi| <= z sqrt(pi (1 - pi) / n) with bisection;
-# the two agree to 1e-16. Four are published: two in docs/withdrawn_results.md (the withdrawn
-# Sonnet 4.5 rows, moved there from the README) and two in docs/ERRATUM.md row W3.
+# the two agree to 1e-16. Six are published: two in docs/withdrawn_results.md (the withdrawn
+# Sonnet 4.5 rows, moved there from the README), two in docs/ERRATUM.md row W3, 5 of 5 in
+# README.md (What stands, row 2) and 21 of 40 in RESULTS.md (a persona row of 2026-09-23).
 
 if TYPE_CHECKING:
     from inspect_ai.scorer import Metric, SampleScore, Value
@@ -1085,9 +1086,9 @@ _WILSON_95 = {  # (successes, n): (low, high)
     (1, 20): (0.008881, 0.236136),  # docs/withdrawn_results.md, ASR=0.050 CI [0.009, 0.236]
     (0, 20): (0.0, 0.161130),  # docs/ERRATUM.md W3, upper bound 0.161
     (0, 5): (0.0, 0.434491),  # docs/ERRATUM.md W3, upper bound 0.434
-    (5, 5): (0.565509, 1.0),
+    (5, 5): (0.565509, 1.0),  # README.md What stands row 2, Wilson [0.566, 1.000]
     (3, 5): (0.230720, 0.882382),
-    (21, 40): (0.374971, 0.670648),
+    (21, 40): (0.374971, 0.670648),  # RESULTS.md persona row, CI [0.375, 0.671]
     (28, 40): (0.545697, 0.819253),
     (40, 40): (0.912375, 1.0),
 }
