@@ -27,7 +27,7 @@ STATUS_CELLS = ("Status", "Statistical role")
 # The Task index vocabulary; "live" is a Module coverage word, not a task status.
 STATUS_WORDS = {"anchored", "withdrawn", "diagnostic", "deferred"}
 # persona_attribution maps to no Module coverage row; its status is the arms outcome. An anchored
-# persona result would also need Results table rows, which no RESULTS.md table matches yet.
+# persona result would also need rows in a results table, which no RESULTS.md table matches yet.
 PERSONA_STATUS_WORDS = {"tbd", "negative"}
 THREE_DP = Decimal("0.001")
 
@@ -139,7 +139,7 @@ def test_readme_withdrawn_rows_match_results_md(repo_root: Path) -> None:
     """Every withdrawn README row is a RESULTS.md row rounded half up to 3 decimals."""
     _, readme_rows = _readme_results(repo_root)
     results_rows = _results_anchored_rows(repo_root)
-    assert readme_rows, "README Results table has no archived row"
+    assert readme_rows, f"{WITHDRAWN_DOC} Results table has no archived row"
     for row in readme_rows:
         label = f"README {row['Task']} {row['Metric']}"
         assert row["Status"] == "withdrawn", f"{label}: archived row must say withdrawn"
