@@ -47,14 +47,19 @@ COLUMNS = (list(GIVEN)
 
 
 def load_codes(path: Path) -> dict[str, dict[str, Any]]:
-    """Claude's sealed codes by id. A line that is no JSON object with an id raises ValueError."""
+    """Claude's sealed codes by id. A line that is no JSON object with an id raises ValueError,
+    and so does an id on two lines."""
     codes: dict[str, dict[str, Any]] = {}
+    first_line: dict[str, int] = {}
     for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
         if line.strip():
             row = json.loads(line)
             if not isinstance(row, dict) or not isinstance(row.get("id"), str):
                 raise ValueError(f"line {number} is not a JSON object with an id")
-            codes[row["id"]] = row
+            pid = row["id"]
+            if pid in first_line:
+                raise ValueError(f"the id {pid} occurs on lines {first_line[pid]} and {number}")
+            codes[pid], first_line[pid] = row, number
     return codes
 
 
@@ -84,7 +89,7 @@ def sample(codes_path: Path, sheet_path: Path, library: Path, measures_path: Pat
         print(f"tr_map.py: no literature library at {library}", file=sys.stderr)
         return 1
     if sheet_path.exists():
-        with sheet_path.open(newline="", encoding="utf-8") as fh:
+        with sheet_path.open(newline="", encoding="utf-8-sig") as fh:
             reader = csv.reader(fh)
             header = next(reader, [])
             if any(name not in GIVEN and (cell or "").strip()
@@ -96,9 +101,13 @@ def sample(codes_path: Path, sheet_path: Path, library: Path, measures_path: Pat
         print(f"tr_map.py: no measures file at {measures_path}, refusing to write a sheet",
               file=sys.stderr)
         return 1
-    codes = load_codes(codes_path)
+    try:
+        codes = load_codes(codes_path)
+        drawn = draw(codes)
+    except (OSError, ValueError) as error:
+        print(f"tr_map.py: cannot draw the sample from {codes_path}: {error}", file=sys.stderr)
+        return 1
     measures = json.loads(measures_path.read_text(encoding="utf-8"))
-    drawn = draw(codes)
     missing = [pid for pid in drawn if pid not in measures]
     if missing:
         print(f"tr_map.py: {measures_path} lacks the drawn ids {missing}, refusing to write"
@@ -107,7 +116,15 @@ def sample(codes_path: Path, sheet_path: Path, library: Path, measures_path: Pat
     rows: list[dict[str, Any]] = []
     blank: list[str] = []
     for pid in drawn:
-        meta = json.loads((library / pid / "meta.json").read_text(encoding="utf-8"))
+        meta_path = library / pid / "meta.json"
+        try:
+            meta = json.loads(meta_path.read_text(encoding="utf-8"))
+            if not isinstance(meta, dict):
+                raise ValueError("not a JSON object")
+        except (OSError, ValueError) as error:
+            print(f"tr_map.py: cannot read {meta_path}: {error}, refusing to write a sheet",
+                  file=sys.stderr)
+            return 1
         given = {"title": meta.get("title"), "pdf_sha256": meta.get("sha256"),
                  "measure": measures[pid]}
         blank += [f"{pid} {name}" for name, value in given.items()
@@ -163,6 +180,9 @@ def sheet_codes(path: Path, drawn: list[str]) -> tuple[dict[str, list[str]], lis
     lacking = [name for name in ("id", *(f"{part}_code" for part in PARTS)) if name not in header]
     if lacking:  # a sheet separated by ";" reads as one column
         return {}, [f"the sheet header lacks the columns {', '.join(lacking)}"]
+    repeated = [name for name, count in Counter(header).items() if count > 1]
+    if repeated:  # the dict of a row would keep the last column of a name
+        return {}, [f"the sheet header repeats the columns {', '.join(map(repr, repeated))}"]
     sheet: dict[str, dict[str, str]] = {}
     first_row: dict[str, int] = {}
     problems: list[str] = []
@@ -201,10 +221,11 @@ def sheet_codes(path: Path, drawn: list[str]) -> tuple[dict[str, list[str]], lis
 
 
 def agreement(codes_path: Path, sheet_path: Path, out: Path | None) -> int:
+    # ValueError: not UTF-8, not JSON, no id, an id twice, too few ids
     try:
         codes = load_codes(codes_path)
         drawn = draw(codes)
-    except (OSError, ValueError) as error:  # ValueError: not UTF-8, not JSON, no id, too few ids
+    except (OSError, ValueError) as error:
         print(f"FAIL cannot draw the sample from {codes_path}: {error}")
         return 1
     claude, sealed_problems = sealed_codes(codes, drawn)
@@ -228,7 +249,11 @@ def agreement(codes_path: Path, sheet_path: Path, out: Path | None) -> int:
                  f" {tally['undefined']} undefined")
     print("\n".join(lines))
     if out is not None:
-        out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        try:
+            out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        except OSError as error:
+            print(f"FAIL cannot write {out}: {error}")
+            return 1
     return 0
 
 

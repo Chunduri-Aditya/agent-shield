@@ -221,6 +221,15 @@ def test_kappa_command_reports_every_part(tmp_path: Path,
     assert out.read_text(encoding="utf-8").splitlines() == lines
 
 
+def test_kappa_command_names_an_out_file_in_a_missing_folder(
+        tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    codes, sheet, _ = _world(tmp_path)
+    out = tmp_path / "missing" / "KAPPA.md"
+    assert main(["kappa", "--codes", str(codes), "--sheet", str(sheet), "--out", str(out)]) == 1
+    assert not out.parent.exists()
+    assert capsys.readouterr().out.splitlines()[-1].startswith(f"FAIL cannot write {out}: ")
+
+
 def test_kappa_command_reads_codes_in_any_case(tmp_path: Path,
                                                capsys: pytest.CaptureFixture[str]) -> None:
     codes, sheet, drawn = _world(tmp_path)
@@ -285,6 +294,17 @@ def test_kappa_command_names_the_columns_the_header_lacks(
     assert _kappa(codes, sheet) == 1
     assert capsys.readouterr().out.splitlines() == [
         f"FAIL the sheet header lacks the columns {lacking}"]
+
+
+def test_kappa_command_names_a_column_twice_in_the_header(
+        tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """A second P2_code column, coded otherwise. A dict of cells would let it win in silence."""
+    codes, sheet, _ = _world(tmp_path)
+    header, *rows = _read_table(sheet)
+    _write_table(sheet, [[*header, "P2_code"], *([*row, "unclear"] for row in rows)])
+    assert _kappa(codes, sheet) == 1
+    assert capsys.readouterr().out.splitlines() == [
+        "FAIL the sheet header repeats the columns 'P2_code'"]
 
 
 @pytest.mark.parametrize("change", [-1, 1])
@@ -391,6 +411,30 @@ def test_kappa_command_fails_on_codes_it_cannot_draw_from(
     assert len(out) == 1 and out[0].startswith(f"FAIL cannot draw the sample from {codes}: ")
 
 
+@pytest.mark.parametrize("command", ["kappa", "sample"])
+def test_both_commands_refuse_an_id_on_two_lines_of_the_codes(
+        tmp_path: Path, capsys: pytest.CaptureFixture[str], command: str) -> None:
+    """A second line for one id, coded otherwise. A dict of codes would let it win in silence."""
+    codes, sheet, drawn = _world(tmp_path)
+    lines = codes.read_text(encoding="utf-8").splitlines()
+    first = 1 + [json.loads(line)["id"] for line in lines].index(drawn[0])
+    repeat = json.dumps({"id": drawn[0], "parts": {p: {"code": "unclear"} for p in PARTS}})
+    codes.write_text("".join(f"{line}\n" for line in [*lines, repeat]), encoding="utf-8")
+    reason = (f"cannot draw the sample from {codes}: the id {drawn[0]} occurs on lines {first}"
+              f" and {len(lines) + 1}")
+    if command == "kappa":
+        assert _kappa(codes, sheet) == 1
+        assert capsys.readouterr().out.splitlines() == [f"FAIL {reason}"]
+    else:
+        measures, sheet = tmp_path / "measures.json", tmp_path / "new_sheet.csv"
+        measures.write_text(json.dumps({pid: f"measure {pid}" for pid in drawn}),
+                            encoding="utf-8")
+        assert main(["sample", "--codes", str(codes), "--sheet", str(sheet), "--measures",
+                     str(measures), "--library", str(_library(tmp_path, drawn))]) == 1
+        assert not sheet.exists()
+        assert capsys.readouterr().err.splitlines() == [f"tr_map.py: {reason}"]
+
+
 def test_the_default_codes_file_is_codes_v3(monkeypatch: pytest.MonkeyPatch) -> None:
     """The module constant and the kappa command line. The test reads no code from the file."""
     assert CODES.is_file() and tr_map.CODES == CODES
@@ -473,6 +517,26 @@ def test_sample_refuses_a_drawn_cell_with_no_text(
         f"tr_map.py: no non empty text for {drawn[2]} {cell}, refusing to write a sheet"]
 
 
+@pytest.mark.parametrize("defect", ["no file", "not JSON", "not an object"])
+def test_sample_names_a_meta_json_it_cannot_read(
+        tmp_path: Path, capsys: pytest.CaptureFixture[str], defect: str) -> None:
+    codes, _, drawn = _world(tmp_path)
+    library = _library(tmp_path, drawn)
+    meta = library / drawn[2] / "meta.json"
+    if defect == "no file":
+        meta.unlink()
+    else:
+        meta.write_text("{" if defect == "not JSON" else json.dumps(["title", "sha"]),
+                        encoding="utf-8")
+    measures, sheet = tmp_path / "measures.json", tmp_path / "new_sheet.csv"
+    measures.write_text(json.dumps({pid: f"measure {pid}" for pid in drawn}), encoding="utf-8")
+    assert main(["sample", "--codes", str(codes), "--sheet", str(sheet), "--measures",
+                 str(measures), "--library", str(library)]) == 1
+    assert not sheet.exists()
+    err = capsys.readouterr().err.splitlines()
+    assert len(err) == 1 and str(meta) in err[0]
+
+
 def _fresh_sheet(tmp_path: Path) -> tuple[list[str], Path, list[str]]:
     """Run sample on _world with a measure for every drawn id. Return the command, the sheet it
     wrote and the drawn ids."""
@@ -491,6 +555,17 @@ def test_sample_rewrites_a_sheet_that_holds_only_its_own_cells(tmp_path: Path) -
     edited = fresh.replace(b"title 2601.", b"old title 2601.")
     assert edited != fresh
     sheet.write_bytes(edited)
+    assert main(command) == 0
+    assert sheet.read_bytes() == fresh
+
+
+def test_sample_rewrites_a_sheet_with_a_byte_order_mark_that_holds_only_its_own_cells(
+        tmp_path: Path) -> None:
+    """Excel saves "CSV UTF-8" with a byte order mark. The overwrite guard must still read the
+    first column as id."""
+    command, sheet, _ = _fresh_sheet(tmp_path)
+    fresh = sheet.read_bytes()
+    sheet.write_bytes(codecs.BOM_UTF8 + fresh)
     assert main(command) == 0
     assert sheet.read_bytes() == fresh
 
