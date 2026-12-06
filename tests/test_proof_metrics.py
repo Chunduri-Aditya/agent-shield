@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 from agent_shield.runtime.mcp_proxy import ToolSpec
@@ -103,6 +104,26 @@ def test_default_proof_fixture_bundle() -> None:
     assert metrics.alert_rate_attack >= metrics.alert_rate_benign
     assert any("text attacks only" in n for n in metrics.notes)
     assert any("catalog labels only" in n for n in metrics.notes)
+
+
+def test_the_readme_replay_table_holds_the_counts_of_the_default_replay() -> None:
+    """The three cells of the README table under "Try it in 30 seconds" come from this replay."""
+    metrics = run_default_proof(
+        safety_cases_path=CASES,
+        catalog_path=CATALOG,
+        sessions_path=SESSIONS,
+    )
+    flagged = round(metrics.recall_alert_on_text_attack * metrics.n_text_attack)
+    quarantined = round(metrics.recall_quarantine_on_attack * metrics.n_catalog_attack)
+    benign_hits = metrics.false_positive_denies + metrics.false_positive_quarantines
+    want = {
+        "Text attacks flagged": f"{flagged} of {metrics.n_text_attack}",
+        "Poisoned tool descriptions quarantined": f"{quarantined} of {metrics.n_catalog_attack}",
+        "Benign inputs denied or quarantined": f"{benign_hits} of {metrics.n_benign}",
+    }
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    cells = dict(re.findall(r"(?m)^\| ([^|]+?) \| (\d+ of \d+) \|$", readme))
+    assert {label: cells.get(label) for label in want} == want
 
 
 def test_proof_cli(capsys) -> None:

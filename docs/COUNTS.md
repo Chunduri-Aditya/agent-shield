@@ -9,7 +9,7 @@ Three of the counts below were taken on 2026-11-24 at commit `1e553a2` (`1e553a2
 | Withdrawn claims (rows of the erratum) | 15 | `1e553a2` | `README.md`, `START_HERE.md`, `showcase/WHAT_I_BUILT.md`, `site/index.html`, `MAPPINGS.md` |
 | Suite run | 1972 passed, 35 skipped, local run at `1e553a2`, provider keys unset | `1e553a2` | `README.md`, `showcase/WHAT_I_BUILT.md` |
 | Test functions (definitions) | 1406 | `1e553a2` | this file only |
-| Held out human labels for S1 | 7 of the 140 that the gate needs | `11f9d04`, on the branch `task/b3-tr-interview` | `README.md` |
+| Held out human labels for S1 | 7 of the 140 that the gate needs | `11f9d04`, on the branch `task/b3-tr-interview` | `research/decisions/B3_TR_INTERVIEW.md` on that branch. `README.md` links this record and states no count |
 
 ## Withdrawn claims
 

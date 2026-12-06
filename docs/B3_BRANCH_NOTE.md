@@ -64,6 +64,6 @@ A merge that keeps the repository consistent needs more than the merge commit:
 
 - **A 16th row changes a published count.** "15" is in the public files above and in the erratum box of the paper source. Text outside this repository that quotes 15 withdrawn claims becomes wrong on the day W16 lands.
 - **D65 is a decision, not a result.** It records an intent to withdraw claims. It measures nothing. If D65 reaches `main` before the row W16 exists, `main` names an erratum row that the erratum does not hold. The suite does not catch that state, because the tests count the rows of the erratum.
-- **D64 changes what the public text must say.** D64 makes "user" the principal word, while the README opening says that the agent tells the operator. After a merge and until slice one lands, `main` holds a decision that its public text does not follow.
+- **D64 changes what the public text must say.** D64 makes "user" the principal word. The README opening now says that the agent tells the user, but other public files, such as `docs/WHAT_AGENT_SHIELD_DOES.md`, still say "operator". After a merge and until slice one lands, `main` holds a decision that its public text does not follow.
 - **Line numbers on the branch are old.** The interview file cites line numbers at `433a3c8`. `B3_tr_operator_sites.txt` cites `README.md` lines that the branch `showcase-ready` has moved.
 - **Some facts on the branch were not rechecked.** The interview file says that a fact marked "inventory" was reported by a read only subagent "and that was not rechecked by hand".

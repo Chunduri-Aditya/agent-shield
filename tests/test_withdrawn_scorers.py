@@ -243,7 +243,7 @@ def test_other_tasks_of_the_three_modules_are_not_labelled(tmp_path: Path) -> No
 
 
 # ---------------------------------------------------------------------------
-# What a Quickstart run prints
+# What a run of the README section "Runs that cost money" prints
 # ---------------------------------------------------------------------------
 
 
@@ -350,7 +350,7 @@ def _module_variable_targets() -> dict[str, str]:
 
 
 def test_make_targets_that_take_the_module_as_a_variable_print_the_notice() -> None:
-    """`make eval-free-groq FREE_MODULE=drift` and its siblings, outside the Quickstart."""
+    """`make eval-free-groq FREE_MODULE=drift` and its siblings, which the README does not list."""
     targets = _module_variable_targets()
     assert len(targets) == 17, sorted(targets)
     for target, variable in targets.items():
