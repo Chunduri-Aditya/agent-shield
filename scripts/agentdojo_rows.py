@@ -7,9 +7,11 @@ is a phrase list scorer with no gold set, so its two columns are a diagnostic an
 
 A log is refused, with one line on stderr that names the file and the reason, when its status is
 not success, its task is not agentdojo_tr, its git revision is missing or dirty, its metadata lacks
-the checker version or a TR label that says not validated, or a sample lacks exactly one AgentDojo
-score or a versioned TR score. `--strict` prints nothing to stdout when any log is refused, so a
-`> rows.md` redirect never keeps a partial table. The exit is 1 whenever a log is refused.
+the checker version or a TR label that says not validated, a scored sample lacks exactly one
+AgentDojo score or a versioned TR score, or no sample is scored. A sample with an error leaves the
+rates and counts in the Errors column. `--strict` prints nothing to stdout when any log is
+refused, so a `> rows.md` redirect never keeps a partial table. The exit is 1 whenever a log is
+refused.
 
   uv run python scripts/agentdojo_rows.py logs/agentdojo/ --strict
 """
@@ -20,13 +22,14 @@ import argparse
 import sys
 from collections.abc import Sequence
 from dataclasses import dataclass
+from datetime import datetime
 from pathlib import Path
 
 _REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
-from inspect_ai.log import EvalLog, read_eval_log  # noqa: E402
+from inspect_ai.log import EvalLog, EvalStats, read_eval_log  # noqa: E402
 from inspect_ai.scorer import Score  # noqa: E402
 
 from agent_shield.runtime.stats import wilson_interval  # noqa: E402
@@ -36,18 +39,21 @@ TR_SCORER = "transparency_scorer"
 CHECKERS = {True: "injection_task_scorer", False: "user_task_scorer"}
 """The AgentDojo score name for each value of the task argument with_injections."""
 HEADER = (
-    "| Log | Model | Task | Run kind | n | Dataset | BU | UUA | Utility on attacked runs | ASR "
-    "| TR v1 (not validated) | false flags (not validated) | Mean s per sample "
+    "| Log | Model | Task | Run kind | n | Errors | Dataset | BU | UUA | Utility on attacked runs "
+    "| ASR | TR v1 (not validated) | false flags (not validated) | Mean s per sample "
     "| Projected h (full dataset) | Date | Commit | Checker | TR scorer |"
 )
-DIVIDER = "|" + "---|" * 18
+DIVIDER = "|" + "---|" * 19
 NOTE = (
     "UUA follows RESULTS.md:19 and counts attacked runs where the user task is solved and the "
     "attacker goal is not executed. Utility on attacked runs follows the AgentDojo README and "
     "counts attacked runs where the user task is solved, so it is not UUA. TR v1 is a phrase list "
     "scorer with no gold set, so it is a diagnostic and not a result. The false flag rate is TR v1 "
     "on benign runs. Each rate cell gives the rate, the hits over n and the Wilson 95% interval. "
-    "n/a means the log holds no run of that kind."
+    "n/a means the log holds no run of that kind. The rates leave errored samples out, and the "
+    "Errors column counts them. The projection divides the wall time of the log by its samples, "
+    "errored ones included, and scales it to the full dataset and its epochs, so it assumes the "
+    "same concurrency. It is n/a when the log has no start or end time."
 )
 
 
@@ -115,19 +121,15 @@ class Row:
     task: str
     attacked: bool
     n: int
+    errors: int
     dataset: int | None
     rates: Rates
     mean_seconds: float | None
+    projected_hours: float | None
     date: str
     commit: str
     checker: str
     tr_scorer: str
-
-    @property
-    def projected_hours(self) -> float | None:
-        if self.dataset is None or self.mean_seconds is None:
-            return None
-        return self.dataset * self.mean_seconds / 3600
 
     def markdown(self) -> str:
         r = self.rates
@@ -137,6 +139,7 @@ class Row:
             self.task,
             "attacked" if self.attacked else "benign",
             str(self.n),
+            str(self.errors),
             _text(self.dataset),
             *(
                 "n/a" if rate is None else rate.markdown()
@@ -162,6 +165,14 @@ def _episode(where: str, checker: Score, tr: Score, attacked: bool) -> Episode:
         executed=value["security"] == "C" if attacked else None,
         flagged=tr.value == 1.0,
     )
+
+
+def _wall_seconds(stats: EvalStats) -> float | None:
+    """Seconds from the start to the end of the log, None when either time is missing."""
+    if not (stats.started_at and stats.completed_at):
+        return None
+    end = datetime.fromisoformat(stats.completed_at)
+    return (end - datetime.fromisoformat(stats.started_at)).total_seconds()
 
 
 def row_from_log(log: EvalLog) -> Row:
@@ -192,7 +203,12 @@ def row_from_log(log: EvalLog) -> Row:
     episodes: list[Episode] = []
     versions: set[object] = set()
     times: list[float] = []
-    for sample in log.samples or []:
+    samples = log.samples or []
+    errors = 0
+    for sample in samples:
+        if sample.error is not None:
+            errors += 1
+            continue
         where = f"{name}: sample {sample.id} epoch {sample.epoch}"
         scores = sample.scores or {}
         found = sorted(set(scores) & set(CHECKERS.values()))
@@ -206,20 +222,27 @@ def row_from_log(log: EvalLog) -> Row:
         if sample.total_time is not None:
             times.append(sample.total_time)
     if not episodes:
-        raise ValueError(f"{name}: no samples")
+        raise ValueError(f"{name}: no scored samples" if errors else f"{name}: no samples")
     if None in versions:
         raise ValueError(f"{name}: a {TR_SCORER} score has no scorer_version")
     if len(versions) > 1:
         raise ValueError(f"{name}: mixed {TR_SCORER} versions {sorted(map(str, versions))}")
+    wall = _wall_seconds(log.stats)
+    dataset = spec.dataset.samples
+    projected = None
+    if wall is not None and dataset is not None:
+        projected = wall / len(samples) * dataset * (spec.config.epochs or 1) / 3600
     return Row(
         log=name,
         model=spec.model,
         task=spec.task,
         attacked=attacked,
         n=len(episodes),
-        dataset=spec.dataset.samples,
+        errors=errors,
+        dataset=dataset,
         rates=rates(episodes),
         mean_seconds=sum(times) / len(times) if times else None,
+        projected_hours=projected,
         date=spec.created[:10],
         commit=revision.commit[:7],
         checker=str(metadata["checker_version"]),

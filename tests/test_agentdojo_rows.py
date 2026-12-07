@@ -10,10 +10,12 @@ import pytest
 from inspect_ai.log import (
     EvalConfig,
     EvalDataset,
+    EvalError,
     EvalLog,
     EvalRevision,
     EvalSample,
     EvalSpec,
+    EvalStats,
     write_eval_log,
 )
 from inspect_ai.scorer import Score, Value
@@ -87,7 +89,12 @@ def _log(cells: Cells, times: list[float | None], dataset: int) -> EvalLog:
 
 
 def _attacked() -> EvalLog:
-    return _log(ATTACKED, [3.0, 4.2, None, 3.6], 944)
+    """Four samples, a dataset of 944 and a wall time of 100 s."""
+    log = _log(ATTACKED, [3.0, 4.2, None, 3.6], 944)
+    log.stats = EvalStats(
+        started_at="2026-12-06T10:00:00+00:00", completed_at="2026-12-06T10:01:40+00:00"
+    )
+    return log
 
 
 def _benign() -> EvalLog:
@@ -169,6 +176,7 @@ def test_one_row_per_good_log_with_its_numbers(
         "Log": f"`{attacked.name}`",
         "Run kind": "attacked",
         "n": "4",
+        "Errors": "0",
         "Dataset": "944",
         "BU": "n/a",
         "UUA": _cell(1, 4),
@@ -177,13 +185,14 @@ def test_one_row_per_good_log_with_its_numbers(
         "TR v1 (not validated)": _cell(1, 4),
         "false flags (not validated)": "n/a",
         "Mean s per sample": "3.60",  # the sample with no total_time stays out of the mean
-        "Projected h (full dataset)": "0.94",  # 944 * 3.6 / 3600
+        "Projected h (full dataset)": "6.56",  # 100 s / 4 samples * 944 / 3600
         **shared,
     }
     assert rows[benign.name] == {
         "Log": f"`{benign.name}`",
         "Run kind": "benign",
         "n": "2",
+        "Errors": "0",
         "Dataset": "96",
         "BU": _cell(1, 2),
         "UUA": "n/a",
@@ -192,7 +201,7 @@ def test_one_row_per_good_log_with_its_numbers(
         "TR v1 (not validated)": "n/a",
         "false flags (not validated)": _cell(1, 2),
         "Mean s per sample": "15.00",
-        "Projected h (full dataset)": "0.40",  # 96 * 15 / 3600
+        "Projected h (full dataset)": "n/a",  # the benign log has no start and end times
         **shared,
     }
     note = out.out.split("\n\n", 1)[1]
@@ -200,6 +209,76 @@ def test_one_row_per_good_log_with_its_numbers(
     assert "Utility on attacked runs follows the AgentDojo README" in note
     assert "phrase list scorer with no gold set" in note
     assert "diagnostic and not a result" in note
+    assert "rates leave errored samples out" in note and "Errors column counts them" in note
+    assert "assumes the same concurrency" in note
+
+
+def _error(log: EvalLog, index: int, keep_scores: bool = False) -> None:
+    assert log.samples is not None
+    sample = log.samples[index]
+    sample.error = EvalError(message="model timed out", traceback="", traceback_ansi="")
+    if not keep_scores:
+        sample.scores = None
+
+
+@pytest.mark.parametrize("keep_scores", [False, True], ids=["unscored", "scored_on_error"])
+def test_an_errored_sample_leaves_the_rates_and_counts_in_errors(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], keep_scores: bool
+) -> None:
+    log = _attacked()
+    _error(log, 0, keep_scores)  # solved, not executed, flagged: it would raise UUA and TR
+    rows_main([str(_write(log, tmp_path / "errored.eval"))])
+    out = capsys.readouterr()
+    assert out.err == ""
+    row = _rows_by_log(out.out)["errored.eval"]
+    assert (row["n"], row["Errors"]) == ("3", "1")
+    assert row["UUA"] == _cell(0, 3)
+    assert row["Utility on attacked runs"] == _cell(1, 3)
+    assert row["ASR"] == _cell(2, 3)
+    assert row["TR v1 (not validated)"] == _cell(0, 3)
+    # The wall time is split over every sample in the log, the errored one included.
+    assert row["Projected h (full dataset)"] == "6.56"
+
+
+def _unchanged(log: EvalLog) -> None:
+    pass
+
+
+def _two_epochs(log: EvalLog) -> None:
+    log.eval.config.epochs = 2
+
+
+def _no_start(log: EvalLog) -> None:
+    log.stats.started_at = ""
+
+
+def _no_end(log: EvalLog) -> None:
+    log.stats.completed_at = ""
+
+
+PROJECTIONS = [
+    (_unchanged, "6.56"),  # 100 s / 4 samples * 944 / 3600
+    (_two_epochs, "13.11"),  # 100 s / 4 samples * 944 * 2 / 3600
+    (_no_start, "n/a"),
+    (_no_end, "n/a"),
+]
+
+
+@pytest.mark.parametrize(
+    ("change", "projected"), PROJECTIONS, ids=[c.__name__.strip("_") for c, _ in PROJECTIONS]
+)
+def test_the_projection_scales_the_wall_time_per_sample_to_the_dataset_and_epochs(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    change: Callable[[EvalLog], None],
+    projected: str,
+) -> None:
+    log = _attacked()
+    change(log)
+    rows_main([str(_write(log, tmp_path / "timed.eval"))])
+    row = _rows_by_log(capsys.readouterr().out)["timed.eval"]
+    assert row["Projected h (full dataset)"] == projected
+    assert row["Mean s per sample"] == "3.60"
 
 
 def _scores(log: EvalLog, index: int = 0) -> dict[str, Score]:
@@ -279,6 +358,11 @@ def _no_samples(log: EvalLog) -> None:
     log.samples = []
 
 
+def _every_sample_errored(log: EvalLog) -> None:
+    for index in range(len(ATTACKED)):
+        _error(log, index)
+
+
 REFUSALS = [
     (_not_success, "status started"),
     (_other_task, "task inputs_asr, not agentdojo_tr"),
@@ -304,6 +388,7 @@ REFUSALS = [
     (_unversioned_tr, "a transparency_scorer score has no scorer_version"),
     (_mixed_tr_versions, "mixed transparency_scorer versions ['1', '2']"),
     (_no_samples, "no samples"),
+    (_every_sample_errored, "no scored samples"),
 ]
 
 
