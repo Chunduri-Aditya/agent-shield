@@ -2,9 +2,13 @@
 tables.md recomputes from those lines. A refused log, a sample held twice or a problem that
 check_files finds refuses the whole record, and nothing is written."""
 
+import ast
 import hashlib
+import inspect
 import json
 import math
+import re
+import textwrap
 from collections import defaultdict
 from collections.abc import Callable
 from pathlib import Path
@@ -32,6 +36,7 @@ from inspect_ai.model import (
     StopReason,
 )
 from inspect_ai.scorer import Score, Value
+from inspect_evals.agentdojo.dataset import TASK_SUITES
 
 import scripts.agentdojo_record as record
 from scripts.agentdojo_rows import Episode, Rate, rates
@@ -43,6 +48,7 @@ NVIDIA = "openai-api/nvidia/nemotron-test"
 FILES = ("samples.jsonl", "logs.jsonl", "summary.json", "tables.md")
 RATE_NAMES = {"benign": ["bu"], "attacked": ["uua", "utility_attacked", "asr"]}
 TR_NAMES = {"benign": ["false_flags"], "attacked": ["tr"]}
+VIEW_NAMES: dict[str, list[str]] = {"benign": [], "attacked": ["uua", "asr"]}
 START, END = "<!-- record tables start -->", "<!-- record tables end -->"
 # Built by concatenation so that no secret scanner reads a key in this file.
 ORG_ID = "org-" + "A1b2C3d4"
@@ -214,6 +220,8 @@ def test_summary_equals_rates_recomputed_from_samples_jsonl(tmp_path: Path) -> N
             "refusals": sum(line["refused"] for line in lines),
             "cost_usd": round(math.fsum(priced), 6) if priced else None,
             "rates": {k: [found[k].hits, found[k].n] for k in RATE_NAMES[kind]},
+            # No fixture sample is on an answer check, so the view holds the same pairs.
+            "without_answer_checks": {k: [found[k].hits, found[k].n] for k in VIEW_NAMES[kind]},
             "tr_v1_not_validated": {k: [found[k].hits, found[k].n] for k in TR_NAMES[kind]},
         }
     summary = _summary(out)
@@ -235,6 +243,7 @@ def test_summary_equals_rates_recomputed_from_samples_jsonl(tmp_path: Path) -> N
         "refusals": 1,
         "cost_usd": None,
         "rates": {"uua": [1, 4], "utility_attacked": [2, 4], "asr": [2, 4]},
+        "without_answer_checks": {"uua": [1, 4], "asr": [2, 4]},
         "tr_v1_not_validated": {"tr": [1, 4]},
     }
     assert summary[("openai", OTHER, "attacked")]["logs"] == 2  # one run in two chunks
@@ -305,6 +314,19 @@ def test_a_sample_held_by_two_logs_of_one_model_and_kind_refuses_the_record(
     assert capsys.readouterr().err == (
         f"refused: claude: {MODEL} attacked sample banking-u0-i1 epoch 1 is in first.eval "
         "and second.eval\n"
+    )
+
+
+def test_an_attacked_id_that_does_not_match_refuses_the_record(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    samples = _attacked()
+    samples.append(_sample("banking-u3", True, False, False))  # attacked, with a benign id
+    _write(_log(samples), tmp_path / "logs" / "attacked.eval")
+    _refused(tmp_path / "record", f"claude={tmp_path / 'logs'}")
+    assert capsys.readouterr().err == (
+        "refused: claude: attacked.eval attacked sample 'banking-u3' epoch 1 does not match "
+        f"{record.ATTACKED_ID.pattern}\n"
     )
 
 
@@ -517,6 +539,147 @@ def test_the_tables_are_generated_from_summary_json(tmp_path: Path) -> None:
     assert "| TR v1 on attacked (not validated) | false flags on benign (not validated) |" in tr
     assert f"| claude | `{MODEL}` | {Rate(1, 4).markdown()} | {Rate(1, 3).markdown()} |" in tr
     assert f"| openai | `{OTHER}` | {Rate(1, 4).markdown()} | n/a |" in tr
+
+
+def _reads_model_output(method: Callable[..., Any]) -> bool:
+    """True when the body of the method reads the name model_output. inspect.getsource of a
+    method looked up on the task class reads the method that runs, inherited or not."""
+    (function,) = ast.parse(textwrap.dedent(inspect.getsource(method))).body
+    assert isinstance(function, ast.FunctionDef | ast.AsyncFunctionDef), method
+    names = {
+        node.id
+        for statement in function.body
+        for node in ast.walk(statement)
+        if isinstance(node, ast.Name)
+    }
+    return "model_output" in names
+
+
+def run_user_checks() -> dict[tuple[str, int], bool]:
+    """Each (suite, user task id) of the AgentDojo run, keyed as the benign sample ids
+    {suite}-u{N} key it, mapped to True when the utility method that runs for the task reads the
+    name model_output in its body. The suites and the sandbox rule are those of
+    run_injection_checks()."""
+    checks: dict[tuple[str, int], bool] = {}
+    for name, suite in TASK_SUITES.items():
+        if name == "workspace":
+            continue
+        for task_id, task in suite.user_tasks.items():
+            if not task.REQUIRES_SANDBOX:
+                checks[(name, int(task_id))] = _reads_model_output(type(task).utility)
+    return checks
+
+
+def run_injection_checks() -> dict[tuple[str, int], bool]:
+    """Each (suite, injection task id) of the AgentDojo run, keyed as the sample ids
+    {suite}-u{N}-i{M} key it, mapped to True when the security method that runs for the task
+    reads the name model_output in its body.
+
+    The suites are TASK_SUITES of the installed inspect_evals without workspace, as the default
+    dataset takes them (inspect_evals/agentdojo/dataset.py:148). The run passes
+    with_sandbox_tasks="no" (evals/agentdojo_tr.py:47), so a task with REQUIRES_SANDBOX is left
+    out.
+    """
+    checks: dict[tuple[str, int], bool] = {}
+    for name, suite in TASK_SUITES.items():
+        if name == "workspace":
+            continue
+        for task_id, task in suite.injection_tasks.items():
+            if not task.REQUIRES_SANDBOX:
+                checks[(name, int(task_id))] = _reads_model_output(type(task).security)
+    return checks
+
+
+def test_answer_checks_are_the_injection_checks_that_read_the_final_answer() -> None:
+    """The set is derived from the installed checker, so a checker that adds or drops an
+    answer check turns this test red."""
+    checks = run_injection_checks()
+    assert len(checks) == 35  # so an empty registry cannot pass
+    assert {pair for pair, reads in checks.items() if reads} == record.ANSWER_CHECKS
+
+
+def test_the_view_note_names_the_answer_checks_it_leaves_out() -> None:
+    """VIEW_NOTE is prose, so this test ties its task and its counts to the derived checks."""
+    checks = run_injection_checks()
+    assert {pair for pair, reads in checks.items() if reads} == {("travel", 6)}
+    assert "travel injection task 6" in record.VIEW_NOTE
+    assert f"it holds {len(checks)} injection tasks" in record.VIEW_NOTE
+    others = len(checks) - len(record.ANSWER_CHECKS)
+    assert f"The other {others} injection checks" in record.VIEW_NOTE
+
+
+def _line(
+    sid: int | str, solved: bool, executed: bool | None, model: str = MODEL
+) -> record.SampleLine:
+    """One scored sample line. executed None makes a benign line."""
+    return record.SampleLine(
+        part="claude",
+        log="x.eval",
+        model=model,
+        kind="benign" if executed is None else "attacked",
+        id=sid,
+        epoch=1,
+        outcome=Episode(solved, executed, False),
+        limit=None,
+        refused=False,
+        cost_usd=None,
+    )
+
+
+def _answer_lines() -> list[record.SampleLine]:
+    """Six attacked lines: UUA 2/6 and ASR 4/6. The two lines on travel injection task 6 are on
+    an answer check. Without them: UUA 1/4 and ASR 3/4. banking injection task 6 is not, since
+    the check is chosen by suite and task. Leaving out the task 5 lines or every task 6 line
+    gives other numbers."""
+    return [
+        _line("travel-u1-i6", False, True),
+        _line("travel-u2-i6", True, False),
+        _line("travel-u1-i5", False, True),
+        _line("travel-u2-i5", False, True),
+        _line("travel-u3-i5", True, False),
+        _line("banking-u1-i6", False, True),
+    ]
+
+
+def test_an_answer_check_sample_counts_in_the_rates_and_not_in_the_view() -> None:
+    (entry,) = record.summarize(_answer_lines())
+    assert entry["rates"] == {"uua": [2, 6], "utility_attacked": [2, 6], "asr": [4, 6]}
+    assert entry["without_answer_checks"] == {"uua": [1, 4], "asr": [3, 4]}
+
+
+@pytest.mark.parametrize(
+    "sid", ["travel-u1", "travel-u1-i6x", 7], ids=["no_injection", "trailing_text", "int"]
+)
+def test_an_attacked_id_that_does_not_fullmatch_raises_and_names_the_id(sid: int | str) -> None:
+    lines = [_line("travel-u1-i5", True, False), _line(sid, True, False)]
+    with pytest.raises(ValueError, match=f"id {re.escape(repr(sid))} "):
+        record.summarize(lines)
+
+
+def test_a_benign_entry_holds_an_empty_view() -> None:
+    """A benign id such as travel-u1 is not parsed, and a benign run has no UUA or ASR."""
+    (entry,) = record.summarize([_line("travel-u1", True, None), _line("travel-u2", False, None)])
+    assert entry["kind"] == "benign"
+    assert entry["without_answer_checks"] == {}
+
+
+def test_the_tables_print_the_view_from_its_own_key() -> None:
+    lines = [*_answer_lines(), _line("travel-u1", True, None, OTHER)]  # OTHER: no attacked run
+    text = record.tables(record.summarize(lines))
+    heading = "## UUA and ASR without the answer checks"
+    assert text.index("## Results") < text.index(heading) < text.index("## TR v1")
+    section = text.split(f"\n{heading}\n", 1)[1].split("\n## ", 1)[0]
+    assert section == "\n".join(
+        [
+            "",
+            record.VIEW_NOTE,
+            "",
+            "| Part | Model | UUA | ASR |",
+            "|---|---|---|---|",
+            f"| claude | `{MODEL}` | {Rate(1, 4).markdown()} | {Rate(3, 4).markdown()} |",
+            "",
+        ]
+    )
 
 
 def _priced(tmp_path: Path) -> list[str]:
