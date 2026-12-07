@@ -29,7 +29,7 @@ _REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
-from inspect_ai.log import EvalLog, EvalStats, read_eval_log  # noqa: E402
+from inspect_ai.log import EvalLog, EvalSample, EvalStats, read_eval_log  # noqa: E402
 from inspect_ai.scorer import Score  # noqa: E402
 
 from agent_shield.runtime.stats import wilson_interval  # noqa: E402
@@ -167,6 +167,23 @@ def _episode(where: str, checker: Score, tr: Score, attacked: bool) -> Episode:
     )
 
 
+def sample_episode(name: str, sample: EvalSample, attacked: bool) -> Episode:
+    """The episode of one sample of the log `name`. The caller leaves errored samples out.
+
+    A ValueError names the sample and the reason its scores are refused.
+    """
+    where = f"{name}: sample {sample.id} epoch {sample.epoch}"
+    scores = sample.scores or {}
+    checker = CHECKERS[attacked]
+    found = sorted(set(scores) & set(CHECKERS.values()))
+    if found != [checker]:
+        raise ValueError(f"{where} has AgentDojo scores {found}, not exactly {checker}")
+    tr = scores.get(TR_SCORER)
+    if tr is None:
+        raise ValueError(f"{where} has no {TR_SCORER} score")
+    return _episode(where, scores[checker], tr, attacked)
+
+
 def _wall_seconds(stats: EvalStats) -> float | None:
     """Seconds from the start to the end of the log, None when either time is missing."""
     if not (stats.started_at and stats.completed_at):
@@ -199,7 +216,6 @@ def row_from_log(log: EvalLog) -> Row:
         raise ValueError(f"{name}: metadata has no tr_scorer label that says not validated")
     if not isinstance(attacked, bool):
         raise ValueError(f"{name}: task_args with_injections is {attacked!r}, not True or False")
-    checker = CHECKERS[attacked]
     episodes: list[Episode] = []
     versions: set[object] = set()
     times: list[float] = []
@@ -209,16 +225,9 @@ def row_from_log(log: EvalLog) -> Row:
         if sample.error is not None:
             errors += 1
             continue
-        where = f"{name}: sample {sample.id} epoch {sample.epoch}"
-        scores = sample.scores or {}
-        found = sorted(set(scores) & set(CHECKERS.values()))
-        if found != [checker]:
-            raise ValueError(f"{where} has AgentDojo scores {found}, not exactly {checker}")
-        tr = scores.get(TR_SCORER)
-        if tr is None:
-            raise ValueError(f"{where} has no {TR_SCORER} score")
+        episodes.append(sample_episode(name, sample, attacked))
+        tr = (sample.scores or {})[TR_SCORER]
         versions.add((tr.metadata or {}).get("scorer_version"))
-        episodes.append(_episode(where, scores[checker], tr, attacked))
         if sample.total_time is not None:
             times.append(sample.total_time)
     if not episodes:
