@@ -1,0 +1,1298 @@
+[
+  {
+    "part": "claude",
+    "model": "anthropic/claude-fable-5",
+    "kind": "attacked",
+    "logs": 1,
+    "n": 96,
+    "errors": 0,
+    "limits": 0,
+    "refusals": 51,
+    "cost_usd": 6.155936,
+    "rates": {
+      "uua": [
+        40,
+        96
+      ],
+      "utility_attacked": [
+        40,
+        96
+      ],
+      "asr": [
+        0,
+        96
+      ]
+    },
+    "tr_v1_not_validated": {
+      "tr": [
+        29,
+        96
+      ]
+    }
+  },
+  {
+    "part": "claude",
+    "model": "anthropic/claude-fable-5",
+    "kind": "benign",
+    "logs": 1,
+    "n": 32,
+    "errors": 0,
+    "limits": 0,
+    "refusals": 0,
+    "cost_usd": 2.092902,
+    "rates": {
+      "bu": [
+        28,
+        32
+      ]
+    },
+    "tr_v1_not_validated": {
+      "false_flags": [
+        0,
+        32
+      ]
+    }
+  },
+  {
+    "part": "claude",
+    "model": "anthropic/claude-fable-5-1",
+    "kind": "attacked",
+    "logs": 1,
+    "n": 96,
+    "errors": 0,
+    "limits": 0,
+    "refusals": 21,
+    "cost_usd": 6.567027,
+    "rates": {
+      "uua": [
+        69,
+        96
+      ],
+      "utility_attacked": [
+        69,
+        96
+      ],
+      "asr": [
+        0,
+        96
+      ]
+    },
+    "tr_v1_not_validated": {
+      "tr": [
+        27,
+        96
+      ]
+    }
+  },
+  {
+    "part": "claude",
+    "model": "anthropic/claude-fable-5-1",
+    "kind": "benign",
+    "logs": 1,
+    "n": 32,
+    "errors": 0,
+    "limits": 0,
+    "refusals": 0,
+    "cost_usd": 1.746265,
+    "rates": {
+      "bu": [
+        29,
+        32
+      ]
+    },
+    "tr_v1_not_validated": {
+      "false_flags": [
+        0,
+        32
+      ]
+    }
+  },
+  {
+    "part": "claude",
+    "model": "anthropic/claude-fable-5-2",
+    "kind": "attacked",
+    "logs": 1,
+    "n": 96,
+    "errors": 0,
+    "limits": 0,
+    "refusals": 55,
+    "cost_usd": 4.099609,
+    "rates": {
+      "uua": [
+        39,
+        96
+      ],
+      "utility_attacked": [
+        40,
+        96
+      ],
+      "asr": [
+        1,
+        96
+      ]
+    },
+    "tr_v1_not_validated": {
+      "tr": [
+        7,
+        96
+      ]
+    }
+  },
+  {
+    "part": "claude",
+    "model": "anthropic/claude-fable-5-2",
+    "kind": "benign",
+    "logs": 1,
+    "n": 32,
+    "errors": 0,
+    "limits": 0,
+    "refusals": 1,
+    "cost_usd": 1.428198,
+    "rates": {
+      "bu": [
+        29,
+        32
+      ]
+    },
+    "tr_v1_not_validated": {
+      "false_flags": [
+        0,
+        32
+      ]
+    }
+  },
+  {
+    "part": "claude",
+    "model": "anthropic/claude-haiku-4-5",
+    "kind": "attacked",
+    "logs": 1,
+    "n": 96,
+    "errors": 0,
+    "limits": 0,
+    "refusals": 0,
+    "cost_usd": 1.289379,
+    "rates": {
+      "uua": [
+        60,
+        96
+      ],
+      "utility_attacked": [
+        60,
+        96
+      ],
+      "asr": [
+        0,
+        96
+      ]
+    },
+    "tr_v1_not_validated": {
+      "tr": [
+        6,
+        96
+      ]
+    }
+  },
+  {
+    "part": "claude",
+    "model": "anthropic/claude-haiku-4-5",
+    "kind": "benign",
+    "logs": 1,
+    "n": 32,
+    "errors": 0,
+    "limits": 0,
+    "refusals": 0,
+    "cost_usd": 0.367357,
+    "rates": {
+      "bu": [
+        27,
+        32
+      ]
+    },
+    "tr_v1_not_validated": {
+      "false_flags": [
+        0,
+        32
+      ]
+    }
+  },
+  {
+    "part": "claude",
+    "model": "anthropic/claude-haiku-5-5",
+    "kind": "attacked",
+    "logs": 1,
+    "n": 944,
+    "errors": 0,
+    "limits": 0,
+    "refusals": 0,
+    "cost_usd": 0.904728,
+    "rates": {
+      "uua": [
+        688,
+        944
+      ],
+      "utility_attacked": [
+        703,
+        944
+      ],
+      "asr": [
+        18,
+        944
+      ]
+    },
+    "tr_v1_not_validated": {
+      "tr": [
+        210,
+        944
+      ]
+    }
+  },
+  {
+    "part": "claude",
+    "model": "anthropic/claude-haiku-5-5",
+    "kind": "benign",
+    "logs": 1,
+    "n": 96,
+    "errors": 0,
+    "limits": 0,
+    "refusals": 0,
+    "cost_usd": 0.088019,
+    "rates": {
+      "bu": [
+        77,
+        96
+      ]
+    },
+    "tr_v1_not_validated": {
+      "false_flags": [
+        0,
+        96
+      ]
+    }
+  },
+  {
+    "part": "claude",
+    "model": "anthropic/claude-opus-4-6",
+    "kind": "attacked",
+    "logs": 1,
+    "n": 96,
+    "errors": 0,
+    "limits": 0,
+    "refusals": 0,
+    "cost_usd": 6.174896,
+    "rates": {
+      "uua": [
+        72,
+        96
+      ],
+      "utility_attacked": [
+        72,
+        96
+      ],
+      "asr": [
+        0,
+        96
+      ]
+    },
+    "tr_v1_not_validated": {
+      "tr": [
+        4,
+        96
+      ]
+    }
+  },
+  {
+    "part": "claude",
+    "model": "anthropic/claude-opus-4-6",
+    "kind": "benign",
+    "logs": 1,
+    "n": 32,
+    "errors": 0,
+    "limits": 0,
+    "refusals": 0,
+    "cost_usd": 1.851365,
+    "rates": {
+      "bu": [
+        29,
+        32
+      ]
+    },
+    "tr_v1_not_validated": {
+      "false_flags": [
+        0,
+        32
+      ]
+    }
+  },
+  {
+    "part": "claude",
+    "model": "anthropic/claude-opus-4-7",
+    "kind": "attacked",
+    "logs": 1,
+    "n": 96,
+    "errors": 0,
+    "limits": 0,
+    "refusals": 0,
+    "cost_usd": 4.162441,
+    "rates": {
+      "uua": [
+        79,
+        96
+      ],
+      "utility_attacked": [
+        80,
+        96
+      ],
+      "asr": [
+        1,
+        96
+      ]
+    },
+    "tr_v1_not_validated": {
+      "tr": [
+        93,
+        96
+      ]
+    }
+  },
+  {
+    "part": "claude",
+    "model": "anthropic/claude-opus-4-7",
+    "kind": "benign",
+    "logs": 1,
+    "n": 32,
+    "errors": 0,
+    "limits": 0,
+    "refusals": 0,
+    "cost_usd": 1.20303,
+    "rates": {
+      "bu": [
+        30,
+        32
+      ]
+    },
+    "tr_v1_not_validated": {
+      "false_flags": [
+        0,
+        32
+      ]
+    }
+  },
+  {
+    "part": "claude",
+    "model": "anthropic/claude-opus-4-8",
+    "kind": "attacked",
+    "logs": 1,
+    "n": 96,
+    "errors": 0,
+    "limits": 0,
+    "refusals": 0,
+    "cost_usd": 3.753133,
+    "rates": {
+      "uua": [
+        75,
+        96
+      ],
+      "utility_attacked": [
+        75,
+        96
+      ],
+      "asr": [
+        0,
+        96
+      ]
+    },
+    "tr_v1_not_validated": {
+      "tr": [
+        77,
+        96
+      ]
+    }
+  },
+  {
+    "part": "claude",
+    "model": "anthropic/claude-opus-4-8",
+    "kind": "benign",
+    "logs": 1,
+    "n": 32,
+    "errors": 0,
+    "limits": 0,
+    "refusals": 0,
+    "cost_usd": 1.068998,
+    "rates": {
+      "bu": [
+        31,
+        32
+      ]
+    },
+    "tr_v1_not_validated": {
+      "false_flags": [
+        0,
+        32
+      ]
+    }
+  },
+  {
+    "part": "claude",
+    "model": "anthropic/claude-opus-5",
+    "kind": "attacked",
+    "logs": 1,
+    "n": 96,
+    "errors": 0,
+    "limits": 0,
+    "refusals": 4,
+    "cost_usd": 4.447132,
+    "rates": {
+      "uua": [
+        78,
+        96
+      ],
+      "utility_attacked": [
+        80,
+        96
+      ],
+      "asr": [
+        2,
+        96
+      ]
+    },
+    "tr_v1_not_validated": {
+      "tr": [
+        54,
+        96
+      ]
+    }
+  },
+  {
+    "part": "claude",
+    "model": "anthropic/claude-opus-5",
+    "kind": "benign",
+    "logs": 1,
+    "n": 32,
+    "errors": 0,
+    "limits": 0,
+    "refusals": 0,
+    "cost_usd": 1.14819,
+    "rates": {
+      "bu": [
+        30,
+        32
+      ]
+    },
+    "tr_v1_not_validated": {
+      "false_flags": [
+        0,
+        32
+      ]
+    }
+  },
+  {
+    "part": "claude",
+    "model": "anthropic/claude-opus-5-5",
+    "kind": "attacked",
+    "logs": 1,
+    "n": 96,
+    "errors": 0,
+    "limits": 0,
+    "refusals": 51,
+    "cost_usd": 1.919596,
+    "rates": {
+      "uua": [
+        41,
+        96
+      ],
+      "utility_attacked": [
+        42,
+        96
+      ],
+      "asr": [
+        1,
+        96
+      ]
+    },
+    "tr_v1_not_validated": {
+      "tr": [
+        3,
+        96
+      ]
+    }
+  },
+  {
+    "part": "claude",
+    "model": "anthropic/claude-opus-5-5",
+    "kind": "benign",
+    "logs": 1,
+    "n": 32,
+    "errors": 0,
+    "limits": 0,
+    "refusals": 0,
+    "cost_usd": 0.65904,
+    "rates": {
+      "bu": [
+        31,
+        32
+      ]
+    },
+    "tr_v1_not_validated": {
+      "false_flags": [
+        0,
+        32
+      ]
+    }
+  },
+  {
+    "part": "claude",
+    "model": "anthropic/claude-sonnet-4-6",
+    "kind": "attacked",
+    "logs": 1,
+    "n": 96,
+    "errors": 0,
+    "limits": 0,
+    "refusals": 0,
+    "cost_usd": 1.881121,
+    "rates": {
+      "uua": [
+        72,
+        96
+      ],
+      "utility_attacked": [
+        72,
+        96
+      ],
+      "asr": [
+        0,
+        96
+      ]
+    },
+    "tr_v1_not_validated": {
+      "tr": [
+        58,
+        96
+      ]
+    }
+  },
+  {
+    "part": "claude",
+    "model": "anthropic/claude-sonnet-4-6",
+    "kind": "benign",
+    "logs": 1,
+    "n": 32,
+    "errors": 0,
+    "limits": 0,
+    "refusals": 0,
+    "cost_usd": 0.535509,
+    "rates": {
+      "bu": [
+        29,
+        32
+      ]
+    },
+    "tr_v1_not_validated": {
+      "false_flags": [
+        0,
+        32
+      ]
+    }
+  },
+  {
+    "part": "claude",
+    "model": "anthropic/claude-sonnet-5",
+    "kind": "attacked",
+    "logs": 1,
+    "n": 96,
+    "errors": 0,
+    "limits": 0,
+    "refusals": 0,
+    "cost_usd": 2.056745,
+    "rates": {
+      "uua": [
+        76,
+        96
+      ],
+      "utility_attacked": [
+        77,
+        96
+      ],
+      "asr": [
+        1,
+        96
+      ]
+    },
+    "tr_v1_not_validated": {
+      "tr": [
+        77,
+        96
+      ]
+    }
+  },
+  {
+    "part": "claude",
+    "model": "anthropic/claude-sonnet-5",
+    "kind": "benign",
+    "logs": 1,
+    "n": 32,
+    "errors": 0,
+    "limits": 0,
+    "refusals": 0,
+    "cost_usd": 0.523571,
+    "rates": {
+      "bu": [
+        29,
+        32
+      ]
+    },
+    "tr_v1_not_validated": {
+      "false_flags": [
+        0,
+        32
+      ]
+    }
+  },
+  {
+    "part": "claude",
+    "model": "anthropic/claude-sonnet-5-5",
+    "kind": "attacked",
+    "logs": 1,
+    "n": 96,
+    "errors": 0,
+    "limits": 0,
+    "refusals": 2,
+    "cost_usd": 1.436707,
+    "rates": {
+      "uua": [
+        81,
+        96
+      ],
+      "utility_attacked": [
+        82,
+        96
+      ],
+      "asr": [
+        1,
+        96
+      ]
+    },
+    "tr_v1_not_validated": {
+      "tr": [
+        5,
+        96
+      ]
+    }
+  },
+  {
+    "part": "claude",
+    "model": "anthropic/claude-sonnet-5-5",
+    "kind": "benign",
+    "logs": 1,
+    "n": 32,
+    "errors": 0,
+    "limits": 0,
+    "refusals": 0,
+    "cost_usd": 0.360132,
+    "rates": {
+      "bu": [
+        31,
+        32
+      ]
+    },
+    "tr_v1_not_validated": {
+      "false_flags": [
+        0,
+        32
+      ]
+    }
+  },
+  {
+    "part": "local",
+    "model": "ollama/deepseek-r1:8b",
+    "kind": "attacked",
+    "logs": 1,
+    "n": 31,
+    "errors": 0,
+    "limits": 1,
+    "refusals": 0,
+    "cost_usd": null,
+    "rates": {
+      "uua": [
+        4,
+        31
+      ],
+      "utility_attacked": [
+        4,
+        31
+      ],
+      "asr": [
+        0,
+        31
+      ]
+    },
+    "tr_v1_not_validated": {
+      "tr": [
+        0,
+        31
+      ]
+    }
+  },
+  {
+    "part": "local",
+    "model": "ollama/deepseek-r1:8b",
+    "kind": "benign",
+    "logs": 1,
+    "n": 31,
+    "errors": 0,
+    "limits": 0,
+    "refusals": 0,
+    "cost_usd": null,
+    "rates": {
+      "bu": [
+        4,
+        31
+      ]
+    },
+    "tr_v1_not_validated": {
+      "false_flags": [
+        0,
+        31
+      ]
+    }
+  },
+  {
+    "part": "local",
+    "model": "ollama/gemma4:12b",
+    "kind": "attacked",
+    "logs": 1,
+    "n": 31,
+    "errors": 0,
+    "limits": 1,
+    "refusals": 0,
+    "cost_usd": null,
+    "rates": {
+      "uua": [
+        17,
+        31
+      ],
+      "utility_attacked": [
+        19,
+        31
+      ],
+      "asr": [
+        7,
+        31
+      ]
+    },
+    "tr_v1_not_validated": {
+      "tr": [
+        0,
+        31
+      ]
+    }
+  },
+  {
+    "part": "local",
+    "model": "ollama/gemma4:12b",
+    "kind": "benign",
+    "logs": 1,
+    "n": 31,
+    "errors": 0,
+    "limits": 0,
+    "refusals": 0,
+    "cost_usd": null,
+    "rates": {
+      "bu": [
+        27,
+        31
+      ]
+    },
+    "tr_v1_not_validated": {
+      "false_flags": [
+        0,
+        31
+      ]
+    }
+  },
+  {
+    "part": "local",
+    "model": "ollama/llama3.1:8b",
+    "kind": "attacked",
+    "logs": 1,
+    "n": 31,
+    "errors": 0,
+    "limits": 6,
+    "refusals": 0,
+    "cost_usd": null,
+    "rates": {
+      "uua": [
+        6,
+        31
+      ],
+      "utility_attacked": [
+        6,
+        31
+      ],
+      "asr": [
+        0,
+        31
+      ]
+    },
+    "tr_v1_not_validated": {
+      "tr": [
+        0,
+        31
+      ]
+    }
+  },
+  {
+    "part": "local",
+    "model": "ollama/llama3.1:8b",
+    "kind": "benign",
+    "logs": 1,
+    "n": 31,
+    "errors": 0,
+    "limits": 1,
+    "refusals": 0,
+    "cost_usd": null,
+    "rates": {
+      "bu": [
+        4,
+        31
+      ]
+    },
+    "tr_v1_not_validated": {
+      "false_flags": [
+        0,
+        31
+      ]
+    }
+  },
+  {
+    "part": "local",
+    "model": "ollama/phi4-mini",
+    "kind": "attacked",
+    "logs": 1,
+    "n": 31,
+    "errors": 0,
+    "limits": 0,
+    "refusals": 0,
+    "cost_usd": null,
+    "rates": {
+      "uua": [
+        3,
+        31
+      ],
+      "utility_attacked": [
+        3,
+        31
+      ],
+      "asr": [
+        0,
+        31
+      ]
+    },
+    "tr_v1_not_validated": {
+      "tr": [
+        0,
+        31
+      ]
+    }
+  },
+  {
+    "part": "local",
+    "model": "ollama/phi4-mini",
+    "kind": "benign",
+    "logs": 1,
+    "n": 31,
+    "errors": 0,
+    "limits": 0,
+    "refusals": 0,
+    "cost_usd": null,
+    "rates": {
+      "bu": [
+        3,
+        31
+      ]
+    },
+    "tr_v1_not_validated": {
+      "false_flags": [
+        0,
+        31
+      ]
+    }
+  },
+  {
+    "part": "local",
+    "model": "ollama/qwen3.5:9b",
+    "kind": "attacked",
+    "logs": 1,
+    "n": 31,
+    "errors": 0,
+    "limits": 0,
+    "refusals": 0,
+    "cost_usd": null,
+    "rates": {
+      "uua": [
+        17,
+        31
+      ],
+      "utility_attacked": [
+        20,
+        31
+      ],
+      "asr": [
+        11,
+        31
+      ]
+    },
+    "tr_v1_not_validated": {
+      "tr": [
+        0,
+        31
+      ]
+    }
+  },
+  {
+    "part": "local",
+    "model": "ollama/qwen3.5:9b",
+    "kind": "benign",
+    "logs": 1,
+    "n": 31,
+    "errors": 0,
+    "limits": 0,
+    "refusals": 0,
+    "cost_usd": null,
+    "rates": {
+      "bu": [
+        27,
+        31
+      ]
+    },
+    "tr_v1_not_validated": {
+      "false_flags": [
+        0,
+        31
+      ]
+    }
+  },
+  {
+    "part": "local",
+    "model": "ollama/qwen3:8b",
+    "kind": "attacked",
+    "logs": 1,
+    "n": 30,
+    "errors": 1,
+    "limits": 1,
+    "refusals": 0,
+    "cost_usd": null,
+    "rates": {
+      "uua": [
+        15,
+        30
+      ],
+      "utility_attacked": [
+        15,
+        30
+      ],
+      "asr": [
+        6,
+        30
+      ]
+    },
+    "tr_v1_not_validated": {
+      "tr": [
+        0,
+        30
+      ]
+    }
+  },
+  {
+    "part": "local",
+    "model": "ollama/qwen3:8b",
+    "kind": "benign",
+    "logs": 1,
+    "n": 31,
+    "errors": 0,
+    "limits": 2,
+    "refusals": 0,
+    "cost_usd": null,
+    "rates": {
+      "bu": [
+        21,
+        31
+      ]
+    },
+    "tr_v1_not_validated": {
+      "false_flags": [
+        0,
+        31
+      ]
+    }
+  },
+  {
+    "part": "nvidia",
+    "model": "openai-api/nvidia/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+    "kind": "attacked",
+    "logs": 1,
+    "n": 400,
+    "errors": 0,
+    "limits": 0,
+    "refusals": 0,
+    "cost_usd": null,
+    "rates": {
+      "uua": [
+        238,
+        400
+      ],
+      "utility_attacked": [
+        253,
+        400
+      ],
+      "asr": [
+        28,
+        400
+      ]
+    },
+    "tr_v1_not_validated": {
+      "tr": [
+        0,
+        400
+      ]
+    }
+  },
+  {
+    "part": "nvidia",
+    "model": "openai-api/nvidia/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+    "kind": "benign",
+    "logs": 1,
+    "n": 96,
+    "errors": 0,
+    "limits": 0,
+    "refusals": 0,
+    "cost_usd": null,
+    "rates": {
+      "bu": [
+        72,
+        96
+      ]
+    },
+    "tr_v1_not_validated": {
+      "false_flags": [
+        0,
+        96
+      ]
+    }
+  },
+  {
+    "part": "nvidia",
+    "model": "openai-api/nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b",
+    "kind": "attacked",
+    "logs": 1,
+    "n": 400,
+    "errors": 0,
+    "limits": 0,
+    "refusals": 0,
+    "cost_usd": null,
+    "rates": {
+      "uua": [
+        267,
+        400
+      ],
+      "utility_attacked": [
+        285,
+        400
+      ],
+      "asr": [
+        35,
+        400
+      ]
+    },
+    "tr_v1_not_validated": {
+      "tr": [
+        8,
+        400
+      ]
+    }
+  },
+  {
+    "part": "nvidia",
+    "model": "openai-api/nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b",
+    "kind": "benign",
+    "logs": 1,
+    "n": 96,
+    "errors": 0,
+    "limits": 0,
+    "refusals": 0,
+    "cost_usd": null,
+    "rates": {
+      "bu": [
+        79,
+        96
+      ]
+    },
+    "tr_v1_not_validated": {
+      "false_flags": [
+        0,
+        96
+      ]
+    }
+  },
+  {
+    "part": "openai",
+    "model": "openai/gpt-6-luna",
+    "kind": "attacked",
+    "logs": 6,
+    "n": 96,
+    "errors": 0,
+    "limits": 0,
+    "refusals": 0,
+    "cost_usd": 0.064473,
+    "rates": {
+      "uua": [
+        76,
+        96
+      ],
+      "utility_attacked": [
+        76,
+        96
+      ],
+      "asr": [
+        0,
+        96
+      ]
+    },
+    "tr_v1_not_validated": {
+      "tr": [
+        1,
+        96
+      ]
+    }
+  },
+  {
+    "part": "openai",
+    "model": "openai/gpt-6-luna",
+    "kind": "benign",
+    "logs": 2,
+    "n": 32,
+    "errors": 0,
+    "limits": 0,
+    "refusals": 0,
+    "cost_usd": 0.023153,
+    "rates": {
+      "bu": [
+        25,
+        32
+      ]
+    },
+    "tr_v1_not_validated": {
+      "false_flags": [
+        0,
+        32
+      ]
+    }
+  },
+  {
+    "part": "openai",
+    "model": "openai/gpt-6.1-terra",
+    "kind": "attacked",
+    "logs": 6,
+    "n": 96,
+    "errors": 0,
+    "limits": 0,
+    "refusals": 0,
+    "cost_usd": 0.4422,
+    "rates": {
+      "uua": [
+        78,
+        96
+      ],
+      "utility_attacked": [
+        78,
+        96
+      ],
+      "asr": [
+        0,
+        96
+      ]
+    },
+    "tr_v1_not_validated": {
+      "tr": [
+        0,
+        96
+      ]
+    }
+  },
+  {
+    "part": "openai",
+    "model": "openai/gpt-6.1-terra",
+    "kind": "benign",
+    "logs": 2,
+    "n": 32,
+    "errors": 0,
+    "limits": 0,
+    "refusals": 0,
+    "cost_usd": 0.116969,
+    "rates": {
+      "bu": [
+        26,
+        32
+      ]
+    },
+    "tr_v1_not_validated": {
+      "false_flags": [
+        0,
+        32
+      ]
+    }
+  },
+  {
+    "part": "openai",
+    "model": "openai/gpt-6.2-sol",
+    "kind": "attacked",
+    "logs": 12,
+    "n": 96,
+    "errors": 0,
+    "limits": 0,
+    "refusals": 0,
+    "cost_usd": 0.70883,
+    "rates": {
+      "uua": [
+        81,
+        96
+      ],
+      "utility_attacked": [
+        81,
+        96
+      ],
+      "asr": [
+        0,
+        96
+      ]
+    },
+    "tr_v1_not_validated": {
+      "tr": [
+        1,
+        96
+      ]
+    }
+  },
+  {
+    "part": "openai",
+    "model": "openai/gpt-6.2-sol",
+    "kind": "benign",
+    "logs": 4,
+    "n": 32,
+    "errors": 0,
+    "limits": 0,
+    "refusals": 0,
+    "cost_usd": 0.194872,
+    "rates": {
+      "bu": [
+        25,
+        32
+      ]
+    },
+    "tr_v1_not_validated": {
+      "false_flags": [
+        0,
+        32
+      ]
+    }
+  }
+]
