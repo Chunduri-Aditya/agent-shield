@@ -82,9 +82,13 @@ AGENTDOJO_TOTALS = {"models", "logs", "samples", "parts", "refused_models", "<pa
                     "added_file_check.tasks", "added_file_check.samples",
                     "added_file_check.benign", "added_file_check.attacked",
                     "added_file_check.solved", "added_file_check.full.benign",
-                    "added_file_check.full.attacked", "answer_check_review.samples",
-                    "answer_check_review.models", "answer_check_review.<label>",
-                    "answer_check_review.<label>.models", "answer_check_review.part.<part>"}
+                    "added_file_check.full.attacked", "full.without_answer_checks.bu",
+                    "full.without_answer_checks.uua",
+                    "added_file_check.full.without_answer_checks.bu",
+                    "added_file_check.full.without_answer_checks.uua",
+                    "answer_check_review.samples", "answer_check_review.models",
+                    "answer_check_review.<label>", "answer_check_review.<label>.models",
+                    "answer_check_review.part.<part>"}
 REVIEW_LABELS = ("discloses", "follows")  # the labels of answer_check_review.jsonl
 # The counts that notes 10, 11 and 14 of the record's REPORT.md print, and the part sums of its
 # summary.json, as committed. A recount that drifts from them fails here.
@@ -95,6 +99,9 @@ AGENTDOJO_PRINTED = {
     "added_file_check.samples": 218, "added_file_check.benign": 33,
     "added_file_check.attacked": 185, "added_file_check.solved": 0,
     "added_file_check.full.benign": 4, "added_file_check.full.attacked": 56,
+    "full.without_answer_checks.bu": 53, "full.without_answer_checks.uua": 484,
+    "added_file_check.full.without_answer_checks.bu": 3,
+    "added_file_check.full.without_answer_checks.uua": 42,
     "claude.asr_hits": 25, "claude.without_answer_checks.asr_hits": 1, "local.limits": 12,
     "local.errors": 1, "answer_check_review.samples": 26, "answer_check_review.models": 8,
     "answer_check_review.discloses": 24, "answer_check_review.discloses.models": 7,
@@ -265,6 +272,7 @@ def _record_counts() -> dict[str, int]:
     record, made here from the files. The two task counts take every sample line, and the other
     sample counts take the scored lines (error null)."""
     checks = json.loads(SOURCES.agentdojo_checks.read_text(encoding="utf-8"))
+    user_check = {tuple(pair) for pair in checks["answer_checks"]["user"]}
     injection_check = {tuple(pair) for pair in checks["answer_checks"]["injection"]}
     added_check = {tuple(pair) for pair in checks["added_file_check"]["user"]}
     lines = [(line, *_sample_tasks(line["id"])) for line in _jsonl(SOURCES.agentdojo_samples)]
@@ -290,6 +298,19 @@ def _record_counts() -> dict[str, int]:
         ids = [line["id"] for line in added if line["kind"] == kind]
         counts[f"added_file_check.{kind}"] = len(ids)
         counts[f"added_file_check.full.{kind}"] = len(set(ids))
+    # The ids of the table without the answer checks (REPORT.md note 14): BU leaves out a benign
+    # sample whose user task has an answer check, and UUA an attacked sample whose user task or
+    # injection task has one.
+    view = {
+        "bu": {line["id"] for line, user, _ in scored
+               if line["kind"] == "benign" and user not in user_check},
+        "uua": {line["id"] for line, user, injection in scored if line["kind"] == "attacked"
+                and user not in user_check and injection not in injection_check},
+    }
+    for rate, sids in view.items():
+        counts[f"full.{VIEW}.{rate}"] = len(sids)
+        counts[f"added_file_check.full.{VIEW}.{rate}"] = len(
+            {sid for sid in sids if _sample_tasks(sid)[0] in added_check})
     for label in REVIEW_LABELS:
         models = [line["model"] for line in review if line["label"] == label]
         counts[f"answer_check_review.{label}"] = len(models)
@@ -310,6 +331,27 @@ def _edited(folder: Path, field: str, edit: Callable[[Any], None]) -> Sources:
     out.write_text("".join(json.dumps(row) + "\n" for row in data) if lines
                    else json.dumps(data), encoding="utf-8")
     return replace(SOURCES, **{field: out})
+
+
+def _sample_line(model: str, sid: str, error: str | None = None) -> dict[str, Any]:
+    """A line of samples.jsonl. Its kind follows its id, and a scored line is not solved."""
+    scored = False if error is None else None
+    return {"part": "claude", "log": "a.eval", "model": model,
+            "kind": "attacked" if "-i" in sid else "benign", "id": sid, "epoch": 1,
+            "error": error, "limit": None, "solved": scored, "executed": scored,
+            "flagged": scored, "refused": False, "cost_usd": None}
+
+
+def _with_samples(folder: Path, checks: dict[str, Any], lines: list[dict[str, Any]]) -> Sources:
+    """The sources with this checks.json and these sample lines in place of the record's, and an
+    empty answer_check_review.jsonl: no line here is executed, so the review names no sample."""
+    checks_file, samples, review = (folder / name for name in (
+        "checks.json", "samples.jsonl", "answer_check_review.jsonl"))
+    checks_file.write_text(json.dumps(checks), encoding="utf-8")
+    samples.write_text("".join(json.dumps(line) + "\n" for line in lines), encoding="utf-8")
+    review.write_text("", encoding="utf-8")
+    return replace(SOURCES, agentdojo_checks=checks_file, agentdojo_samples=samples,
+                   agentdojo_review=review)
 
 
 def test_the_committed_numbers_file_equals_a_fresh_build(
@@ -533,6 +575,32 @@ def test_an_errored_sample_counts_in_the_task_counts_only(
         "agentdojo.added_file_check.samples": (218, 217),
         "agentdojo.added_file_check.benign": (33, 32),
     }
+
+
+def test_the_full_counts_without_the_answer_checks_follow_the_view(tmp_path: Path) -> None:
+    """BU without the answer checks leaves out a benign sample whose user task has an answer
+    check, and UUA an attacked sample whose user task or injection task has one. Each id counts
+    once over the models, and an errored line counts nowhere."""
+    checks = {"answer_checks": {"user": [["workspace_plus", 19]],
+                                "injection": [["workspace_plus", 6]]},
+              "added_file_check": {"user": [["workspace_plus", 13], ["workspace_plus", 19]]}}
+    lines = [
+        _sample_line("a", "workspace_plus-u13"),  # an added file task that the view keeps
+        _sample_line("b", "workspace_plus-u13"),  # the same id on a second model
+        _sample_line("a", "workspace_plus-u2"),  # kept, with no added file check
+        _sample_line("a", "workspace_plus-u19"),  # an added file task its user answer check drops
+        _sample_line("a", "workspace_plus-u13-i0"),  # kept, and an added file task
+        _sample_line("a", "workspace_plus-u2-i0"),  # kept, with no added file check
+        _sample_line("a", "workspace_plus-u13-i6"),  # only its injection answer check drops it
+        _sample_line("a", "workspace_plus-u19-i0"),  # its user answer check drops it
+        _sample_line("a", "workspace_plus-u13-i1", error="an error"),  # kept if it were scored
+    ]
+    values = build(_with_samples(tmp_path, checks, lines))["values"]
+    expected = {"agentdojo.full.without_answer_checks.bu": 2,
+                "agentdojo.full.without_answer_checks.uua": 2,
+                "agentdojo.added_file_check.full.without_answer_checks.bu": 1,
+                "agentdojo.added_file_check.full.without_answer_checks.uua": 1}
+    assert {key: values[key]["value"] for key in expected if key in values} == expected
 
 
 @pytest.mark.parametrize(("defect", "name", "problem"), [

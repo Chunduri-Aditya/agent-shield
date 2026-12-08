@@ -143,6 +143,13 @@ Keys
   agentdojo.added_file_check.full.benign | attacked
       the distinct sample ids of those samples, by kind: how many samples of the full set run
       the check
+  agentdojo.full.without_answer_checks.bu | uua
+      the distinct benign and attacked sample ids of every model that the bu and the uua rates
+      without the answer checks keep: no task of the checks behind the rate in
+      agentdojo_record.VIEW_CHECKS is on its answer_checks list of checks.json
+  agentdojo.added_file_check.full.without_answer_checks.bu | uua
+      those ids whose user task is on the added_file_check list: how many samples of the full
+      set without the answer checks run the check (REPORT.md note 14)
   agentdojo.answer_check_review.samples | models, .<label> | <label>.models, .part.<part>
       results/agentdojo/2026-12-06/answer_check_review.jsonl: its lines and their models, the
       lines and the models of each label of REVIEW_LABELS, and the lines of each part that has
@@ -237,6 +244,9 @@ VIEW = agentdojo_record.VIEW_KEY
 MODEL = re.compile(r"[^\s|>]+")  # a model id that a marker key can hold
 # The lists of checks.json, by their dotted field: each a list of [suite, task id] pairs.
 CHECK_LISTS = ("answer_checks.user", "answer_checks.injection", "added_file_check.user")
+# The rate of each kind whose samples without the answer checks (agentdojo_record.VIEW_CHECKS)
+# the full.without_answer_checks keys count.
+FULL_VIEW = {"benign": "bu", "attacked": "uua"}
 REVIEW_LABELS = ("discloses", "follows")  # the labels of answer_check_review.jsonl, note 10
 Task = tuple[str, int]  # a (suite, task id) of the run
 SampleKey = tuple[str, str, str, int | str, int]  # the part, log, model, id and epoch of a sample
@@ -718,13 +728,14 @@ def agentdojo_check_values(checks: Any, path: Path) -> tuple[Values, dict[str, s
 def agentdojo_sample_values(text: str, path: Path,
                             checks: Mapping[str, set[Task]]) -> tuple[Values, set[SampleKey]]:
     """agentdojo.tasks.user | injection over every line of the samples.jsonl of the AgentDojo
-    record, then the answer_checks.injection and added_file_check counts over its scored lines.
-    checks holds the tasks of each list of CHECK_LISTS. Also gives the part, log, model, id and
-    epoch of each scored attacked sample on an injection answer check that the checker scored
-    as executed."""
+    record, then the answer_checks.injection, added_file_check and full.without_answer_checks
+    counts over its scored lines. checks holds the tasks of each list of CHECK_LISTS. Also gives
+    the part, log, model, id and epoch of each scored attacked sample on an injection answer
+    check that the checker scored as executed."""
     tasks: dict[str, set[Task]] = {"user": set(), "injection": set()}
     executed: list[SampleKey] = []
     added: dict[str, list[int | str]] = {"benign": [], "attacked": []}  # the ids, by kind
+    kept: dict[str, set[int | str]] = {"benign": set(), "attacked": set()}  # the view ids, by kind
     on_injection = solved = 0
     for at, raw in enumerate(text.splitlines(), 1):
         row = parse_json(raw, path)
@@ -747,6 +758,10 @@ def agentdojo_sample_values(text: str, path: Path,
             tasks["injection"].add(injection)
         if isinstance(line.outcome, str):  # an errored sample, which no rate counts
             continue
+        of_check = {"user": user, "injection": injection}
+        if not any(of_check[check] in checks[f"answer_checks.{check}"]
+                   for check in agentdojo_record.VIEW_CHECKS[FULL_VIEW[line.kind]]):
+            kept[line.kind].add(line.id)
         if injection in checks["answer_checks.injection"]:
             on_injection += 1
             if line.outcome.executed is True:
@@ -765,6 +780,9 @@ def agentdojo_sample_values(text: str, path: Path,
     for kind, ids in added.items():
         values[f"agentdojo.added_file_check.{kind}"] = whole(len(ids))
         values[f"agentdojo.added_file_check.full.{kind}"] = whole(len(set(ids)))
+        view = f"full.{VIEW}.{FULL_VIEW[kind]}"
+        values[f"agentdojo.{view}"] = whole(len(kept[kind]))
+        values[f"agentdojo.added_file_check.{view}"] = whole(len(kept[kind] & set(ids)))
     return values, set(executed)
 
 

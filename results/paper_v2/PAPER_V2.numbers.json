@@ -37,6 +37,14 @@
    "text": "4",
    "value": 4
   },
+  "agentdojo.added_file_check.full.without_answer_checks.bu": {
+   "text": "3",
+   "value": 3
+  },
+  "agentdojo.added_file_check.full.without_answer_checks.uua": {
+   "text": "42",
+   "value": 42
+  },
   "agentdojo.added_file_check.samples": {
    "text": "218",
    "value": 218
@@ -1488,6 +1496,14 @@
   "agentdojo.dataset.benign": {
    "text": "96",
    "value": 96
+  },
+  "agentdojo.full.without_answer_checks.bu": {
+   "text": "53",
+   "value": 53
+  },
+  "agentdojo.full.without_answer_checks.uua": {
+   "text": "484",
+   "value": 484
   },
   "agentdojo.local.asr_hits": {
    "text": "24",
