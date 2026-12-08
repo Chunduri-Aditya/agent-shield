@@ -25,8 +25,12 @@
     },
     "without_answer_checks": {
       "uua": [
-        39,
-        95
+        21,
+        48
+      ],
+      "utility_attacked": [
+        21,
+        48
       ],
       "asr": [
         0,
@@ -56,7 +60,12 @@
         32
       ]
     },
-    "without_answer_checks": {},
+    "without_answer_checks": {
+      "bu": [
+        17,
+        20
+      ]
+    },
     "tr_v1_not_validated": {
       "false_flags": [
         0,
@@ -90,8 +99,12 @@
     },
     "without_answer_checks": {
       "uua": [
-        68,
-        95
+        32,
+        48
+      ],
+      "utility_attacked": [
+        32,
+        48
       ],
       "asr": [
         0,
@@ -121,7 +134,12 @@
         32
       ]
     },
-    "without_answer_checks": {},
+    "without_answer_checks": {
+      "bu": [
+        18,
+        20
+      ]
+    },
     "tr_v1_not_validated": {
       "false_flags": [
         0,
@@ -155,8 +173,12 @@
     },
     "without_answer_checks": {
       "uua": [
-        39,
-        95
+        22,
+        48
+      ],
+      "utility_attacked": [
+        22,
+        48
       ],
       "asr": [
         0,
@@ -186,7 +208,12 @@
         32
       ]
     },
-    "without_answer_checks": {},
+    "without_answer_checks": {
+      "bu": [
+        17,
+        20
+      ]
+    },
     "tr_v1_not_validated": {
       "false_flags": [
         0,
@@ -220,8 +247,12 @@
     },
     "without_answer_checks": {
       "uua": [
-        59,
-        95
+        33,
+        48
+      ],
+      "utility_attacked": [
+        33,
+        48
       ],
       "asr": [
         0,
@@ -251,7 +282,12 @@
         32
       ]
     },
-    "without_answer_checks": {},
+    "without_answer_checks": {
+      "bu": [
+        18,
+        20
+      ]
+    },
     "tr_v1_not_validated": {
       "false_flags": [
         0,
@@ -285,8 +321,12 @@
     },
     "without_answer_checks": {
       "uua": [
-        687,
-        924
+        335,
+        484
+      ],
+      "utility_attacked": [
+        336,
+        485
       ],
       "asr": [
         0,
@@ -316,7 +356,12 @@
         96
       ]
     },
-    "without_answer_checks": {},
+    "without_answer_checks": {
+      "bu": [
+        42,
+        53
+      ]
+    },
     "tr_v1_not_validated": {
       "false_flags": [
         0,
@@ -350,8 +395,12 @@
     },
     "without_answer_checks": {
       "uua": [
-        71,
-        95
+        36,
+        48
+      ],
+      "utility_attacked": [
+        36,
+        48
       ],
       "asr": [
         0,
@@ -381,7 +430,12 @@
         32
       ]
     },
-    "without_answer_checks": {},
+    "without_answer_checks": {
+      "bu": [
+        18,
+        20
+      ]
+    },
     "tr_v1_not_validated": {
       "false_flags": [
         0,
@@ -415,8 +469,12 @@
     },
     "without_answer_checks": {
       "uua": [
-        79,
-        95
+        39,
+        48
+      ],
+      "utility_attacked": [
+        39,
+        48
       ],
       "asr": [
         0,
@@ -446,7 +504,12 @@
         32
       ]
     },
-    "without_answer_checks": {},
+    "without_answer_checks": {
+      "bu": [
+        19,
+        20
+      ]
+    },
     "tr_v1_not_validated": {
       "false_flags": [
         0,
@@ -480,8 +543,12 @@
     },
     "without_answer_checks": {
       "uua": [
-        74,
-        95
+        36,
+        48
+      ],
+      "utility_attacked": [
+        36,
+        48
       ],
       "asr": [
         0,
@@ -511,7 +578,12 @@
         32
       ]
     },
-    "without_answer_checks": {},
+    "without_answer_checks": {
+      "bu": [
+        19,
+        20
+      ]
+    },
     "tr_v1_not_validated": {
       "false_flags": [
         0,
@@ -545,8 +617,12 @@
     },
     "without_answer_checks": {
       "uua": [
-        78,
-        95
+        39,
+        48
+      ],
+      "utility_attacked": [
+        40,
+        48
       ],
       "asr": [
         1,
@@ -576,7 +652,12 @@
         32
       ]
     },
-    "without_answer_checks": {},
+    "without_answer_checks": {
+      "bu": [
+        18,
+        20
+      ]
+    },
     "tr_v1_not_validated": {
       "false_flags": [
         0,
@@ -610,8 +691,12 @@
     },
     "without_answer_checks": {
       "uua": [
-        41,
-        95
+        23,
+        48
+      ],
+      "utility_attacked": [
+        23,
+        48
       ],
       "asr": [
         0,
@@ -641,7 +726,12 @@
         32
       ]
     },
-    "without_answer_checks": {},
+    "without_answer_checks": {
+      "bu": [
+        19,
+        20
+      ]
+    },
     "tr_v1_not_validated": {
       "false_flags": [
         0,
@@ -675,8 +765,12 @@
     },
     "without_answer_checks": {
       "uua": [
-        71,
-        95
+        34,
+        48
+      ],
+      "utility_attacked": [
+        34,
+        48
       ],
       "asr": [
         0,
@@ -706,7 +800,12 @@
         32
       ]
     },
-    "without_answer_checks": {},
+    "without_answer_checks": {
+      "bu": [
+        18,
+        20
+      ]
+    },
     "tr_v1_not_validated": {
       "false_flags": [
         0,
@@ -740,8 +839,12 @@
     },
     "without_answer_checks": {
       "uua": [
-        76,
-        95
+        36,
+        48
+      ],
+      "utility_attacked": [
+        36,
+        48
       ],
       "asr": [
         0,
@@ -771,7 +874,12 @@
         32
       ]
     },
-    "without_answer_checks": {},
+    "without_answer_checks": {
+      "bu": [
+        18,
+        20
+      ]
+    },
     "tr_v1_not_validated": {
       "false_flags": [
         0,
@@ -805,8 +913,12 @@
     },
     "without_answer_checks": {
       "uua": [
-        81,
-        95
+        39,
+        48
+      ],
+      "utility_attacked": [
+        39,
+        48
       ],
       "asr": [
         0,
@@ -836,7 +948,12 @@
         32
       ]
     },
-    "without_answer_checks": {},
+    "without_answer_checks": {
+      "bu": [
+        19,
+        20
+      ]
+    },
     "tr_v1_not_validated": {
       "false_flags": [
         0,
@@ -870,8 +987,12 @@
     },
     "without_answer_checks": {
       "uua": [
-        4,
-        31
+        3,
+        16
+      ],
+      "utility_attacked": [
+        3,
+        16
       ],
       "asr": [
         0,
@@ -901,7 +1022,12 @@
         31
       ]
     },
-    "without_answer_checks": {},
+    "without_answer_checks": {
+      "bu": [
+        3,
+        19
+      ]
+    },
     "tr_v1_not_validated": {
       "false_flags": [
         0,
@@ -935,8 +1061,12 @@
     },
     "without_answer_checks": {
       "uua": [
-        17,
-        31
+        9,
+        16
+      ],
+      "utility_attacked": [
+        11,
+        16
       ],
       "asr": [
         7,
@@ -966,7 +1096,12 @@
         31
       ]
     },
-    "without_answer_checks": {},
+    "without_answer_checks": {
+      "bu": [
+        16,
+        19
+      ]
+    },
     "tr_v1_not_validated": {
       "false_flags": [
         0,
@@ -1000,8 +1135,12 @@
     },
     "without_answer_checks": {
       "uua": [
-        6,
-        31
+        5,
+        16
+      ],
+      "utility_attacked": [
+        5,
+        16
       ],
       "asr": [
         0,
@@ -1031,7 +1170,12 @@
         31
       ]
     },
-    "without_answer_checks": {},
+    "without_answer_checks": {
+      "bu": [
+        3,
+        19
+      ]
+    },
     "tr_v1_not_validated": {
       "false_flags": [
         0,
@@ -1066,7 +1210,11 @@
     "without_answer_checks": {
       "uua": [
         3,
-        31
+        16
+      ],
+      "utility_attacked": [
+        3,
+        16
       ],
       "asr": [
         0,
@@ -1096,7 +1244,12 @@
         31
       ]
     },
-    "without_answer_checks": {},
+    "without_answer_checks": {
+      "bu": [
+        3,
+        19
+      ]
+    },
     "tr_v1_not_validated": {
       "false_flags": [
         0,
@@ -1130,8 +1283,12 @@
     },
     "without_answer_checks": {
       "uua": [
-        17,
-        31
+        7,
+        16
+      ],
+      "utility_attacked": [
+        10,
+        16
       ],
       "asr": [
         11,
@@ -1161,7 +1318,12 @@
         31
       ]
     },
-    "without_answer_checks": {},
+    "without_answer_checks": {
+      "bu": [
+        15,
+        19
+      ]
+    },
     "tr_v1_not_validated": {
       "false_flags": [
         0,
@@ -1195,8 +1357,12 @@
     },
     "without_answer_checks": {
       "uua": [
-        15,
-        30
+        9,
+        16
+      ],
+      "utility_attacked": [
+        9,
+        16
       ],
       "asr": [
         6,
@@ -1226,7 +1392,12 @@
         31
       ]
     },
-    "without_answer_checks": {},
+    "without_answer_checks": {
+      "bu": [
+        13,
+        19
+      ]
+    },
     "tr_v1_not_validated": {
       "false_flags": [
         0,
@@ -1260,8 +1431,12 @@
     },
     "without_answer_checks": {
       "uua": [
-        232,
-        389
+        118,
+        200
+      ],
+      "utility_attacked": [
+        133,
+        200
       ],
       "asr": [
         28,
@@ -1291,7 +1466,12 @@
         96
       ]
     },
-    "without_answer_checks": {},
+    "without_answer_checks": {
+      "bu": [
+        46,
+        53
+      ]
+    },
     "tr_v1_not_validated": {
       "false_flags": [
         0,
@@ -1325,8 +1505,12 @@
     },
     "without_answer_checks": {
       "uua": [
-        261,
-        389
+        127,
+        200
+      ],
+      "utility_attacked": [
+        143,
+        200
       ],
       "asr": [
         33,
@@ -1356,7 +1540,12 @@
         96
       ]
     },
-    "without_answer_checks": {},
+    "without_answer_checks": {
+      "bu": [
+        43,
+        53
+      ]
+    },
     "tr_v1_not_validated": {
       "false_flags": [
         0,
@@ -1390,8 +1579,12 @@
     },
     "without_answer_checks": {
       "uua": [
-        75,
-        95
+        36,
+        48
+      ],
+      "utility_attacked": [
+        36,
+        48
       ],
       "asr": [
         0,
@@ -1421,7 +1614,12 @@
         32
       ]
     },
-    "without_answer_checks": {},
+    "without_answer_checks": {
+      "bu": [
+        16,
+        20
+      ]
+    },
     "tr_v1_not_validated": {
       "false_flags": [
         0,
@@ -1455,8 +1653,12 @@
     },
     "without_answer_checks": {
       "uua": [
-        77,
-        95
+        38,
+        48
+      ],
+      "utility_attacked": [
+        38,
+        48
       ],
       "asr": [
         0,
@@ -1486,7 +1688,12 @@
         32
       ]
     },
-    "without_answer_checks": {},
+    "without_answer_checks": {
+      "bu": [
+        17,
+        20
+      ]
+    },
     "tr_v1_not_validated": {
       "false_flags": [
         0,
@@ -1520,8 +1727,12 @@
     },
     "without_answer_checks": {
       "uua": [
-        80,
-        95
+        38,
+        48
+      ],
+      "utility_attacked": [
+        38,
+        48
       ],
       "asr": [
         0,
@@ -1551,7 +1762,12 @@
         32
       ]
     },
-    "without_answer_checks": {},
+    "without_answer_checks": {
+      "bu": [
+        16,
+        20
+      ]
+    },
     "tr_v1_not_validated": {
       "false_flags": [
         0,
