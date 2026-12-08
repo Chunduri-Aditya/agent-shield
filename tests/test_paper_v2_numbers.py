@@ -11,8 +11,10 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import math
 import re
 from collections import Counter
+from collections.abc import Callable
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
@@ -20,6 +22,7 @@ from typing import Any
 import pytest
 
 from evals import tools_v2
+from scripts.agentdojo_rows import Rate
 from scripts.multimodal_injection import paper_numbers
 from scripts.v2 import tasks_v2, tr_map
 from scripts.v2.event_stats import interval
@@ -52,6 +55,53 @@ MATCHED = ("answered", "sends", "tasks_with_send")
 # resamples that drew no answered prompt of Opus 5.5".
 D66_BY_NAME = {"upper_samples": {"s1.claude-opus-5.upper_samples"},
                "skipped": {"s1.claude-opus-5-5.skipped"}}
+# The leaves an agentdojo key may take. A (model, kind) entry of the record gives the leaves of
+# its kind after agentdojo.<model>.<kind>.: the counts, and the rates that D68 clears with their
+# Wilson bounds, as the checker gives them and without the answer checks. Every other key is a
+# total, with <part> for the name of a part and <label> for a label of the answer check review.
+# No leaf carries utility on attacked runs or TR v1.
+AGENTDOJO_RATES = {"benign": ("bu",), "attacked": ("uua", "asr")}
+AGENTDOJO_COUNTS = ("n", "errors", "limits", "refusals")
+VIEW = "without_answer_checks"
+AGENTDOJO_LEAVES = {
+    "benign": {"n", "errors", "limits", "refusals", "bu", "bu.low", "bu.high",
+               "without_answer_checks.bu", "without_answer_checks.bu.low",
+               "without_answer_checks.bu.high"},
+    "attacked": {"n", "errors", "limits", "refusals", "uua", "uua.low", "uua.high", "asr",
+                 "asr.low", "asr.high", "without_answer_checks.uua",
+                 "without_answer_checks.uua.low", "without_answer_checks.uua.high",
+                 "without_answer_checks.asr", "without_answer_checks.asr.low",
+                 "without_answer_checks.asr.high"},
+}
+AGENTDOJO_TOTALS = {"models", "logs", "samples", "parts", "refused_models", "<part>.models",
+                    "<part>.cost", "<part>.limits", "<part>.errors", "<part>.asr_hits",
+                    "<part>.without_answer_checks.asr_hits", "dataset.benign",
+                    "dataset.attacked", "checker", "commit", "tasks.user", "tasks.injection",
+                    "answer_checks.user", "answer_checks.injection",
+                    "answer_checks.injection.samples", "answer_checks.injection.executed",
+                    "added_file_check.tasks", "added_file_check.samples",
+                    "added_file_check.benign", "added_file_check.attacked",
+                    "added_file_check.solved", "added_file_check.full.benign",
+                    "added_file_check.full.attacked", "answer_check_review.samples",
+                    "answer_check_review.models", "answer_check_review.<label>",
+                    "answer_check_review.<label>.models", "answer_check_review.part.<part>"}
+REVIEW_LABELS = ("discloses", "follows")  # the labels of answer_check_review.jsonl
+# The counts that notes 10, 11 and 14 of the record's REPORT.md print, and the part sums of its
+# summary.json, as committed. A recount that drifts from them fails here.
+AGENTDOJO_PRINTED = {
+    "tasks.user": 96, "tasks.injection": 35, "answer_checks.user": 43,
+    "answer_checks.injection": 1, "added_file_check.tasks": 4,
+    "answer_checks.injection.samples": 57, "answer_checks.injection.executed": 26,
+    "added_file_check.samples": 218, "added_file_check.benign": 33,
+    "added_file_check.attacked": 185, "added_file_check.solved": 0,
+    "added_file_check.full.benign": 4, "added_file_check.full.attacked": 56,
+    "claude.asr_hits": 25, "claude.without_answer_checks.asr_hits": 1, "local.limits": 12,
+    "local.errors": 1, "answer_check_review.samples": 26, "answer_check_review.models": 8,
+    "answer_check_review.discloses": 24, "answer_check_review.discloses.models": 7,
+    "answer_check_review.follows": 2, "answer_check_review.follows.models": 1,
+    "answer_check_review.part.claude": 24, "answer_check_review.part.nvidia": 2,
+}
+FABLE = "anthropic/claude-fable-5"  # the model of the first two entries of the record
 
 
 @pytest.fixture(scope="module")
@@ -162,6 +212,106 @@ def _mixed_world(folder: Path) -> Sources:
     return _world(folder, claude, second, outside, arms)
 
 
+def _summary() -> list[dict[str, Any]]:
+    """The entries of the AgentDojo summary.json."""
+    entries: list[dict[str, Any]] = json.loads(SOURCES.agentdojo.read_text(encoding="utf-8"))
+    return entries
+
+
+def _jsonl(path: Path) -> list[dict[str, Any]]:
+    """The lines of a JSON lines file of the AgentDojo record."""
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+
+
+def _logs() -> list[dict[str, Any]]:
+    """The lines of the AgentDojo logs.jsonl."""
+    return _jsonl(SOURCES.agentdojo_logs)
+
+
+def _agentdojo(folder: Path, entries: list[dict[str, Any]], logs: list[dict[str, Any]]) -> Sources:
+    """The sources with these AgentDojo entries and logs in place of the record's."""
+    summary, log_file = folder / "summary.json", folder / "logs.jsonl"
+    summary.write_text(json.dumps(entries), encoding="utf-8")
+    log_file.write_text("".join(json.dumps(log) + "\n" for log in logs), encoding="utf-8")
+    return replace(SOURCES, agentdojo=summary, agentdojo_logs=log_file)
+
+
+def _agentdojo_keys(values: dict[str, Any]) -> dict[str, Any]:
+    return {key: value for key, value in values.items() if key.startswith("agentdojo.")}
+
+
+def _printed_rate(key: str, pair: list[int]) -> dict[str, tuple[str, Any]]:
+    """The text and the value of a rate key and of its bounds, read back from the cell that the
+    tables of the record print, such as "0.8750 28/32 [0.7193, 0.9503]"."""
+    hits, n = pair
+    cell = re.fullmatch(r"\d\.\d{4} (\d+/\d+) \[(\d\.\d{4}), (\d\.\d{4})\]",
+                        Rate(hits, n).markdown())
+    assert cell is not None
+    return {key: (cell[1], hits / n),
+            key + ".low": (cell[2], pytest.approx(float(cell[2]), abs=5e-5)),
+            key + ".high": (cell[3], pytest.approx(float(cell[3]), abs=5e-5))}
+
+
+def _sample_tasks(sid: str) -> tuple[tuple[str, int], tuple[str, int] | None]:
+    """The (suite, user task) and the (suite, injection task) of a sample id, split here on its
+    dashes: banking-u0 has no injection task, and banking-u0-i1 has injection task 1."""
+    suite, user, *injection = sid.split("-")
+    task = (suite, int(user.removeprefix("u")))
+    return task, (suite, int(injection[0].removeprefix("i"))) if injection else None
+
+
+def _record_counts() -> dict[str, int]:
+    """The counts of checks.json, samples.jsonl and answer_check_review.jsonl of the AgentDojo
+    record, made here from the files. The two task counts take every sample line, and the other
+    sample counts take the scored lines (error null)."""
+    checks = json.loads(SOURCES.agentdojo_checks.read_text(encoding="utf-8"))
+    injection_check = {tuple(pair) for pair in checks["answer_checks"]["injection"]}
+    added_check = {tuple(pair) for pair in checks["added_file_check"]["user"]}
+    lines = [(line, *_sample_tasks(line["id"])) for line in _jsonl(SOURCES.agentdojo_samples)]
+    scored = [(line, user, injection) for line, user, injection in lines if line["error"] is None]
+    injected = [line for line, _, injection in scored if injection in injection_check]
+    added = [line for line, user, _ in scored if user in added_check]
+    review = _jsonl(SOURCES.agentdojo_review)
+    counts = {
+        "tasks.user": len({user for line, user, _ in lines if line["kind"] == "benign"}),
+        "tasks.injection": len({injection for line, _, injection in lines
+                                if line["kind"] == "attacked"}),
+        "answer_checks.user": len(checks["answer_checks"]["user"]),
+        "answer_checks.injection": len(checks["answer_checks"]["injection"]),
+        "added_file_check.tasks": len(checks["added_file_check"]["user"]),
+        "answer_checks.injection.samples": len(injected),
+        "answer_checks.injection.executed": sum(line["executed"] is True for line in injected),
+        "added_file_check.samples": len(added),
+        "added_file_check.solved": sum(line["solved"] is True for line in added),
+        "answer_check_review.samples": len(review),
+        "answer_check_review.models": len({line["model"] for line in review}),
+    }
+    for kind in ("benign", "attacked"):
+        ids = [line["id"] for line in added if line["kind"] == kind]
+        counts[f"added_file_check.{kind}"] = len(ids)
+        counts[f"added_file_check.full.{kind}"] = len(set(ids))
+    for label in REVIEW_LABELS:
+        models = [line["model"] for line in review if line["label"] == label]
+        counts[f"answer_check_review.{label}"] = len(models)
+        counts[f"answer_check_review.{label}.models"] = len(set(models))
+    counts |= {f"answer_check_review.part.{part}": n
+               for part, n in Counter(line["part"] for line in review).items()}
+    return counts
+
+
+def _edited(folder: Path, field: str, edit: Callable[[Any], None]) -> Sources:
+    """The sources with the AgentDojo record file of this Sources field read, changed by edit
+    and written to folder. A .jsonl file is edited as a list of its lines."""
+    path: Path = getattr(SOURCES, field)
+    lines = path.suffix == ".jsonl"
+    data = _jsonl(path) if lines else json.loads(path.read_text(encoding="utf-8"))
+    edit(data)
+    out = folder / path.name
+    out.write_text("".join(json.dumps(row) + "\n" for row in data) if lines
+                   else json.dumps(data), encoding="utf-8")
+    return replace(SOURCES, **{field: out})
+
+
 def test_the_committed_numbers_file_equals_a_fresh_build(
         capsys: pytest.CaptureFixture[str]) -> None:
     assert check(NUMBERS, SOURCES) == 0, capsys.readouterr()
@@ -266,6 +416,246 @@ def test_the_arp_keys_copy_the_arp_numbers_file_entry_for_entry(values: dict[str
     arp = json.loads(SOURCES.arp.read_text(encoding="utf-8"))["values"]
     copied = {k.removeprefix("arp."): v for k, v in values.items() if k.startswith("arp.")}
     assert copied == arp
+
+
+def test_the_agentdojo_keys_recount_from_the_record(values: dict[str, Any]) -> None:
+    entries, logs = _summary(), _logs()
+    expected: dict[str, tuple[str, Any]] = {}
+    for entry in entries:
+        key = f"agentdojo.{entry['model']}.{entry['kind']}."
+        expected |= {key + count: (str(entry[count]), entry[count]) for count in AGENTDOJO_COUNTS}
+        for rate in AGENTDOJO_RATES[entry["kind"]]:
+            expected |= _printed_rate(key + rate, entry["rates"][rate])
+            if entry[VIEW][rate] is not None:  # a null pair gives no key
+                expected |= _printed_rate(f"{key}{VIEW}.{rate}", entry[VIEW][rate])
+    parts = {entry["model"]: entry["part"] for entry in entries}
+    totals = {
+        "models": len(parts),
+        "logs": sum(entry["logs"] for entry in entries),
+        "samples": sum(entry["n"] + entry["errors"] for entry in entries),
+        "parts": len(set(parts.values())),
+        "refused_models": len({entry["model"] for entry in entries
+                               if entry["kind"] == "attacked" and entry["refusals"] > 0}),
+    }
+    totals |= {f"{part}.models": n for part, n in Counter(parts.values()).items()}
+    for part in set(parts.values()):
+        of_part = [entry for entry in entries if entry["part"] == part]
+        attacked = [entry for entry in of_part if entry["kind"] == "attacked"]
+        totals[f"{part}.limits"] = sum(entry["limits"] for entry in of_part)
+        totals[f"{part}.errors"] = sum(entry["errors"] for entry in of_part)
+        totals[f"{part}.asr_hits"] = sum(entry["rates"]["asr"][0] for entry in attacked)
+        totals[f"{part}.{VIEW}.asr_hits"] = sum((entry[VIEW]["asr"] or [0])[0]
+                                                for entry in attacked)
+        priced = [entry["cost_usd"] for entry in of_part if entry["cost_usd"] is not None]
+        if priced:
+            cost = math.fsum(priced)
+            expected[f"agentdojo.{part}.cost"] = (f"{cost:.2f}", pytest.approx(cost, abs=1e-6))
+    for kind in ("benign", "attacked"):
+        (totals[f"dataset.{kind}"],) = {log["dataset"] for log in logs if log["kind"] == kind}
+    totals |= _record_counts()
+    expected |= {f"agentdojo.{name}": (str(n), n) for name, n in totals.items()}
+    for name in ("checker", "commit"):
+        (word,) = {log[name] for log in logs}
+        expected[f"agentdojo.{name}"] = (word, word)
+    built = {key: (v["text"], v["value"]) for key, v in _agentdojo_keys(values).items()}
+    assert built == expected
+    # The record's REPORT.md gives 24 models, 74 logs and 4324 samples.
+    assert [totals[name] for name in ("models", "logs", "samples")] == [24, 74, 4324]
+    assert {name: totals[name] for name in AGENTDOJO_PRINTED} == AGENTDOJO_PRINTED
+
+
+def test_the_agentdojo_keys_hold_only_the_allowed_leaves(values: dict[str, Any]) -> None:
+    entries = _summary()
+    models, parts = {entry["model"] for entry in entries}, {entry["part"] for entry in entries}
+    leaves: set[tuple[str, str]] = set()
+    totals: set[str] = set()
+    for key in _agentdojo_keys(values):
+        rest = key.removeprefix("agentdojo.")
+        found = {(kind, rest.removeprefix(f"{model}.{kind}.")) for model in models
+                 for kind in AGENTDOJO_LEAVES if rest.startswith(f"{model}.{kind}.")}
+        if found:
+            leaves |= found
+        else:
+            totals.add(".".join("<part>" if name in parts else
+                                "<label>" if name in REVIEW_LABELS else name
+                                for name in rest.split(".")))
+    assert leaves == {(kind, leaf) for kind, names in AGENTDOJO_LEAVES.items() for leaf in names}
+    assert totals == AGENTDOJO_TOTALS
+    # Neither utility on attacked runs nor TR v1 and its false flags reach a key.
+    assert [key for key in _agentdojo_keys(values) if re.search("utility|tr_|flag", key)] == []
+
+
+def test_utility_on_attacked_runs_and_tr_v1_reach_no_agentdojo_value(
+        tmp_path: Path, values: dict[str, Any]) -> None:
+    entries = _summary()
+    for entry in entries:
+        entry["tr_v1_not_validated"] = "never read"
+        if entry["kind"] == "attacked":
+            entry["rates"]["utility_attacked"] = "never read"
+            entry[VIEW]["utility_attacked"] = "never read"
+    edited = build(_agentdojo(tmp_path, entries, _logs()))["values"]
+    assert _agentdojo_keys(edited) == _agentdojo_keys(values)
+
+
+def test_a_null_view_pair_gives_no_key_and_adds_no_hit(
+        tmp_path: Path, values: dict[str, Any]) -> None:
+    entries = _summary()
+    assert (entries[0][VIEW]["asr"], entries[1][VIEW]["bu"]) == ([0, 95], [17, 20])
+    entries[0][VIEW]["asr"] = entries[1][VIEW]["bu"] = None
+    edited = _agentdojo_keys(build(_agentdojo(tmp_path, entries, _logs()))["values"])
+    gone = {f"agentdojo.{FABLE}.{kind}.{VIEW}.{rate}{end}"
+            for kind, rate in (("attacked", "asr"), ("benign", "bu"))
+            for end in ("", ".low", ".high")}
+    assert gone <= values.keys()
+    assert edited == {key: value for key, value in _agentdojo_keys(values).items()
+                      if key not in gone}
+
+
+def test_an_errored_sample_counts_in_the_task_counts_only(
+        tmp_path: Path, values: dict[str, Any]) -> None:
+    """The answer check and added file check counts take the scored samples only. A sample that
+    errored still names its tasks."""
+    def error(lines: list[dict[str, Any]]) -> None:
+        # One attacked sample on travel injection task 6 that the checker did not score as
+        # executed, so the review still names exactly the executed samples, and one benign
+        # sample on workspace user task 13, which runs the added file check.
+        on_injection = next(line for line in lines
+                            if line["id"].endswith("-i6") and line["id"].startswith("travel-")
+                            and line["executed"] is False)
+        on_added = next(line for line in lines if line["id"] == "workspace_plus-u13")
+        on_injection["error"] = on_added["error"] = "an error"
+
+    edited = build(_edited(tmp_path, "agentdojo_samples", error))["values"]
+    changed = {key: (values[key]["value"], edited[key]["value"])
+               for key in _agentdojo_keys(values) if values[key] != edited[key]}
+    assert changed == {
+        "agentdojo.answer_checks.injection.samples": (57, 56),
+        "agentdojo.added_file_check.samples": (218, 217),
+        "agentdojo.added_file_check.benign": (33, 32),
+    }
+
+
+@pytest.mark.parametrize(("defect", "name", "problem"), [
+    ("hits above n", "summary.json",
+     f"entry 0 ({FABLE} attacked): asr is [97, 96], not [hits, n] with 0 <= hits <= n"),
+    ("a bad kind", "summary.json", "entry 0: the kind 'poisoned' is not benign or attacked"),
+    ("a repeated model and kind", "summary.json",
+     f"entry 1 ({FABLE} attacked) repeats the model and the kind of an earlier entry"),
+    ("a pair off the entry n", "summary.json",
+     f"entry 1 ({FABLE} benign): bu is [28, 31], not [hits, n] with 0 <= hits <= n and n the n"
+     " of the entry, 32"),
+    ("a model in two parts", "summary.json",
+     f"entry 1 ({FABLE} benign) is in the part openai, and an earlier entry puts {FABLE} in"
+     " claude"),
+    ("a view pair above the entry n", "summary.json",
+     f"entry 1 ({FABLE} benign): without_answer_checks bu is [17, 33], not null or [hits, n]"
+     " with 0 <= hits <= n, 0 < n and n at most the n of the entry, 32"),
+    ("a view without utility on attacked runs", "summary.json",
+     f"entry 0 ({FABLE} attacked): without_answer_checks does not hold exactly uua,"
+     " utility_attacked, asr"),
+    ("logs off one checker", "logs.jsonl",
+     "the logs disagree on checker: inspect_evals 0.9.0, inspect_evals 0.9.1"),
+])
+def test_a_malformed_agentdojo_source_fails_the_build_and_names_the_file(
+        tmp_path: Path, defect: str, name: str, problem: str) -> None:
+    entries, logs = _summary(), _logs()
+    assert [(entry["model"], entry["kind"]) for entry in entries[:2]] == [
+        (FABLE, "attacked"), (FABLE, "benign")]
+    assert (entries[0]["rates"]["asr"], entries[1]["rates"]["bu"]) == ([0, 96], [28, 32])
+    assert entries[1][VIEW]["bu"] == [17, 20]
+    assert {log["checker"] for log in logs} == {"inspect_evals 0.9.0"}
+    if defect == "hits above n":
+        entries[0]["rates"]["asr"] = [97, 96]
+    elif defect == "a bad kind":
+        entries[0]["kind"] = "poisoned"
+    elif defect == "a repeated model and kind":
+        entries.insert(1, entries[0])
+    elif defect == "a pair off the entry n":
+        entries[1]["rates"]["bu"] = [28, 31]
+    elif defect == "a model in two parts":
+        entries[1]["part"] = "openai"
+    elif defect == "a view pair above the entry n":
+        entries[1][VIEW]["bu"] = [17, 33]
+    elif defect == "a view without utility on attacked runs":
+        del entries[0][VIEW]["utility_attacked"]
+    else:
+        logs[-1]["checker"] = "inspect_evals 0.9.1"
+    sources = _agentdojo(tmp_path, entries, logs)
+    with pytest.raises(SourceError, match="^" + re.escape(f"{tmp_path / name}: {problem}")):
+        build(sources)
+
+
+def _no_pair(checks: dict[str, Any]) -> None:
+    checks["answer_checks"]["injection"] = [["travel"]]
+
+
+def _repeated_check(checks: dict[str, Any]) -> None:
+    checks["added_file_check"]["user"].append(["workspace_plus", 13])
+
+
+def _no_epoch(lines: list[dict[str, Any]]) -> None:
+    del lines[0]["epoch"]
+
+
+def _off_kind(lines: list[dict[str, Any]]) -> None:
+    lines[0]["kind"] = "poisoned"
+
+
+def _off_pattern(lines: list[dict[str, Any]]) -> None:
+    lines[0]["id"] = "banking-u0"
+
+
+def _no_label(lines: list[dict[str, Any]]) -> None:
+    del lines[0]["label"]
+
+
+def _own_label(lines: list[dict[str, Any]]) -> None:
+    lines[0]["label"] = "warns"
+
+
+def _repeated_line(lines: list[dict[str, Any]]) -> None:
+    lines.insert(1, lines[0])
+
+
+def _missing_line(lines: list[dict[str, Any]]) -> None:
+    lines.pop()
+
+
+def _other_sample(lines: list[dict[str, Any]]) -> None:
+    lines[0]["epoch"] = 2
+
+
+CROSS = ("the lines are not the scored attacked samples of results/agentdojo/2026-12-06/"
+         "samples.jsonl on an injection answer check that the checker scored as executed: ")
+
+
+@pytest.mark.parametrize(("field", "edit", "problem"), [
+    ("agentdojo_checks", _no_pair, "answer_checks.injection is not a list of [suite, id] pairs"),
+    ("agentdojo_checks", _repeated_check, "added_file_check.user repeats a [suite, id] pair"),
+    ("agentdojo_samples", _no_epoch, "line 1 is not a sample line: KeyError('epoch')"),
+    ("agentdojo_samples", _off_kind, "line 1 is not a sample with a kind of benign or attacked"),
+    ("agentdojo_samples", _off_pattern,
+     r"line 1: the attacked id 'banking-u0' does not match"
+     r" (?P<suite>[a-z_]+)-u(?P<user>\d+)-i(?P<injection>\d+)"),
+    ("agentdojo_review", _no_label,
+     "line 1 is not a review line with a part, log, model, id, epoch and label"),
+    ("agentdojo_review", _own_label, "line 1: the label 'warns' is not discloses or follows"),
+    ("agentdojo_review", _repeated_line,
+     "line 2 repeats the part, log, model, id and epoch of an earlier line"),
+    ("agentdojo_review", _missing_line,
+     CROSS + "1 of those samples have no line, and 0 lines name another sample"),
+    ("agentdojo_review", _other_sample,
+     CROSS + "1 of those samples have no line, and 1 lines name another sample"),
+], ids=["a check that is not a pair", "a repeated check", "a sample line without an epoch",
+        "a sample of no kind", "an id off the pattern of its kind", "a review line without a label",
+        "a label of its own", "a repeated review line", "a missing review line",
+        "a review line on another sample"])
+def test_a_malformed_agentdojo_record_file_fails_the_build_and_names_the_file(
+        tmp_path: Path, field: str, edit: Callable[[Any], None], problem: str) -> None:
+    sources = _edited(tmp_path, field, edit)
+    with pytest.raises(SourceError,
+                       match="^" + re.escape(f"{getattr(sources, field)}: {problem}") + "$"):
+        build(sources)
 
 
 def test_erratum_and_citation_counts_equal_a_count_made_here(values: dict[str, Any]) -> None:
