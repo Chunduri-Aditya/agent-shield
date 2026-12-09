@@ -176,6 +176,9 @@ def test_draft_features_count_with_the_markers_removed() -> None:
         "abstract_citations": 2,
     }
     assert fs.cited_ids(DRAFT) == (["2401.00001", "2401.00002"], ["web-site"])
+    # A bracket with two ids is one mark, and an interval in brackets is none.
+    two = fs.draft_features(DRAFT.replace("Text.", "See [2401.00001, web-site] in [0.1, 0.2]."))
+    assert (two["citation_marks"], two["abstract_citations"]) == (5, 2)
 
 
 def test_a_quote_of_40_words_counts_and_one_of_39_does_not() -> None:

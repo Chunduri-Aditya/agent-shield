@@ -42,7 +42,7 @@ Page views. Kind `first` is page 1 of a paper. Kind `table` is one page with a t
 - `rule_style` is `booktabs` for horizontal lines only (at the top, under the header and at the bottom), `grid` for lines around the cells, and `other` for the rest.
 - `table_font` is `smaller` when the table text is visibly smaller than the body text of the page.
 
-The draft. `words` counts the Markdown source with the markers removed. The bars and the rule lines of its tables count as words, so this value does not compare with the `words` of a paper. `abstract_characters` counts the characters of the abstract with the markers removed. `citation_marks` counts the bracket ids before the reference list. `caption_paragraphs` counts the paragraphs that start with a label such as "Table 6.4a." and stand directly before a table. `quotes_40_words` counts the marked quotes of 40 words or more. `reference_entries_et_al` counts the reference entries that hold "et al.".
+The draft. `words` counts the Markdown source with the markers removed. The bars and the rule lines of its tables count as words, so this value does not compare with the `words` of a paper. `abstract_characters` counts the characters of the abstract with the markers removed. `citation_marks` counts the brackets with one or more ids before the reference list. `caption_paragraphs` counts the paragraphs that start with a label such as "Table 6.4a." and stand directly before a table. `quotes_40_words` counts the marked quotes of 40 words or more. `reference_entries_et_al` counts the reference entries that hold "et al.".
 
 ## Text features: counts over the 31 papers
 
@@ -184,7 +184,7 @@ The draft. `words` counts the Markdown source with the markers removed. The bars
 | `figures` | 0 |
 | `references` | 37 |
 | `web_sources` | 6 |
-| `citation_marks` | 78 |
+| `citation_marks` | 79 |
 | `quote_markers` | 202 |
 | `numbered_sections` | 10 |
 | `appendices` | 2 |

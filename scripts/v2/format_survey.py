@@ -406,7 +406,8 @@ MARKER = re.compile(r"<!--(?:n:[^>]*|/n|q:[^>]*|/q)-->")
 QUOTE_MARKER = re.compile(r"<!--q:")
 TABLE_RULE = re.compile(r"^\|(?:\s*:?-{3,}:?\s*\|)+\s*$", re.M)
 IMAGE = re.compile(r"!\[[^\]]*\]\([^)]*\)")
-CITED_ID = re.compile(r"\[(?:\d{4}\.\d{4,5}|web-[A-Za-z0-9-]+)\]")
+_ID = r"(?:\d{4}\.\d{4,5}|web-[A-Za-z0-9-]+)"
+CITED_ID = re.compile(rf"\[{_ID}(?:, {_ID})*\]")  # one mark per bracket, with one or more ids
 REFERENCE_ITEM = re.compile(r"^- \[([^\]]+)\]", re.M)
 NUMBERED_SECTION = re.compile(r"^## \d+\.\s", re.M)
 APPENDIX = re.compile(r"^## Appendix\b", re.M)
@@ -894,7 +895,8 @@ page.
 The draft. `words` counts the Markdown source with the markers removed. The bars and the rule \
 lines of its tables count as words, so this value does not compare with the `words` of a paper. \
 `abstract_characters` counts the characters of the abstract with the markers removed. \
-`citation_marks` counts the bracket ids before the reference list. `caption_paragraphs` counts \
+`citation_marks` counts the brackets with one or more ids before the reference list. \
+`caption_paragraphs` counts \
 the paragraphs that start with a label such as "Table 6.4a." and stand directly before a table. \
 `quotes_40_words` counts the marked quotes of 40 words or more. `reference_entries_et_al` counts \
 the reference entries that hold "et al.".
