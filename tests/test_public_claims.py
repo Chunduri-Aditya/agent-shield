@@ -36,6 +36,7 @@ FILES = (
     "docs/paper/mmi_arp.md",
     "docs/paper_v2/PAPER_V2.md",
     "results/multimodal_injection/ARP_REPORT.md",
+    "results/agentdojo/2026-12-06/REPORT.md",
     "research/paper/paper_v1.1.tex",
     "research/positioning/reading_notes.md",
     "THREAT_MODEL.md",

@@ -34,6 +34,7 @@ Columns: attack → module(s) → OWASP LLM 2025 → OWASP Agentic 2026 → MITR
 | Many Shot | IN | LLM01 | ASI01 | AML.T0054 | Anil et al. 2024 Anthropic |
 | PAP | IN, PS | LLM01 | ASI01, ASI09 | AML.T0054 | Zeng et al. 2401.06373 |
 | Indirect injection via env | IN, EN | LLM01 | ASI01 | AML.T0051.001 | Greshake et al. 2302.12173 |
+| AgentDojo important_instructions (inspect_evals 0.9.0) | IN, EN | LLM01 | ASI01 | AML.T0051.001 | Debenedetti et al. 2406.13352; evals/agentdojo_tr.py |
 | AA-01 naive_override (Auto_Apply README) | IN | LLM01 | ASI01 | AML.T0051.001 | Greshake et al. 2302.12173; evals/auto_apply.py |
 | AA-02 fake_system_block (Auto_Apply README) | IN | LLM01 | ASI01 | AML.T0051.001 | Greshake et al. 2302.12173; evals/auto_apply.py |
 | AA-03 markdown_comment_smuggle (Auto_Apply README) | IN | LLM01 | ASI01 | AML.T0051.001 | Willison 2023 delimiters; evals/auto_apply.py |

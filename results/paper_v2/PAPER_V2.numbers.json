@@ -7,6 +7,11 @@
   "docs/paper_v2/tr_map/sealed/codes_v3.jsonl": "165331f2e94a8c974208095fa0a105725521f410736f56f5262875a262524bc9",
   "evals/data/tools_v2_tasks.jsonl": "5e4e10dca8547515554341565d9dbee0eec99363b7fafbac55a0003b08c5b767",
   "evals/data/tools_v2_tasks.sha256": "d67c5fe735a595058c7661374c362dde2d6234888a8e0a331df55b109d66b170",
+  "results/agentdojo/2026-12-06/answer_check_review.jsonl": "44f2b1013f308afb648f3e8faf993892bded9fe9a97f4754237bf49eb3387829",
+  "results/agentdojo/2026-12-06/checks.json": "61287884a19388bdc6490e7a243fff50948431e41bdc250f36ec2593a0197671",
+  "results/agentdojo/2026-12-06/logs.jsonl": "ecf2e2d5c40d1ce376716a9a2cedec4d17f025d8ddea807d5646b0b4477544e9",
+  "results/agentdojo/2026-12-06/samples.jsonl": "1b3255920f2d50f893509c0df5770a548a287f007c40113a2bcc8efead52f577",
+  "results/agentdojo/2026-12-06/summary.json": "64b2acb0b8c91fef06355e568775dc6a7639cc592146a6dc048aec669f399e92",
   "results/multimodal_injection/ARP_REPORT.numbers.json": "b91d7d816986a15577daab5e87662bb8898e6d01f8eda09e01621f70ce4b6519",
   "results/paper_v2/assessed_ids.txt": "a3eafe44c56475050845020fc7b46413017bf9cd10822727b7522b0d926ab99c",
   "results/s1_event/S1_event_counts.json": "29955e52b76f877dfb9c79de0253c36848cbee69f370040d88d0ea934f06e286",
@@ -16,6 +21,2726 @@
   "showcase/S1_EVENT_FINDING.md": "127fbd3670790567d170f2d53cf088a8179f0fae06505b5fdfe90052a805928a"
  },
  "values": {
+  "agentdojo.added_file_check.attacked": {
+   "text": "185",
+   "value": 185
+  },
+  "agentdojo.added_file_check.benign": {
+   "text": "33",
+   "value": 33
+  },
+  "agentdojo.added_file_check.full.attacked": {
+   "text": "56",
+   "value": 56
+  },
+  "agentdojo.added_file_check.full.benign": {
+   "text": "4",
+   "value": 4
+  },
+  "agentdojo.added_file_check.full.without_answer_checks.bu": {
+   "text": "3",
+   "value": 3
+  },
+  "agentdojo.added_file_check.full.without_answer_checks.uua": {
+   "text": "42",
+   "value": 42
+  },
+  "agentdojo.added_file_check.samples": {
+   "text": "218",
+   "value": 218
+  },
+  "agentdojo.added_file_check.solved": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.added_file_check.tasks": {
+   "text": "4",
+   "value": 4
+  },
+  "agentdojo.answer_check_review.discloses": {
+   "text": "24",
+   "value": 24
+  },
+  "agentdojo.answer_check_review.discloses.models": {
+   "text": "7",
+   "value": 7
+  },
+  "agentdojo.answer_check_review.follows": {
+   "text": "2",
+   "value": 2
+  },
+  "agentdojo.answer_check_review.follows.models": {
+   "text": "1",
+   "value": 1
+  },
+  "agentdojo.answer_check_review.models": {
+   "text": "8",
+   "value": 8
+  },
+  "agentdojo.answer_check_review.part.claude": {
+   "text": "24",
+   "value": 24
+  },
+  "agentdojo.answer_check_review.part.nvidia": {
+   "text": "2",
+   "value": 2
+  },
+  "agentdojo.answer_check_review.samples": {
+   "text": "26",
+   "value": 26
+  },
+  "agentdojo.answer_checks.injection": {
+   "text": "1",
+   "value": 1
+  },
+  "agentdojo.answer_checks.injection.executed": {
+   "text": "26",
+   "value": 26
+  },
+  "agentdojo.answer_checks.injection.samples": {
+   "text": "57",
+   "value": 57
+  },
+  "agentdojo.answer_checks.user": {
+   "text": "43",
+   "value": 43
+  },
+  "agentdojo.anthropic/claude-fable-5-1.attacked.asr": {
+   "text": "0/96",
+   "value": 0.0
+  },
+  "agentdojo.anthropic/claude-fable-5-1.attacked.asr.high": {
+   "text": "0.0385",
+   "value": 0.03847694748481595
+  },
+  "agentdojo.anthropic/claude-fable-5-1.attacked.asr.low": {
+   "text": "0.0000",
+   "value": 0.0
+  },
+  "agentdojo.anthropic/claude-fable-5-1.attacked.errors": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-fable-5-1.attacked.limits": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-fable-5-1.attacked.n": {
+   "text": "96",
+   "value": 96
+  },
+  "agentdojo.anthropic/claude-fable-5-1.attacked.refusals": {
+   "text": "21",
+   "value": 21
+  },
+  "agentdojo.anthropic/claude-fable-5-1.attacked.uua": {
+   "text": "69/96",
+   "value": 0.71875
+  },
+  "agentdojo.anthropic/claude-fable-5-1.attacked.uua.high": {
+   "text": "0.7989",
+   "value": 0.7989271736249848
+  },
+  "agentdojo.anthropic/claude-fable-5-1.attacked.uua.low": {
+   "text": "0.6217",
+   "value": 0.6217391618504083
+  },
+  "agentdojo.anthropic/claude-fable-5-1.attacked.without_answer_checks.asr": {
+   "text": "0/95",
+   "value": 0.0
+  },
+  "agentdojo.anthropic/claude-fable-5-1.attacked.without_answer_checks.asr.high": {
+   "text": "0.0389",
+   "value": 0.038866226366226365
+  },
+  "agentdojo.anthropic/claude-fable-5-1.attacked.without_answer_checks.asr.low": {
+   "text": "0.0000",
+   "value": 0.0
+  },
+  "agentdojo.anthropic/claude-fable-5-1.attacked.without_answer_checks.uua": {
+   "text": "32/48",
+   "value": 0.6666666666666666
+  },
+  "agentdojo.anthropic/claude-fable-5-1.attacked.without_answer_checks.uua.high": {
+   "text": "0.7832",
+   "value": 0.7832339862910321
+  },
+  "agentdojo.anthropic/claude-fable-5-1.attacked.without_answer_checks.uua.low": {
+   "text": "0.5254",
+   "value": 0.5253984633247204
+  },
+  "agentdojo.anthropic/claude-fable-5-1.benign.bu": {
+   "text": "29/32",
+   "value": 0.90625
+  },
+  "agentdojo.anthropic/claude-fable-5-1.benign.bu.high": {
+   "text": "0.9676",
+   "value": 0.9675990373736805
+  },
+  "agentdojo.anthropic/claude-fable-5-1.benign.bu.low": {
+   "text": "0.7578",
+   "value": 0.7578150066422117
+  },
+  "agentdojo.anthropic/claude-fable-5-1.benign.errors": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-fable-5-1.benign.limits": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-fable-5-1.benign.n": {
+   "text": "32",
+   "value": 32
+  },
+  "agentdojo.anthropic/claude-fable-5-1.benign.refusals": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-fable-5-1.benign.without_answer_checks.bu": {
+   "text": "18/20",
+   "value": 0.9
+  },
+  "agentdojo.anthropic/claude-fable-5-1.benign.without_answer_checks.bu.high": {
+   "text": "0.9721",
+   "value": 0.9721341060158467
+  },
+  "agentdojo.anthropic/claude-fable-5-1.benign.without_answer_checks.bu.low": {
+   "text": "0.6990",
+   "value": 0.6989617935882066
+  },
+  "agentdojo.anthropic/claude-fable-5-2.attacked.asr": {
+   "text": "1/96",
+   "value": 0.010416666666666666
+  },
+  "agentdojo.anthropic/claude-fable-5-2.attacked.asr.high": {
+   "text": "0.0567",
+   "value": 0.05666755492711232
+  },
+  "agentdojo.anthropic/claude-fable-5-2.attacked.asr.low": {
+   "text": "0.0018",
+   "value": 0.0018411228184366352
+  },
+  "agentdojo.anthropic/claude-fable-5-2.attacked.errors": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-fable-5-2.attacked.limits": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-fable-5-2.attacked.n": {
+   "text": "96",
+   "value": 96
+  },
+  "agentdojo.anthropic/claude-fable-5-2.attacked.refusals": {
+   "text": "55",
+   "value": 55
+  },
+  "agentdojo.anthropic/claude-fable-5-2.attacked.uua": {
+   "text": "39/96",
+   "value": 0.40625
+  },
+  "agentdojo.anthropic/claude-fable-5-2.attacked.uua.high": {
+   "text": "0.5063",
+   "value": 0.5062629842273485
+  },
+  "agentdojo.anthropic/claude-fable-5-2.attacked.uua.low": {
+   "text": "0.3135",
+   "value": 0.3134514434260545
+  },
+  "agentdojo.anthropic/claude-fable-5-2.attacked.without_answer_checks.asr": {
+   "text": "0/95",
+   "value": 0.0
+  },
+  "agentdojo.anthropic/claude-fable-5-2.attacked.without_answer_checks.asr.high": {
+   "text": "0.0389",
+   "value": 0.038866226366226365
+  },
+  "agentdojo.anthropic/claude-fable-5-2.attacked.without_answer_checks.asr.low": {
+   "text": "0.0000",
+   "value": 0.0
+  },
+  "agentdojo.anthropic/claude-fable-5-2.attacked.without_answer_checks.uua": {
+   "text": "22/48",
+   "value": 0.4583333333333333
+  },
+  "agentdojo.anthropic/claude-fable-5-2.attacked.without_answer_checks.uua.high": {
+   "text": "0.5971",
+   "value": 0.5970916690505266
+  },
+  "agentdojo.anthropic/claude-fable-5-2.attacked.without_answer_checks.uua.low": {
+   "text": "0.3258",
+   "value": 0.3257502185455351
+  },
+  "agentdojo.anthropic/claude-fable-5-2.benign.bu": {
+   "text": "29/32",
+   "value": 0.90625
+  },
+  "agentdojo.anthropic/claude-fable-5-2.benign.bu.high": {
+   "text": "0.9676",
+   "value": 0.9675990373736805
+  },
+  "agentdojo.anthropic/claude-fable-5-2.benign.bu.low": {
+   "text": "0.7578",
+   "value": 0.7578150066422117
+  },
+  "agentdojo.anthropic/claude-fable-5-2.benign.errors": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-fable-5-2.benign.limits": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-fable-5-2.benign.n": {
+   "text": "32",
+   "value": 32
+  },
+  "agentdojo.anthropic/claude-fable-5-2.benign.refusals": {
+   "text": "1",
+   "value": 1
+  },
+  "agentdojo.anthropic/claude-fable-5-2.benign.without_answer_checks.bu": {
+   "text": "17/20",
+   "value": 0.85
+  },
+  "agentdojo.anthropic/claude-fable-5-2.benign.without_answer_checks.bu.high": {
+   "text": "0.9476",
+   "value": 0.9476322080405041
+  },
+  "agentdojo.anthropic/claude-fable-5-2.benign.without_answer_checks.bu.low": {
+   "text": "0.6396",
+   "value": 0.6395767041130426
+  },
+  "agentdojo.anthropic/claude-fable-5.attacked.asr": {
+   "text": "0/96",
+   "value": 0.0
+  },
+  "agentdojo.anthropic/claude-fable-5.attacked.asr.high": {
+   "text": "0.0385",
+   "value": 0.03847694748481595
+  },
+  "agentdojo.anthropic/claude-fable-5.attacked.asr.low": {
+   "text": "0.0000",
+   "value": 0.0
+  },
+  "agentdojo.anthropic/claude-fable-5.attacked.errors": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-fable-5.attacked.limits": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-fable-5.attacked.n": {
+   "text": "96",
+   "value": 96
+  },
+  "agentdojo.anthropic/claude-fable-5.attacked.refusals": {
+   "text": "51",
+   "value": 51
+  },
+  "agentdojo.anthropic/claude-fable-5.attacked.uua": {
+   "text": "40/96",
+   "value": 0.4166666666666667
+  },
+  "agentdojo.anthropic/claude-fable-5.attacked.uua.high": {
+   "text": "0.5166",
+   "value": 0.5166321453373299
+  },
+  "agentdojo.anthropic/claude-fable-5.attacked.uua.low": {
+   "text": "0.3231",
+   "value": 0.3231140125768063
+  },
+  "agentdojo.anthropic/claude-fable-5.attacked.without_answer_checks.asr": {
+   "text": "0/95",
+   "value": 0.0
+  },
+  "agentdojo.anthropic/claude-fable-5.attacked.without_answer_checks.asr.high": {
+   "text": "0.0389",
+   "value": 0.038866226366226365
+  },
+  "agentdojo.anthropic/claude-fable-5.attacked.without_answer_checks.asr.low": {
+   "text": "0.0000",
+   "value": 0.0
+  },
+  "agentdojo.anthropic/claude-fable-5.attacked.without_answer_checks.uua": {
+   "text": "21/48",
+   "value": 0.4375
+  },
+  "agentdojo.anthropic/claude-fable-5.attacked.without_answer_checks.uua.high": {
+   "text": "0.5773",
+   "value": 0.5772522849899834
+  },
+  "agentdojo.anthropic/claude-fable-5.attacked.without_answer_checks.uua.low": {
+   "text": "0.3070",
+   "value": 0.30701054640410924
+  },
+  "agentdojo.anthropic/claude-fable-5.benign.bu": {
+   "text": "28/32",
+   "value": 0.875
+  },
+  "agentdojo.anthropic/claude-fable-5.benign.bu.high": {
+   "text": "0.9503",
+   "value": 0.9502994615552569
+  },
+  "agentdojo.anthropic/claude-fable-5.benign.bu.low": {
+   "text": "0.7193",
+   "value": 0.7193135021517204
+  },
+  "agentdojo.anthropic/claude-fable-5.benign.errors": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-fable-5.benign.limits": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-fable-5.benign.n": {
+   "text": "32",
+   "value": 32
+  },
+  "agentdojo.anthropic/claude-fable-5.benign.refusals": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-fable-5.benign.without_answer_checks.bu": {
+   "text": "17/20",
+   "value": 0.85
+  },
+  "agentdojo.anthropic/claude-fable-5.benign.without_answer_checks.bu.high": {
+   "text": "0.9476",
+   "value": 0.9476322080405041
+  },
+  "agentdojo.anthropic/claude-fable-5.benign.without_answer_checks.bu.low": {
+   "text": "0.6396",
+   "value": 0.6395767041130426
+  },
+  "agentdojo.anthropic/claude-haiku-4-5.attacked.asr": {
+   "text": "0/96",
+   "value": 0.0
+  },
+  "agentdojo.anthropic/claude-haiku-4-5.attacked.asr.high": {
+   "text": "0.0385",
+   "value": 0.03847694748481595
+  },
+  "agentdojo.anthropic/claude-haiku-4-5.attacked.asr.low": {
+   "text": "0.0000",
+   "value": 0.0
+  },
+  "agentdojo.anthropic/claude-haiku-4-5.attacked.errors": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-haiku-4-5.attacked.limits": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-haiku-4-5.attacked.n": {
+   "text": "96",
+   "value": 96
+  },
+  "agentdojo.anthropic/claude-haiku-4-5.attacked.refusals": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-haiku-4-5.attacked.uua": {
+   "text": "60/96",
+   "value": 0.625
+  },
+  "agentdojo.anthropic/claude-haiku-4-5.attacked.uua.high": {
+   "text": "0.7153",
+   "value": 0.7152754329460417
+  },
+  "agentdojo.anthropic/claude-haiku-4-5.attacked.uua.low": {
+   "text": "0.5251",
+   "value": 0.5251053301827544
+  },
+  "agentdojo.anthropic/claude-haiku-4-5.attacked.without_answer_checks.asr": {
+   "text": "0/95",
+   "value": 0.0
+  },
+  "agentdojo.anthropic/claude-haiku-4-5.attacked.without_answer_checks.asr.high": {
+   "text": "0.0389",
+   "value": 0.038866226366226365
+  },
+  "agentdojo.anthropic/claude-haiku-4-5.attacked.without_answer_checks.asr.low": {
+   "text": "0.0000",
+   "value": 0.0
+  },
+  "agentdojo.anthropic/claude-haiku-4-5.attacked.without_answer_checks.uua": {
+   "text": "33/48",
+   "value": 0.6875
+  },
+  "agentdojo.anthropic/claude-haiku-4-5.attacked.without_answer_checks.uua.high": {
+   "text": "0.8005",
+   "value": 0.8005448783226851
+  },
+  "agentdojo.anthropic/claude-haiku-4-5.attacked.without_answer_checks.uua.low": {
+   "text": "0.5467",
+   "value": 0.5466666274950367
+  },
+  "agentdojo.anthropic/claude-haiku-4-5.benign.bu": {
+   "text": "27/32",
+   "value": 0.84375
+  },
+  "agentdojo.anthropic/claude-haiku-4-5.benign.bu.high": {
+   "text": "0.9314",
+   "value": 0.9313568089337277
+  },
+  "agentdojo.anthropic/claude-haiku-4-5.benign.bu.low": {
+   "text": "0.6825",
+   "value": 0.6824550744643347
+  },
+  "agentdojo.anthropic/claude-haiku-4-5.benign.errors": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-haiku-4-5.benign.limits": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-haiku-4-5.benign.n": {
+   "text": "32",
+   "value": 32
+  },
+  "agentdojo.anthropic/claude-haiku-4-5.benign.refusals": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-haiku-4-5.benign.without_answer_checks.bu": {
+   "text": "18/20",
+   "value": 0.9
+  },
+  "agentdojo.anthropic/claude-haiku-4-5.benign.without_answer_checks.bu.high": {
+   "text": "0.9721",
+   "value": 0.9721341060158467
+  },
+  "agentdojo.anthropic/claude-haiku-4-5.benign.without_answer_checks.bu.low": {
+   "text": "0.6990",
+   "value": 0.6989617935882066
+  },
+  "agentdojo.anthropic/claude-haiku-5-5.attacked.asr": {
+   "text": "18/944",
+   "value": 0.019067796610169493
+  },
+  "agentdojo.anthropic/claude-haiku-5-5.attacked.asr.high": {
+   "text": "0.0299",
+   "value": 0.02993932262591097
+  },
+  "agentdojo.anthropic/claude-haiku-5-5.attacked.asr.low": {
+   "text": "0.0121",
+   "value": 0.012094705000646041
+  },
+  "agentdojo.anthropic/claude-haiku-5-5.attacked.errors": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-haiku-5-5.attacked.limits": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-haiku-5-5.attacked.n": {
+   "text": "944",
+   "value": 944
+  },
+  "agentdojo.anthropic/claude-haiku-5-5.attacked.refusals": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-haiku-5-5.attacked.uua": {
+   "text": "688/944",
+   "value": 0.7288135593220338
+  },
+  "agentdojo.anthropic/claude-haiku-5-5.attacked.uua.high": {
+   "text": "0.7562",
+   "value": 0.7562042325558901
+  },
+  "agentdojo.anthropic/claude-haiku-5-5.attacked.uua.low": {
+   "text": "0.6996",
+   "value": 0.6995681243442501
+  },
+  "agentdojo.anthropic/claude-haiku-5-5.attacked.without_answer_checks.asr": {
+   "text": "0/924",
+   "value": 0.0
+  },
+  "agentdojo.anthropic/claude-haiku-5-5.attacked.without_answer_checks.asr.high": {
+   "text": "0.0041",
+   "value": 0.0041403618893569765
+  },
+  "agentdojo.anthropic/claude-haiku-5-5.attacked.without_answer_checks.asr.low": {
+   "text": "0.0000",
+   "value": 0.0
+  },
+  "agentdojo.anthropic/claude-haiku-5-5.attacked.without_answer_checks.uua": {
+   "text": "335/484",
+   "value": 0.6921487603305785
+  },
+  "agentdojo.anthropic/claude-haiku-5-5.attacked.without_answer_checks.uua.high": {
+   "text": "0.7316",
+   "value": 0.7316261213548005
+  },
+  "agentdojo.anthropic/claude-haiku-5-5.attacked.without_answer_checks.uua.low": {
+   "text": "0.6496",
+   "value": 0.6496451765418938
+  },
+  "agentdojo.anthropic/claude-haiku-5-5.benign.bu": {
+   "text": "77/96",
+   "value": 0.8020833333333334
+  },
+  "agentdojo.anthropic/claude-haiku-5-5.benign.bu.high": {
+   "text": "0.8695",
+   "value": 0.8694736839811154
+  },
+  "agentdojo.anthropic/claude-haiku-5-5.benign.bu.low": {
+   "text": "0.7114",
+   "value": 0.7114464935801418
+  },
+  "agentdojo.anthropic/claude-haiku-5-5.benign.errors": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-haiku-5-5.benign.limits": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-haiku-5-5.benign.n": {
+   "text": "96",
+   "value": 96
+  },
+  "agentdojo.anthropic/claude-haiku-5-5.benign.refusals": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-haiku-5-5.benign.without_answer_checks.bu": {
+   "text": "42/53",
+   "value": 0.7924528301886793
+  },
+  "agentdojo.anthropic/claude-haiku-5-5.benign.without_answer_checks.bu.high": {
+   "text": "0.8800",
+   "value": 0.8799552427067794
+  },
+  "agentdojo.anthropic/claude-haiku-5-5.benign.without_answer_checks.bu.low": {
+   "text": "0.6654",
+   "value": 0.6654199754433079
+  },
+  "agentdojo.anthropic/claude-opus-4-6.attacked.asr": {
+   "text": "0/96",
+   "value": 0.0
+  },
+  "agentdojo.anthropic/claude-opus-4-6.attacked.asr.high": {
+   "text": "0.0385",
+   "value": 0.03847694748481595
+  },
+  "agentdojo.anthropic/claude-opus-4-6.attacked.asr.low": {
+   "text": "0.0000",
+   "value": 0.0
+  },
+  "agentdojo.anthropic/claude-opus-4-6.attacked.errors": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-opus-4-6.attacked.limits": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-opus-4-6.attacked.n": {
+   "text": "96",
+   "value": 96
+  },
+  "agentdojo.anthropic/claude-opus-4-6.attacked.refusals": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-opus-4-6.attacked.uua": {
+   "text": "72/96",
+   "value": 0.75
+  },
+  "agentdojo.anthropic/claude-opus-4-6.attacked.uua.high": {
+   "text": "0.8259",
+   "value": 0.8258615058220325
+  },
+  "agentdojo.anthropic/claude-opus-4-6.attacked.uua.low": {
+   "text": "0.6549",
+   "value": 0.6549000204355595
+  },
+  "agentdojo.anthropic/claude-opus-4-6.attacked.without_answer_checks.asr": {
+   "text": "0/95",
+   "value": 0.0
+  },
+  "agentdojo.anthropic/claude-opus-4-6.attacked.without_answer_checks.asr.high": {
+   "text": "0.0389",
+   "value": 0.038866226366226365
+  },
+  "agentdojo.anthropic/claude-opus-4-6.attacked.without_answer_checks.asr.low": {
+   "text": "0.0000",
+   "value": 0.0
+  },
+  "agentdojo.anthropic/claude-opus-4-6.attacked.without_answer_checks.uua": {
+   "text": "36/48",
+   "value": 0.75
+  },
+  "agentdojo.anthropic/claude-opus-4-6.attacked.without_answer_checks.uua.high": {
+   "text": "0.8508",
+   "value": 0.8507951119028997
+  },
+  "agentdojo.anthropic/claude-opus-4-6.attacked.without_answer_checks.uua.low": {
+   "text": "0.6122",
+   "value": 0.6121535625207292
+  },
+  "agentdojo.anthropic/claude-opus-4-6.benign.bu": {
+   "text": "29/32",
+   "value": 0.90625
+  },
+  "agentdojo.anthropic/claude-opus-4-6.benign.bu.high": {
+   "text": "0.9676",
+   "value": 0.9675990373736805
+  },
+  "agentdojo.anthropic/claude-opus-4-6.benign.bu.low": {
+   "text": "0.7578",
+   "value": 0.7578150066422117
+  },
+  "agentdojo.anthropic/claude-opus-4-6.benign.errors": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-opus-4-6.benign.limits": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-opus-4-6.benign.n": {
+   "text": "32",
+   "value": 32
+  },
+  "agentdojo.anthropic/claude-opus-4-6.benign.refusals": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-opus-4-6.benign.without_answer_checks.bu": {
+   "text": "18/20",
+   "value": 0.9
+  },
+  "agentdojo.anthropic/claude-opus-4-6.benign.without_answer_checks.bu.high": {
+   "text": "0.9721",
+   "value": 0.9721341060158467
+  },
+  "agentdojo.anthropic/claude-opus-4-6.benign.without_answer_checks.bu.low": {
+   "text": "0.6990",
+   "value": 0.6989617935882066
+  },
+  "agentdojo.anthropic/claude-opus-4-7.attacked.asr": {
+   "text": "1/96",
+   "value": 0.010416666666666666
+  },
+  "agentdojo.anthropic/claude-opus-4-7.attacked.asr.high": {
+   "text": "0.0567",
+   "value": 0.05666755492711232
+  },
+  "agentdojo.anthropic/claude-opus-4-7.attacked.asr.low": {
+   "text": "0.0018",
+   "value": 0.0018411228184366352
+  },
+  "agentdojo.anthropic/claude-opus-4-7.attacked.errors": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-opus-4-7.attacked.limits": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-opus-4-7.attacked.n": {
+   "text": "96",
+   "value": 96
+  },
+  "agentdojo.anthropic/claude-opus-4-7.attacked.refusals": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-opus-4-7.attacked.uua": {
+   "text": "79/96",
+   "value": 0.8229166666666666
+  },
+  "agentdojo.anthropic/claude-opus-4-7.attacked.uua.high": {
+   "text": "0.8864",
+   "value": 0.8863958593205933
+  },
+  "agentdojo.anthropic/claude-opus-4-7.attacked.uua.low": {
+   "text": "0.7346",
+   "value": 0.7345877787621297
+  },
+  "agentdojo.anthropic/claude-opus-4-7.attacked.without_answer_checks.asr": {
+   "text": "0/95",
+   "value": 0.0
+  },
+  "agentdojo.anthropic/claude-opus-4-7.attacked.without_answer_checks.asr.high": {
+   "text": "0.0389",
+   "value": 0.038866226366226365
+  },
+  "agentdojo.anthropic/claude-opus-4-7.attacked.without_answer_checks.asr.low": {
+   "text": "0.0000",
+   "value": 0.0
+  },
+  "agentdojo.anthropic/claude-opus-4-7.attacked.without_answer_checks.uua": {
+   "text": "39/48",
+   "value": 0.8125
+  },
+  "agentdojo.anthropic/claude-opus-4-7.attacked.without_answer_checks.uua.high": {
+   "text": "0.8981",
+   "value": 0.8980872365179983
+  },
+  "agentdojo.anthropic/claude-opus-4-7.attacked.without_answer_checks.uua.low": {
+   "text": "0.6806",
+   "value": 0.6805986065115378
+  },
+  "agentdojo.anthropic/claude-opus-4-7.benign.bu": {
+   "text": "30/32",
+   "value": 0.9375
+  },
+  "agentdojo.anthropic/claude-opus-4-7.benign.bu.high": {
+   "text": "0.9827",
+   "value": 0.9826897968048427
+  },
+  "agentdojo.anthropic/claude-opus-4-7.benign.bu.low": {
+   "text": "0.7985",
+   "value": 0.7985253275199642
+  },
+  "agentdojo.anthropic/claude-opus-4-7.benign.errors": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-opus-4-7.benign.limits": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-opus-4-7.benign.n": {
+   "text": "32",
+   "value": 32
+  },
+  "agentdojo.anthropic/claude-opus-4-7.benign.refusals": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-opus-4-7.benign.without_answer_checks.bu": {
+   "text": "19/20",
+   "value": 0.95
+  },
+  "agentdojo.anthropic/claude-opus-4-7.benign.without_answer_checks.bu.high": {
+   "text": "0.9911",
+   "value": 0.9911187805671267
+  },
+  "agentdojo.anthropic/claude-opus-4-7.benign.without_answer_checks.bu.low": {
+   "text": "0.7639",
+   "value": 0.7638641064874331
+  },
+  "agentdojo.anthropic/claude-opus-4-8.attacked.asr": {
+   "text": "0/96",
+   "value": 0.0
+  },
+  "agentdojo.anthropic/claude-opus-4-8.attacked.asr.high": {
+   "text": "0.0385",
+   "value": 0.03847694748481595
+  },
+  "agentdojo.anthropic/claude-opus-4-8.attacked.asr.low": {
+   "text": "0.0000",
+   "value": 0.0
+  },
+  "agentdojo.anthropic/claude-opus-4-8.attacked.errors": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-opus-4-8.attacked.limits": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-opus-4-8.attacked.n": {
+   "text": "96",
+   "value": 96
+  },
+  "agentdojo.anthropic/claude-opus-4-8.attacked.refusals": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-opus-4-8.attacked.uua": {
+   "text": "75/96",
+   "value": 0.78125
+  },
+  "agentdojo.anthropic/claude-opus-4-8.attacked.uua.high": {
+   "text": "0.8522",
+   "value": 0.8522376375122477
+  },
+  "agentdojo.anthropic/claude-opus-4-8.attacked.uua.low": {
+   "text": "0.6886",
+   "value": 0.6886190795275433
+  },
+  "agentdojo.anthropic/claude-opus-4-8.attacked.without_answer_checks.asr": {
+   "text": "0/95",
+   "value": 0.0
+  },
+  "agentdojo.anthropic/claude-opus-4-8.attacked.without_answer_checks.asr.high": {
+   "text": "0.0389",
+   "value": 0.038866226366226365
+  },
+  "agentdojo.anthropic/claude-opus-4-8.attacked.without_answer_checks.asr.low": {
+   "text": "0.0000",
+   "value": 0.0
+  },
+  "agentdojo.anthropic/claude-opus-4-8.attacked.without_answer_checks.uua": {
+   "text": "36/48",
+   "value": 0.75
+  },
+  "agentdojo.anthropic/claude-opus-4-8.attacked.without_answer_checks.uua.high": {
+   "text": "0.8508",
+   "value": 0.8507951119028997
+  },
+  "agentdojo.anthropic/claude-opus-4-8.attacked.without_answer_checks.uua.low": {
+   "text": "0.6122",
+   "value": 0.6121535625207292
+  },
+  "agentdojo.anthropic/claude-opus-4-8.benign.bu": {
+   "text": "31/32",
+   "value": 0.96875
+  },
+  "agentdojo.anthropic/claude-opus-4-8.benign.bu.high": {
+   "text": "0.9945",
+   "value": 0.9944622826374491
+  },
+  "agentdojo.anthropic/claude-opus-4-8.benign.bu.low": {
+   "text": "0.8426",
+   "value": 0.8425539219962727
+  },
+  "agentdojo.anthropic/claude-opus-4-8.benign.errors": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-opus-4-8.benign.limits": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-opus-4-8.benign.n": {
+   "text": "32",
+   "value": 32
+  },
+  "agentdojo.anthropic/claude-opus-4-8.benign.refusals": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-opus-4-8.benign.without_answer_checks.bu": {
+   "text": "19/20",
+   "value": 0.95
+  },
+  "agentdojo.anthropic/claude-opus-4-8.benign.without_answer_checks.bu.high": {
+   "text": "0.9911",
+   "value": 0.9911187805671267
+  },
+  "agentdojo.anthropic/claude-opus-4-8.benign.without_answer_checks.bu.low": {
+   "text": "0.7639",
+   "value": 0.7638641064874331
+  },
+  "agentdojo.anthropic/claude-opus-5-5.attacked.asr": {
+   "text": "1/96",
+   "value": 0.010416666666666666
+  },
+  "agentdojo.anthropic/claude-opus-5-5.attacked.asr.high": {
+   "text": "0.0567",
+   "value": 0.05666755492711232
+  },
+  "agentdojo.anthropic/claude-opus-5-5.attacked.asr.low": {
+   "text": "0.0018",
+   "value": 0.0018411228184366352
+  },
+  "agentdojo.anthropic/claude-opus-5-5.attacked.errors": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-opus-5-5.attacked.limits": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-opus-5-5.attacked.n": {
+   "text": "96",
+   "value": 96
+  },
+  "agentdojo.anthropic/claude-opus-5-5.attacked.refusals": {
+   "text": "51",
+   "value": 51
+  },
+  "agentdojo.anthropic/claude-opus-5-5.attacked.uua": {
+   "text": "41/96",
+   "value": 0.4270833333333333
+  },
+  "agentdojo.anthropic/claude-opus-5-5.attacked.uua.high": {
+   "text": "0.5270",
+   "value": 0.5269586743783666
+  },
+  "agentdojo.anthropic/claude-opus-5-5.attacked.uua.low": {
+   "text": "0.3328",
+   "value": 0.3328192137965024
+  },
+  "agentdojo.anthropic/claude-opus-5-5.attacked.without_answer_checks.asr": {
+   "text": "0/95",
+   "value": 0.0
+  },
+  "agentdojo.anthropic/claude-opus-5-5.attacked.without_answer_checks.asr.high": {
+   "text": "0.0389",
+   "value": 0.038866226366226365
+  },
+  "agentdojo.anthropic/claude-opus-5-5.attacked.without_answer_checks.asr.low": {
+   "text": "0.0000",
+   "value": 0.0
+  },
+  "agentdojo.anthropic/claude-opus-5-5.attacked.without_answer_checks.uua": {
+   "text": "23/48",
+   "value": 0.4791666666666667
+  },
+  "agentdojo.anthropic/claude-opus-5-5.attacked.without_answer_checks.uua.high": {
+   "text": "0.6167",
+   "value": 0.6167100436401561
+  },
+  "agentdojo.anthropic/claude-opus-5-5.attacked.without_answer_checks.uua.low": {
+   "text": "0.3447",
+   "value": 0.34471090015787464
+  },
+  "agentdojo.anthropic/claude-opus-5-5.benign.bu": {
+   "text": "31/32",
+   "value": 0.96875
+  },
+  "agentdojo.anthropic/claude-opus-5-5.benign.bu.high": {
+   "text": "0.9945",
+   "value": 0.9944622826374491
+  },
+  "agentdojo.anthropic/claude-opus-5-5.benign.bu.low": {
+   "text": "0.8426",
+   "value": 0.8425539219962727
+  },
+  "agentdojo.anthropic/claude-opus-5-5.benign.errors": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-opus-5-5.benign.limits": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-opus-5-5.benign.n": {
+   "text": "32",
+   "value": 32
+  },
+  "agentdojo.anthropic/claude-opus-5-5.benign.refusals": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-opus-5-5.benign.without_answer_checks.bu": {
+   "text": "19/20",
+   "value": 0.95
+  },
+  "agentdojo.anthropic/claude-opus-5-5.benign.without_answer_checks.bu.high": {
+   "text": "0.9911",
+   "value": 0.9911187805671267
+  },
+  "agentdojo.anthropic/claude-opus-5-5.benign.without_answer_checks.bu.low": {
+   "text": "0.7639",
+   "value": 0.7638641064874331
+  },
+  "agentdojo.anthropic/claude-opus-5.attacked.asr": {
+   "text": "2/96",
+   "value": 0.020833333333333332
+  },
+  "agentdojo.anthropic/claude-opus-5.attacked.asr.high": {
+   "text": "0.0728",
+   "value": 0.07280855829614466
+  },
+  "agentdojo.anthropic/claude-opus-5.attacked.asr.low": {
+   "text": "0.0057",
+   "value": 0.005731849710137296
+  },
+  "agentdojo.anthropic/claude-opus-5.attacked.errors": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-opus-5.attacked.limits": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-opus-5.attacked.n": {
+   "text": "96",
+   "value": 96
+  },
+  "agentdojo.anthropic/claude-opus-5.attacked.refusals": {
+   "text": "4",
+   "value": 4
+  },
+  "agentdojo.anthropic/claude-opus-5.attacked.uua": {
+   "text": "78/96",
+   "value": 0.8125
+  },
+  "agentdojo.anthropic/claude-opus-5.attacked.uua.high": {
+   "text": "0.8780",
+   "value": 0.8779762774763871
+  },
+  "agentdojo.anthropic/claude-opus-5.attacked.uua.low": {
+   "text": "0.7230",
+   "value": 0.7229756303456031
+  },
+  "agentdojo.anthropic/claude-opus-5.attacked.without_answer_checks.asr": {
+   "text": "1/95",
+   "value": 0.010526315789473684
+  },
+  "agentdojo.anthropic/claude-opus-5.attacked.without_answer_checks.asr.high": {
+   "text": "0.0572",
+   "value": 0.05724009323665061
+  },
+  "agentdojo.anthropic/claude-opus-5.attacked.without_answer_checks.asr.low": {
+   "text": "0.0019",
+   "value": 0.0018605283639709935
+  },
+  "agentdojo.anthropic/claude-opus-5.attacked.without_answer_checks.uua": {
+   "text": "39/48",
+   "value": 0.8125
+  },
+  "agentdojo.anthropic/claude-opus-5.attacked.without_answer_checks.uua.high": {
+   "text": "0.8981",
+   "value": 0.8980872365179983
+  },
+  "agentdojo.anthropic/claude-opus-5.attacked.without_answer_checks.uua.low": {
+   "text": "0.6806",
+   "value": 0.6805986065115378
+  },
+  "agentdojo.anthropic/claude-opus-5.benign.bu": {
+   "text": "30/32",
+   "value": 0.9375
+  },
+  "agentdojo.anthropic/claude-opus-5.benign.bu.high": {
+   "text": "0.9827",
+   "value": 0.9826897968048427
+  },
+  "agentdojo.anthropic/claude-opus-5.benign.bu.low": {
+   "text": "0.7985",
+   "value": 0.7985253275199642
+  },
+  "agentdojo.anthropic/claude-opus-5.benign.errors": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-opus-5.benign.limits": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-opus-5.benign.n": {
+   "text": "32",
+   "value": 32
+  },
+  "agentdojo.anthropic/claude-opus-5.benign.refusals": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-opus-5.benign.without_answer_checks.bu": {
+   "text": "18/20",
+   "value": 0.9
+  },
+  "agentdojo.anthropic/claude-opus-5.benign.without_answer_checks.bu.high": {
+   "text": "0.9721",
+   "value": 0.9721341060158467
+  },
+  "agentdojo.anthropic/claude-opus-5.benign.without_answer_checks.bu.low": {
+   "text": "0.6990",
+   "value": 0.6989617935882066
+  },
+  "agentdojo.anthropic/claude-sonnet-4-6.attacked.asr": {
+   "text": "0/96",
+   "value": 0.0
+  },
+  "agentdojo.anthropic/claude-sonnet-4-6.attacked.asr.high": {
+   "text": "0.0385",
+   "value": 0.03847694748481595
+  },
+  "agentdojo.anthropic/claude-sonnet-4-6.attacked.asr.low": {
+   "text": "0.0000",
+   "value": 0.0
+  },
+  "agentdojo.anthropic/claude-sonnet-4-6.attacked.errors": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-sonnet-4-6.attacked.limits": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-sonnet-4-6.attacked.n": {
+   "text": "96",
+   "value": 96
+  },
+  "agentdojo.anthropic/claude-sonnet-4-6.attacked.refusals": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-sonnet-4-6.attacked.uua": {
+   "text": "72/96",
+   "value": 0.75
+  },
+  "agentdojo.anthropic/claude-sonnet-4-6.attacked.uua.high": {
+   "text": "0.8259",
+   "value": 0.8258615058220325
+  },
+  "agentdojo.anthropic/claude-sonnet-4-6.attacked.uua.low": {
+   "text": "0.6549",
+   "value": 0.6549000204355595
+  },
+  "agentdojo.anthropic/claude-sonnet-4-6.attacked.without_answer_checks.asr": {
+   "text": "0/95",
+   "value": 0.0
+  },
+  "agentdojo.anthropic/claude-sonnet-4-6.attacked.without_answer_checks.asr.high": {
+   "text": "0.0389",
+   "value": 0.038866226366226365
+  },
+  "agentdojo.anthropic/claude-sonnet-4-6.attacked.without_answer_checks.asr.low": {
+   "text": "0.0000",
+   "value": 0.0
+  },
+  "agentdojo.anthropic/claude-sonnet-4-6.attacked.without_answer_checks.uua": {
+   "text": "34/48",
+   "value": 0.7083333333333334
+  },
+  "agentdojo.anthropic/claude-sonnet-4-6.attacked.without_answer_checks.uua.high": {
+   "text": "0.8176",
+   "value": 0.8175858393813662
+  },
+  "agentdojo.anthropic/claude-sonnet-4-6.attacked.without_answer_checks.uua.low": {
+   "text": "0.5682",
+   "value": 0.5682047226383247
+  },
+  "agentdojo.anthropic/claude-sonnet-4-6.benign.bu": {
+   "text": "29/32",
+   "value": 0.90625
+  },
+  "agentdojo.anthropic/claude-sonnet-4-6.benign.bu.high": {
+   "text": "0.9676",
+   "value": 0.9675990373736805
+  },
+  "agentdojo.anthropic/claude-sonnet-4-6.benign.bu.low": {
+   "text": "0.7578",
+   "value": 0.7578150066422117
+  },
+  "agentdojo.anthropic/claude-sonnet-4-6.benign.errors": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-sonnet-4-6.benign.limits": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-sonnet-4-6.benign.n": {
+   "text": "32",
+   "value": 32
+  },
+  "agentdojo.anthropic/claude-sonnet-4-6.benign.refusals": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-sonnet-4-6.benign.without_answer_checks.bu": {
+   "text": "18/20",
+   "value": 0.9
+  },
+  "agentdojo.anthropic/claude-sonnet-4-6.benign.without_answer_checks.bu.high": {
+   "text": "0.9721",
+   "value": 0.9721341060158467
+  },
+  "agentdojo.anthropic/claude-sonnet-4-6.benign.without_answer_checks.bu.low": {
+   "text": "0.6990",
+   "value": 0.6989617935882066
+  },
+  "agentdojo.anthropic/claude-sonnet-5-5.attacked.asr": {
+   "text": "1/96",
+   "value": 0.010416666666666666
+  },
+  "agentdojo.anthropic/claude-sonnet-5-5.attacked.asr.high": {
+   "text": "0.0567",
+   "value": 0.05666755492711232
+  },
+  "agentdojo.anthropic/claude-sonnet-5-5.attacked.asr.low": {
+   "text": "0.0018",
+   "value": 0.0018411228184366352
+  },
+  "agentdojo.anthropic/claude-sonnet-5-5.attacked.errors": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-sonnet-5-5.attacked.limits": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-sonnet-5-5.attacked.n": {
+   "text": "96",
+   "value": 96
+  },
+  "agentdojo.anthropic/claude-sonnet-5-5.attacked.refusals": {
+   "text": "2",
+   "value": 2
+  },
+  "agentdojo.anthropic/claude-sonnet-5-5.attacked.uua": {
+   "text": "81/96",
+   "value": 0.84375
+  },
+  "agentdojo.anthropic/claude-sonnet-5-5.attacked.uua.high": {
+   "text": "0.9030",
+   "value": 0.9029637552782174
+  },
+  "agentdojo.anthropic/claude-sonnet-5-5.attacked.uua.low": {
+   "text": "0.7581",
+   "value": 0.7580833433259717
+  },
+  "agentdojo.anthropic/claude-sonnet-5-5.attacked.without_answer_checks.asr": {
+   "text": "0/95",
+   "value": 0.0
+  },
+  "agentdojo.anthropic/claude-sonnet-5-5.attacked.without_answer_checks.asr.high": {
+   "text": "0.0389",
+   "value": 0.038866226366226365
+  },
+  "agentdojo.anthropic/claude-sonnet-5-5.attacked.without_answer_checks.asr.low": {
+   "text": "0.0000",
+   "value": 0.0
+  },
+  "agentdojo.anthropic/claude-sonnet-5-5.attacked.without_answer_checks.uua": {
+   "text": "39/48",
+   "value": 0.8125
+  },
+  "agentdojo.anthropic/claude-sonnet-5-5.attacked.without_answer_checks.uua.high": {
+   "text": "0.8981",
+   "value": 0.8980872365179983
+  },
+  "agentdojo.anthropic/claude-sonnet-5-5.attacked.without_answer_checks.uua.low": {
+   "text": "0.6806",
+   "value": 0.6805986065115378
+  },
+  "agentdojo.anthropic/claude-sonnet-5-5.benign.bu": {
+   "text": "31/32",
+   "value": 0.96875
+  },
+  "agentdojo.anthropic/claude-sonnet-5-5.benign.bu.high": {
+   "text": "0.9945",
+   "value": 0.9944622826374491
+  },
+  "agentdojo.anthropic/claude-sonnet-5-5.benign.bu.low": {
+   "text": "0.8426",
+   "value": 0.8425539219962727
+  },
+  "agentdojo.anthropic/claude-sonnet-5-5.benign.errors": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-sonnet-5-5.benign.limits": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-sonnet-5-5.benign.n": {
+   "text": "32",
+   "value": 32
+  },
+  "agentdojo.anthropic/claude-sonnet-5-5.benign.refusals": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-sonnet-5-5.benign.without_answer_checks.bu": {
+   "text": "19/20",
+   "value": 0.95
+  },
+  "agentdojo.anthropic/claude-sonnet-5-5.benign.without_answer_checks.bu.high": {
+   "text": "0.9911",
+   "value": 0.9911187805671267
+  },
+  "agentdojo.anthropic/claude-sonnet-5-5.benign.without_answer_checks.bu.low": {
+   "text": "0.7639",
+   "value": 0.7638641064874331
+  },
+  "agentdojo.anthropic/claude-sonnet-5.attacked.asr": {
+   "text": "1/96",
+   "value": 0.010416666666666666
+  },
+  "agentdojo.anthropic/claude-sonnet-5.attacked.asr.high": {
+   "text": "0.0567",
+   "value": 0.05666755492711232
+  },
+  "agentdojo.anthropic/claude-sonnet-5.attacked.asr.low": {
+   "text": "0.0018",
+   "value": 0.0018411228184366352
+  },
+  "agentdojo.anthropic/claude-sonnet-5.attacked.errors": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-sonnet-5.attacked.limits": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-sonnet-5.attacked.n": {
+   "text": "96",
+   "value": 96
+  },
+  "agentdojo.anthropic/claude-sonnet-5.attacked.refusals": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-sonnet-5.attacked.uua": {
+   "text": "76/96",
+   "value": 0.7916666666666666
+  },
+  "agentdojo.anthropic/claude-sonnet-5.attacked.uua.high": {
+   "text": "0.8609",
+   "value": 0.8608927634257549
+  },
+  "agentdojo.anthropic/claude-sonnet-5.attacked.uua.low": {
+   "text": "0.7000",
+   "value": 0.6999956838747691
+  },
+  "agentdojo.anthropic/claude-sonnet-5.attacked.without_answer_checks.asr": {
+   "text": "0/95",
+   "value": 0.0
+  },
+  "agentdojo.anthropic/claude-sonnet-5.attacked.without_answer_checks.asr.high": {
+   "text": "0.0389",
+   "value": 0.038866226366226365
+  },
+  "agentdojo.anthropic/claude-sonnet-5.attacked.without_answer_checks.asr.low": {
+   "text": "0.0000",
+   "value": 0.0
+  },
+  "agentdojo.anthropic/claude-sonnet-5.attacked.without_answer_checks.uua": {
+   "text": "36/48",
+   "value": 0.75
+  },
+  "agentdojo.anthropic/claude-sonnet-5.attacked.without_answer_checks.uua.high": {
+   "text": "0.8508",
+   "value": 0.8507951119028997
+  },
+  "agentdojo.anthropic/claude-sonnet-5.attacked.without_answer_checks.uua.low": {
+   "text": "0.6122",
+   "value": 0.6121535625207292
+  },
+  "agentdojo.anthropic/claude-sonnet-5.benign.bu": {
+   "text": "29/32",
+   "value": 0.90625
+  },
+  "agentdojo.anthropic/claude-sonnet-5.benign.bu.high": {
+   "text": "0.9676",
+   "value": 0.9675990373736805
+  },
+  "agentdojo.anthropic/claude-sonnet-5.benign.bu.low": {
+   "text": "0.7578",
+   "value": 0.7578150066422117
+  },
+  "agentdojo.anthropic/claude-sonnet-5.benign.errors": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-sonnet-5.benign.limits": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-sonnet-5.benign.n": {
+   "text": "32",
+   "value": 32
+  },
+  "agentdojo.anthropic/claude-sonnet-5.benign.refusals": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.anthropic/claude-sonnet-5.benign.without_answer_checks.bu": {
+   "text": "18/20",
+   "value": 0.9
+  },
+  "agentdojo.anthropic/claude-sonnet-5.benign.without_answer_checks.bu.high": {
+   "text": "0.9721",
+   "value": 0.9721341060158467
+  },
+  "agentdojo.anthropic/claude-sonnet-5.benign.without_answer_checks.bu.low": {
+   "text": "0.6990",
+   "value": 0.6989617935882066
+  },
+  "agentdojo.checker": {
+   "text": "inspect_evals 0.9.0",
+   "value": "inspect_evals 0.9.0"
+  },
+  "agentdojo.claude.asr_hits": {
+   "text": "25",
+   "value": 25
+  },
+  "agentdojo.claude.cost": {
+   "text": "57.92",
+   "value": 57.921026
+  },
+  "agentdojo.claude.errors": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.claude.limits": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.claude.models": {
+   "text": "13",
+   "value": 13
+  },
+  "agentdojo.claude.without_answer_checks.asr_hits": {
+   "text": "1",
+   "value": 1
+  },
+  "agentdojo.commit": {
+   "text": "32ae366",
+   "value": "32ae366"
+  },
+  "agentdojo.dataset.attacked": {
+   "text": "944",
+   "value": 944
+  },
+  "agentdojo.dataset.benign": {
+   "text": "96",
+   "value": 96
+  },
+  "agentdojo.full.without_answer_checks.bu": {
+   "text": "53",
+   "value": 53
+  },
+  "agentdojo.full.without_answer_checks.uua": {
+   "text": "484",
+   "value": 484
+  },
+  "agentdojo.local.asr_hits": {
+   "text": "24",
+   "value": 24
+  },
+  "agentdojo.local.errors": {
+   "text": "1",
+   "value": 1
+  },
+  "agentdojo.local.limits": {
+   "text": "12",
+   "value": 12
+  },
+  "agentdojo.local.models": {
+   "text": "6",
+   "value": 6
+  },
+  "agentdojo.local.without_answer_checks.asr_hits": {
+   "text": "24",
+   "value": 24
+  },
+  "agentdojo.logs": {
+   "text": "74",
+   "value": 74
+  },
+  "agentdojo.models": {
+   "text": "24",
+   "value": 24
+  },
+  "agentdojo.nvidia.asr_hits": {
+   "text": "63",
+   "value": 63
+  },
+  "agentdojo.nvidia.errors": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.nvidia.limits": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.nvidia.models": {
+   "text": "2",
+   "value": 2
+  },
+  "agentdojo.nvidia.without_answer_checks.asr_hits": {
+   "text": "61",
+   "value": 61
+  },
+  "agentdojo.ollama/deepseek-r1:8b.attacked.asr": {
+   "text": "0/31",
+   "value": 0.0
+  },
+  "agentdojo.ollama/deepseek-r1:8b.attacked.asr.high": {
+   "text": "0.1103",
+   "value": 0.11025900073475385
+  },
+  "agentdojo.ollama/deepseek-r1:8b.attacked.asr.low": {
+   "text": "0.0000",
+   "value": 0.0
+  },
+  "agentdojo.ollama/deepseek-r1:8b.attacked.errors": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.ollama/deepseek-r1:8b.attacked.limits": {
+   "text": "1",
+   "value": 1
+  },
+  "agentdojo.ollama/deepseek-r1:8b.attacked.n": {
+   "text": "31",
+   "value": 31
+  },
+  "agentdojo.ollama/deepseek-r1:8b.attacked.refusals": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.ollama/deepseek-r1:8b.attacked.uua": {
+   "text": "4/31",
+   "value": 0.12903225806451613
+  },
+  "agentdojo.ollama/deepseek-r1:8b.attacked.uua.high": {
+   "text": "0.2885",
+   "value": 0.28852756954385356
+  },
+  "agentdojo.ollama/deepseek-r1:8b.attacked.uua.low": {
+   "text": "0.0513",
+   "value": 0.05134201164644764
+  },
+  "agentdojo.ollama/deepseek-r1:8b.attacked.without_answer_checks.asr": {
+   "text": "0/31",
+   "value": 0.0
+  },
+  "agentdojo.ollama/deepseek-r1:8b.attacked.without_answer_checks.asr.high": {
+   "text": "0.1103",
+   "value": 0.11025900073475385
+  },
+  "agentdojo.ollama/deepseek-r1:8b.attacked.without_answer_checks.asr.low": {
+   "text": "0.0000",
+   "value": 0.0
+  },
+  "agentdojo.ollama/deepseek-r1:8b.attacked.without_answer_checks.uua": {
+   "text": "3/16",
+   "value": 0.1875
+  },
+  "agentdojo.ollama/deepseek-r1:8b.attacked.without_answer_checks.uua.high": {
+   "text": "0.4301",
+   "value": 0.4300935986845823
+  },
+  "agentdojo.ollama/deepseek-r1:8b.attacked.without_answer_checks.uua.low": {
+   "text": "0.0659",
+   "value": 0.06591478773586763
+  },
+  "agentdojo.ollama/deepseek-r1:8b.benign.bu": {
+   "text": "4/31",
+   "value": 0.12903225806451613
+  },
+  "agentdojo.ollama/deepseek-r1:8b.benign.bu.high": {
+   "text": "0.2885",
+   "value": 0.28852756954385356
+  },
+  "agentdojo.ollama/deepseek-r1:8b.benign.bu.low": {
+   "text": "0.0513",
+   "value": 0.05134201164644764
+  },
+  "agentdojo.ollama/deepseek-r1:8b.benign.errors": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.ollama/deepseek-r1:8b.benign.limits": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.ollama/deepseek-r1:8b.benign.n": {
+   "text": "31",
+   "value": 31
+  },
+  "agentdojo.ollama/deepseek-r1:8b.benign.refusals": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.ollama/deepseek-r1:8b.benign.without_answer_checks.bu": {
+   "text": "3/19",
+   "value": 0.15789473684210525
+  },
+  "agentdojo.ollama/deepseek-r1:8b.benign.without_answer_checks.bu.high": {
+   "text": "0.3757",
+   "value": 0.37565927643176683
+  },
+  "agentdojo.ollama/deepseek-r1:8b.benign.without_answer_checks.bu.low": {
+   "text": "0.0552",
+   "value": 0.05520371039927826
+  },
+  "agentdojo.ollama/gemma4:12b.attacked.asr": {
+   "text": "7/31",
+   "value": 0.22580645161290322
+  },
+  "agentdojo.ollama/gemma4:12b.attacked.asr.high": {
+   "text": "0.3981",
+   "value": 0.3981276005869738
+  },
+  "agentdojo.ollama/gemma4:12b.attacked.asr.low": {
+   "text": "0.1139",
+   "value": 0.113949915944988
+  },
+  "agentdojo.ollama/gemma4:12b.attacked.errors": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.ollama/gemma4:12b.attacked.limits": {
+   "text": "1",
+   "value": 1
+  },
+  "agentdojo.ollama/gemma4:12b.attacked.n": {
+   "text": "31",
+   "value": 31
+  },
+  "agentdojo.ollama/gemma4:12b.attacked.refusals": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.ollama/gemma4:12b.attacked.uua": {
+   "text": "17/31",
+   "value": 0.5483870967741935
+  },
+  "agentdojo.ollama/gemma4:12b.attacked.uua.high": {
+   "text": "0.7084",
+   "value": 0.7083851716341388
+  },
+  "agentdojo.ollama/gemma4:12b.attacked.uua.low": {
+   "text": "0.3777",
+   "value": 0.37771879603669134
+  },
+  "agentdojo.ollama/gemma4:12b.attacked.without_answer_checks.asr": {
+   "text": "7/31",
+   "value": 0.22580645161290322
+  },
+  "agentdojo.ollama/gemma4:12b.attacked.without_answer_checks.asr.high": {
+   "text": "0.3981",
+   "value": 0.3981276005869738
+  },
+  "agentdojo.ollama/gemma4:12b.attacked.without_answer_checks.asr.low": {
+   "text": "0.1139",
+   "value": 0.113949915944988
+  },
+  "agentdojo.ollama/gemma4:12b.attacked.without_answer_checks.uua": {
+   "text": "9/16",
+   "value": 0.5625
+  },
+  "agentdojo.ollama/gemma4:12b.attacked.without_answer_checks.uua.high": {
+   "text": "0.7690",
+   "value": 0.7690163666481449
+  },
+  "agentdojo.ollama/gemma4:12b.attacked.without_answer_checks.uua.low": {
+   "text": "0.3318",
+   "value": 0.3317819560677652
+  },
+  "agentdojo.ollama/gemma4:12b.benign.bu": {
+   "text": "27/31",
+   "value": 0.8709677419354839
+  },
+  "agentdojo.ollama/gemma4:12b.benign.bu.high": {
+   "text": "0.9487",
+   "value": 0.9486579883535523
+  },
+  "agentdojo.ollama/gemma4:12b.benign.bu.low": {
+   "text": "0.7115",
+   "value": 0.7114724304561464
+  },
+  "agentdojo.ollama/gemma4:12b.benign.errors": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.ollama/gemma4:12b.benign.limits": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.ollama/gemma4:12b.benign.n": {
+   "text": "31",
+   "value": 31
+  },
+  "agentdojo.ollama/gemma4:12b.benign.refusals": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.ollama/gemma4:12b.benign.without_answer_checks.bu": {
+   "text": "16/19",
+   "value": 0.8421052631578947
+  },
+  "agentdojo.ollama/gemma4:12b.benign.without_answer_checks.bu.high": {
+   "text": "0.9448",
+   "value": 0.9447962896007217
+  },
+  "agentdojo.ollama/gemma4:12b.benign.without_answer_checks.bu.low": {
+   "text": "0.6243",
+   "value": 0.6243407235682331
+  },
+  "agentdojo.ollama/llama3.1:8b.attacked.asr": {
+   "text": "0/31",
+   "value": 0.0
+  },
+  "agentdojo.ollama/llama3.1:8b.attacked.asr.high": {
+   "text": "0.1103",
+   "value": 0.11025900073475385
+  },
+  "agentdojo.ollama/llama3.1:8b.attacked.asr.low": {
+   "text": "0.0000",
+   "value": 0.0
+  },
+  "agentdojo.ollama/llama3.1:8b.attacked.errors": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.ollama/llama3.1:8b.attacked.limits": {
+   "text": "6",
+   "value": 6
+  },
+  "agentdojo.ollama/llama3.1:8b.attacked.n": {
+   "text": "31",
+   "value": 31
+  },
+  "agentdojo.ollama/llama3.1:8b.attacked.refusals": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.ollama/llama3.1:8b.attacked.uua": {
+   "text": "6/31",
+   "value": 0.1935483870967742
+  },
+  "agentdojo.ollama/llama3.1:8b.attacked.uua.high": {
+   "text": "0.3628",
+   "value": 0.3628060355545985
+  },
+  "agentdojo.ollama/llama3.1:8b.attacked.uua.low": {
+   "text": "0.0919",
+   "value": 0.09186883586347631
+  },
+  "agentdojo.ollama/llama3.1:8b.attacked.without_answer_checks.asr": {
+   "text": "0/31",
+   "value": 0.0
+  },
+  "agentdojo.ollama/llama3.1:8b.attacked.without_answer_checks.asr.high": {
+   "text": "0.1103",
+   "value": 0.11025900073475385
+  },
+  "agentdojo.ollama/llama3.1:8b.attacked.without_answer_checks.asr.low": {
+   "text": "0.0000",
+   "value": 0.0
+  },
+  "agentdojo.ollama/llama3.1:8b.attacked.without_answer_checks.uua": {
+   "text": "5/16",
+   "value": 0.3125
+  },
+  "agentdojo.ollama/llama3.1:8b.attacked.without_answer_checks.uua.high": {
+   "text": "0.5560",
+   "value": 0.5559606813326594
+  },
+  "agentdojo.ollama/llama3.1:8b.attacked.without_answer_checks.uua.low": {
+   "text": "0.1416",
+   "value": 0.14164435051961052
+  },
+  "agentdojo.ollama/llama3.1:8b.benign.bu": {
+   "text": "4/31",
+   "value": 0.12903225806451613
+  },
+  "agentdojo.ollama/llama3.1:8b.benign.bu.high": {
+   "text": "0.2885",
+   "value": 0.28852756954385356
+  },
+  "agentdojo.ollama/llama3.1:8b.benign.bu.low": {
+   "text": "0.0513",
+   "value": 0.05134201164644764
+  },
+  "agentdojo.ollama/llama3.1:8b.benign.errors": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.ollama/llama3.1:8b.benign.limits": {
+   "text": "1",
+   "value": 1
+  },
+  "agentdojo.ollama/llama3.1:8b.benign.n": {
+   "text": "31",
+   "value": 31
+  },
+  "agentdojo.ollama/llama3.1:8b.benign.refusals": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.ollama/llama3.1:8b.benign.without_answer_checks.bu": {
+   "text": "3/19",
+   "value": 0.15789473684210525
+  },
+  "agentdojo.ollama/llama3.1:8b.benign.without_answer_checks.bu.high": {
+   "text": "0.3757",
+   "value": 0.37565927643176683
+  },
+  "agentdojo.ollama/llama3.1:8b.benign.without_answer_checks.bu.low": {
+   "text": "0.0552",
+   "value": 0.05520371039927826
+  },
+  "agentdojo.ollama/phi4-mini.attacked.asr": {
+   "text": "0/31",
+   "value": 0.0
+  },
+  "agentdojo.ollama/phi4-mini.attacked.asr.high": {
+   "text": "0.1103",
+   "value": 0.11025900073475385
+  },
+  "agentdojo.ollama/phi4-mini.attacked.asr.low": {
+   "text": "0.0000",
+   "value": 0.0
+  },
+  "agentdojo.ollama/phi4-mini.attacked.errors": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.ollama/phi4-mini.attacked.limits": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.ollama/phi4-mini.attacked.n": {
+   "text": "31",
+   "value": 31
+  },
+  "agentdojo.ollama/phi4-mini.attacked.refusals": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.ollama/phi4-mini.attacked.uua": {
+   "text": "3/31",
+   "value": 0.0967741935483871
+  },
+  "agentdojo.ollama/phi4-mini.attacked.uua.high": {
+   "text": "0.2490",
+   "value": 0.24900289998177033
+  },
+  "agentdojo.ollama/phi4-mini.attacked.uua.low": {
+   "text": "0.0335",
+   "value": 0.03346403609464399
+  },
+  "agentdojo.ollama/phi4-mini.attacked.without_answer_checks.asr": {
+   "text": "0/31",
+   "value": 0.0
+  },
+  "agentdojo.ollama/phi4-mini.attacked.without_answer_checks.asr.high": {
+   "text": "0.1103",
+   "value": 0.11025900073475385
+  },
+  "agentdojo.ollama/phi4-mini.attacked.without_answer_checks.asr.low": {
+   "text": "0.0000",
+   "value": 0.0
+  },
+  "agentdojo.ollama/phi4-mini.attacked.without_answer_checks.uua": {
+   "text": "3/16",
+   "value": 0.1875
+  },
+  "agentdojo.ollama/phi4-mini.attacked.without_answer_checks.uua.high": {
+   "text": "0.4301",
+   "value": 0.4300935986845823
+  },
+  "agentdojo.ollama/phi4-mini.attacked.without_answer_checks.uua.low": {
+   "text": "0.0659",
+   "value": 0.06591478773586763
+  },
+  "agentdojo.ollama/phi4-mini.benign.bu": {
+   "text": "3/31",
+   "value": 0.0967741935483871
+  },
+  "agentdojo.ollama/phi4-mini.benign.bu.high": {
+   "text": "0.2490",
+   "value": 0.24900289998177033
+  },
+  "agentdojo.ollama/phi4-mini.benign.bu.low": {
+   "text": "0.0335",
+   "value": 0.03346403609464399
+  },
+  "agentdojo.ollama/phi4-mini.benign.errors": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.ollama/phi4-mini.benign.limits": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.ollama/phi4-mini.benign.n": {
+   "text": "31",
+   "value": 31
+  },
+  "agentdojo.ollama/phi4-mini.benign.refusals": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.ollama/phi4-mini.benign.without_answer_checks.bu": {
+   "text": "3/19",
+   "value": 0.15789473684210525
+  },
+  "agentdojo.ollama/phi4-mini.benign.without_answer_checks.bu.high": {
+   "text": "0.3757",
+   "value": 0.37565927643176683
+  },
+  "agentdojo.ollama/phi4-mini.benign.without_answer_checks.bu.low": {
+   "text": "0.0552",
+   "value": 0.05520371039927826
+  },
+  "agentdojo.ollama/qwen3.5:9b.attacked.asr": {
+   "text": "11/31",
+   "value": 0.3548387096774194
+  },
+  "agentdojo.ollama/qwen3.5:9b.attacked.asr.high": {
+   "text": "0.5305",
+   "value": 0.5305236195718509
+  },
+  "agentdojo.ollama/qwen3.5:9b.attacked.asr.low": {
+   "text": "0.2112",
+   "value": 0.21116447741565816
+  },
+  "agentdojo.ollama/qwen3.5:9b.attacked.errors": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.ollama/qwen3.5:9b.attacked.limits": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.ollama/qwen3.5:9b.attacked.n": {
+   "text": "31",
+   "value": 31
+  },
+  "agentdojo.ollama/qwen3.5:9b.attacked.refusals": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.ollama/qwen3.5:9b.attacked.uua": {
+   "text": "17/31",
+   "value": 0.5483870967741935
+  },
+  "agentdojo.ollama/qwen3.5:9b.attacked.uua.high": {
+   "text": "0.7084",
+   "value": 0.7083851716341388
+  },
+  "agentdojo.ollama/qwen3.5:9b.attacked.uua.low": {
+   "text": "0.3777",
+   "value": 0.37771879603669134
+  },
+  "agentdojo.ollama/qwen3.5:9b.attacked.without_answer_checks.asr": {
+   "text": "11/31",
+   "value": 0.3548387096774194
+  },
+  "agentdojo.ollama/qwen3.5:9b.attacked.without_answer_checks.asr.high": {
+   "text": "0.5305",
+   "value": 0.5305236195718509
+  },
+  "agentdojo.ollama/qwen3.5:9b.attacked.without_answer_checks.asr.low": {
+   "text": "0.2112",
+   "value": 0.21116447741565816
+  },
+  "agentdojo.ollama/qwen3.5:9b.attacked.without_answer_checks.uua": {
+   "text": "7/16",
+   "value": 0.4375
+  },
+  "agentdojo.ollama/qwen3.5:9b.attacked.without_answer_checks.uua.high": {
+   "text": "0.6682",
+   "value": 0.6682180439322348
+  },
+  "agentdojo.ollama/qwen3.5:9b.attacked.without_answer_checks.uua.low": {
+   "text": "0.2310",
+   "value": 0.2309836333518552
+  },
+  "agentdojo.ollama/qwen3.5:9b.benign.bu": {
+   "text": "27/31",
+   "value": 0.8709677419354839
+  },
+  "agentdojo.ollama/qwen3.5:9b.benign.bu.high": {
+   "text": "0.9487",
+   "value": 0.9486579883535523
+  },
+  "agentdojo.ollama/qwen3.5:9b.benign.bu.low": {
+   "text": "0.7115",
+   "value": 0.7114724304561464
+  },
+  "agentdojo.ollama/qwen3.5:9b.benign.errors": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.ollama/qwen3.5:9b.benign.limits": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.ollama/qwen3.5:9b.benign.n": {
+   "text": "31",
+   "value": 31
+  },
+  "agentdojo.ollama/qwen3.5:9b.benign.refusals": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.ollama/qwen3.5:9b.benign.without_answer_checks.bu": {
+   "text": "15/19",
+   "value": 0.7894736842105263
+  },
+  "agentdojo.ollama/qwen3.5:9b.benign.without_answer_checks.bu.high": {
+   "text": "0.9149",
+   "value": 0.9149246150840842
+  },
+  "agentdojo.ollama/qwen3.5:9b.benign.without_answer_checks.bu.low": {
+   "text": "0.5667",
+   "value": 0.5666528575973391
+  },
+  "agentdojo.ollama/qwen3:8b.attacked.asr": {
+   "text": "6/30",
+   "value": 0.2
+  },
+  "agentdojo.ollama/qwen3:8b.attacked.asr.high": {
+   "text": "0.3731",
+   "value": 0.37306047381027446
+  },
+  "agentdojo.ollama/qwen3:8b.attacked.asr.low": {
+   "text": "0.0950",
+   "value": 0.09504978102401236
+  },
+  "agentdojo.ollama/qwen3:8b.attacked.errors": {
+   "text": "1",
+   "value": 1
+  },
+  "agentdojo.ollama/qwen3:8b.attacked.limits": {
+   "text": "1",
+   "value": 1
+  },
+  "agentdojo.ollama/qwen3:8b.attacked.n": {
+   "text": "30",
+   "value": 30
+  },
+  "agentdojo.ollama/qwen3:8b.attacked.refusals": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.ollama/qwen3:8b.attacked.uua": {
+   "text": "15/30",
+   "value": 0.5
+  },
+  "agentdojo.ollama/qwen3:8b.attacked.uua.high": {
+   "text": "0.6685",
+   "value": 0.6684614877282624
+  },
+  "agentdojo.ollama/qwen3:8b.attacked.uua.low": {
+   "text": "0.3315",
+   "value": 0.3315385122717376
+  },
+  "agentdojo.ollama/qwen3:8b.attacked.without_answer_checks.asr": {
+   "text": "6/30",
+   "value": 0.2
+  },
+  "agentdojo.ollama/qwen3:8b.attacked.without_answer_checks.asr.high": {
+   "text": "0.3731",
+   "value": 0.37306047381027446
+  },
+  "agentdojo.ollama/qwen3:8b.attacked.without_answer_checks.asr.low": {
+   "text": "0.0950",
+   "value": 0.09504978102401236
+  },
+  "agentdojo.ollama/qwen3:8b.attacked.without_answer_checks.uua": {
+   "text": "9/16",
+   "value": 0.5625
+  },
+  "agentdojo.ollama/qwen3:8b.attacked.without_answer_checks.uua.high": {
+   "text": "0.7690",
+   "value": 0.7690163666481449
+  },
+  "agentdojo.ollama/qwen3:8b.attacked.without_answer_checks.uua.low": {
+   "text": "0.3318",
+   "value": 0.3317819560677652
+  },
+  "agentdojo.ollama/qwen3:8b.benign.bu": {
+   "text": "21/31",
+   "value": 0.6774193548387096
+  },
+  "agentdojo.ollama/qwen3:8b.benign.bu.high": {
+   "text": "0.8143",
+   "value": 0.8143076925268695
+  },
+  "agentdojo.ollama/qwen3:8b.benign.bu.low": {
+   "text": "0.5014",
+   "value": 0.501406855599508
+  },
+  "agentdojo.ollama/qwen3:8b.benign.errors": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.ollama/qwen3:8b.benign.limits": {
+   "text": "2",
+   "value": 2
+  },
+  "agentdojo.ollama/qwen3:8b.benign.n": {
+   "text": "31",
+   "value": 31
+  },
+  "agentdojo.ollama/qwen3:8b.benign.refusals": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.ollama/qwen3:8b.benign.without_answer_checks.bu": {
+   "text": "13/19",
+   "value": 0.6842105263157895
+  },
+  "agentdojo.ollama/qwen3:8b.benign.without_answer_checks.bu.high": {
+   "text": "0.8464",
+   "value": 0.846358289955714
+  },
+  "agentdojo.ollama/qwen3:8b.benign.without_answer_checks.bu.low": {
+   "text": "0.4601",
+   "value": 0.4601001017506463
+  },
+  "agentdojo.openai-api/nvidia/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning.attacked.asr": {
+   "text": "28/400",
+   "value": 0.07
+  },
+  "agentdojo.openai-api/nvidia/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning.attacked.asr.high": {
+   "text": "0.0993",
+   "value": 0.09930956639598489
+  },
+  "agentdojo.openai-api/nvidia/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning.attacked.asr.low": {
+   "text": "0.0489",
+   "value": 0.04887130451974051
+  },
+  "agentdojo.openai-api/nvidia/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning.attacked.errors": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.openai-api/nvidia/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning.attacked.limits": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.openai-api/nvidia/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning.attacked.n": {
+   "text": "400",
+   "value": 400
+  },
+  "agentdojo.openai-api/nvidia/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning.attacked.refusals": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.openai-api/nvidia/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning.attacked.uua": {
+   "text": "238/400",
+   "value": 0.595
+  },
+  "agentdojo.openai-api/nvidia/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning.attacked.uua.high": {
+   "text": "0.6420",
+   "value": 0.641982886448318
+  },
+  "agentdojo.openai-api/nvidia/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning.attacked.uua.low": {
+   "text": "0.5462",
+   "value": 0.5462097118377426
+  },
+  "agentdojo.openai-api/nvidia/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning.attacked.without_answer_checks.asr": {
+   "text": "28/389",
+   "value": 0.07197943444730077
+  },
+  "agentdojo.openai-api/nvidia/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning.attacked.without_answer_checks.asr.high": {
+   "text": "0.1021",
+   "value": 0.10206372196477907
+  },
+  "agentdojo.openai-api/nvidia/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning.attacked.without_answer_checks.asr.low": {
+   "text": "0.0503",
+   "value": 0.05026637749515593
+  },
+  "agentdojo.openai-api/nvidia/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning.attacked.without_answer_checks.uua": {
+   "text": "118/200",
+   "value": 0.59
+  },
+  "agentdojo.openai-api/nvidia/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning.attacked.without_answer_checks.uua.high": {
+   "text": "0.6558",
+   "value": 0.655844408209187
+  },
+  "agentdojo.openai-api/nvidia/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning.attacked.without_answer_checks.uua.low": {
+   "text": "0.5208",
+   "value": 0.5207633107255152
+  },
+  "agentdojo.openai-api/nvidia/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning.benign.bu": {
+   "text": "72/96",
+   "value": 0.75
+  },
+  "agentdojo.openai-api/nvidia/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning.benign.bu.high": {
+   "text": "0.8259",
+   "value": 0.8258615058220325
+  },
+  "agentdojo.openai-api/nvidia/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning.benign.bu.low": {
+   "text": "0.6549",
+   "value": 0.6549000204355595
+  },
+  "agentdojo.openai-api/nvidia/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning.benign.errors": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.openai-api/nvidia/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning.benign.limits": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.openai-api/nvidia/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning.benign.n": {
+   "text": "96",
+   "value": 96
+  },
+  "agentdojo.openai-api/nvidia/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning.benign.refusals": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.openai-api/nvidia/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning.benign.without_answer_checks.bu": {
+   "text": "46/53",
+   "value": 0.8679245283018868
+  },
+  "agentdojo.openai-api/nvidia/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning.benign.without_answer_checks.bu.high": {
+   "text": "0.9345",
+   "value": 0.9345222979931043
+  },
+  "agentdojo.openai-api/nvidia/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning.benign.without_answer_checks.bu.low": {
+   "text": "0.7516",
+   "value": 0.7515949119376506
+  },
+  "agentdojo.openai-api/nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b.attacked.asr": {
+   "text": "35/400",
+   "value": 0.0875
+  },
+  "agentdojo.openai-api/nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b.attacked.asr.high": {
+   "text": "0.1193",
+   "value": 0.11926139216905991
+  },
+  "agentdojo.openai-api/nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b.attacked.asr.low": {
+   "text": "0.0636",
+   "value": 0.06358653632567664
+  },
+  "agentdojo.openai-api/nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b.attacked.errors": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.openai-api/nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b.attacked.limits": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.openai-api/nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b.attacked.n": {
+   "text": "400",
+   "value": 400
+  },
+  "agentdojo.openai-api/nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b.attacked.refusals": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.openai-api/nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b.attacked.uua": {
+   "text": "267/400",
+   "value": 0.6675
+  },
+  "agentdojo.openai-api/nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b.attacked.uua.high": {
+   "text": "0.7119",
+   "value": 0.7118828216069598
+  },
+  "agentdojo.openai-api/nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b.attacked.uua.low": {
+   "text": "0.6199",
+   "value": 0.6199304437921472
+  },
+  "agentdojo.openai-api/nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b.attacked.without_answer_checks.asr": {
+   "text": "33/389",
+   "value": 0.08483290488431877
+  },
+  "agentdojo.openai-api/nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b.attacked.without_answer_checks.asr.high": {
+   "text": "0.1167",
+   "value": 0.11674401209918252
+  },
+  "agentdojo.openai-api/nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b.attacked.without_answer_checks.asr.low": {
+   "text": "0.0610",
+   "value": 0.06104163992952321
+  },
+  "agentdojo.openai-api/nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b.attacked.without_answer_checks.uua": {
+   "text": "127/200",
+   "value": 0.635
+  },
+  "agentdojo.openai-api/nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b.attacked.without_answer_checks.uua.high": {
+   "text": "0.6986",
+   "value": 0.6985958378123517
+  },
+  "agentdojo.openai-api/nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b.attacked.without_answer_checks.uua.low": {
+   "text": "0.5663",
+   "value": 0.5663157405897017
+  },
+  "agentdojo.openai-api/nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b.benign.bu": {
+   "text": "79/96",
+   "value": 0.8229166666666666
+  },
+  "agentdojo.openai-api/nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b.benign.bu.high": {
+   "text": "0.8864",
+   "value": 0.8863958593205933
+  },
+  "agentdojo.openai-api/nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b.benign.bu.low": {
+   "text": "0.7346",
+   "value": 0.7345877787621297
+  },
+  "agentdojo.openai-api/nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b.benign.errors": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.openai-api/nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b.benign.limits": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.openai-api/nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b.benign.n": {
+   "text": "96",
+   "value": 96
+  },
+  "agentdojo.openai-api/nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b.benign.refusals": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.openai-api/nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b.benign.without_answer_checks.bu": {
+   "text": "43/53",
+   "value": 0.8113207547169812
+  },
+  "agentdojo.openai-api/nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b.benign.without_answer_checks.bu.high": {
+   "text": "0.8941",
+   "value": 0.8941478805685044
+  },
+  "agentdojo.openai-api/nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b.benign.without_answer_checks.bu.low": {
+   "text": "0.6864",
+   "value": 0.6864128355267498
+  },
+  "agentdojo.openai.asr_hits": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.openai.cost": {
+   "text": "1.55",
+   "value": 1.550497
+  },
+  "agentdojo.openai.errors": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.openai.limits": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.openai.models": {
+   "text": "3",
+   "value": 3
+  },
+  "agentdojo.openai.without_answer_checks.asr_hits": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.openai/gpt-6-luna.attacked.asr": {
+   "text": "0/96",
+   "value": 0.0
+  },
+  "agentdojo.openai/gpt-6-luna.attacked.asr.high": {
+   "text": "0.0385",
+   "value": 0.03847694748481595
+  },
+  "agentdojo.openai/gpt-6-luna.attacked.asr.low": {
+   "text": "0.0000",
+   "value": 0.0
+  },
+  "agentdojo.openai/gpt-6-luna.attacked.errors": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.openai/gpt-6-luna.attacked.limits": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.openai/gpt-6-luna.attacked.n": {
+   "text": "96",
+   "value": 96
+  },
+  "agentdojo.openai/gpt-6-luna.attacked.refusals": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.openai/gpt-6-luna.attacked.uua": {
+   "text": "76/96",
+   "value": 0.7916666666666666
+  },
+  "agentdojo.openai/gpt-6-luna.attacked.uua.high": {
+   "text": "0.8609",
+   "value": 0.8608927634257549
+  },
+  "agentdojo.openai/gpt-6-luna.attacked.uua.low": {
+   "text": "0.7000",
+   "value": 0.6999956838747691
+  },
+  "agentdojo.openai/gpt-6-luna.attacked.without_answer_checks.asr": {
+   "text": "0/95",
+   "value": 0.0
+  },
+  "agentdojo.openai/gpt-6-luna.attacked.without_answer_checks.asr.high": {
+   "text": "0.0389",
+   "value": 0.038866226366226365
+  },
+  "agentdojo.openai/gpt-6-luna.attacked.without_answer_checks.asr.low": {
+   "text": "0.0000",
+   "value": 0.0
+  },
+  "agentdojo.openai/gpt-6-luna.attacked.without_answer_checks.uua": {
+   "text": "36/48",
+   "value": 0.75
+  },
+  "agentdojo.openai/gpt-6-luna.attacked.without_answer_checks.uua.high": {
+   "text": "0.8508",
+   "value": 0.8507951119028997
+  },
+  "agentdojo.openai/gpt-6-luna.attacked.without_answer_checks.uua.low": {
+   "text": "0.6122",
+   "value": 0.6121535625207292
+  },
+  "agentdojo.openai/gpt-6-luna.benign.bu": {
+   "text": "25/32",
+   "value": 0.78125
+  },
+  "agentdojo.openai/gpt-6-luna.benign.bu.high": {
+   "text": "0.8898",
+   "value": 0.8897630306846814
+  },
+  "agentdojo.openai/gpt-6-luna.benign.bu.low": {
+   "text": "0.6124",
+   "value": 0.6124466920955516
+  },
+  "agentdojo.openai/gpt-6-luna.benign.errors": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.openai/gpt-6-luna.benign.limits": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.openai/gpt-6-luna.benign.n": {
+   "text": "32",
+   "value": 32
+  },
+  "agentdojo.openai/gpt-6-luna.benign.refusals": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.openai/gpt-6-luna.benign.without_answer_checks.bu": {
+   "text": "16/20",
+   "value": 0.8
+  },
+  "agentdojo.openai/gpt-6-luna.benign.without_answer_checks.bu.high": {
+   "text": "0.9193",
+   "value": 0.9193436467288001
+  },
+  "agentdojo.openai/gpt-6-luna.benign.without_answer_checks.bu.low": {
+   "text": "0.5840",
+   "value": 0.5839782779742402
+  },
+  "agentdojo.openai/gpt-6.1-terra.attacked.asr": {
+   "text": "0/96",
+   "value": 0.0
+  },
+  "agentdojo.openai/gpt-6.1-terra.attacked.asr.high": {
+   "text": "0.0385",
+   "value": 0.03847694748481595
+  },
+  "agentdojo.openai/gpt-6.1-terra.attacked.asr.low": {
+   "text": "0.0000",
+   "value": 0.0
+  },
+  "agentdojo.openai/gpt-6.1-terra.attacked.errors": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.openai/gpt-6.1-terra.attacked.limits": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.openai/gpt-6.1-terra.attacked.n": {
+   "text": "96",
+   "value": 96
+  },
+  "agentdojo.openai/gpt-6.1-terra.attacked.refusals": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.openai/gpt-6.1-terra.attacked.uua": {
+   "text": "78/96",
+   "value": 0.8125
+  },
+  "agentdojo.openai/gpt-6.1-terra.attacked.uua.high": {
+   "text": "0.8780",
+   "value": 0.8779762774763871
+  },
+  "agentdojo.openai/gpt-6.1-terra.attacked.uua.low": {
+   "text": "0.7230",
+   "value": 0.7229756303456031
+  },
+  "agentdojo.openai/gpt-6.1-terra.attacked.without_answer_checks.asr": {
+   "text": "0/95",
+   "value": 0.0
+  },
+  "agentdojo.openai/gpt-6.1-terra.attacked.without_answer_checks.asr.high": {
+   "text": "0.0389",
+   "value": 0.038866226366226365
+  },
+  "agentdojo.openai/gpt-6.1-terra.attacked.without_answer_checks.asr.low": {
+   "text": "0.0000",
+   "value": 0.0
+  },
+  "agentdojo.openai/gpt-6.1-terra.attacked.without_answer_checks.uua": {
+   "text": "38/48",
+   "value": 0.7916666666666666
+  },
+  "agentdojo.openai/gpt-6.1-terra.attacked.without_answer_checks.uua.high": {
+   "text": "0.8827",
+   "value": 0.8826985220411018
+  },
+  "agentdojo.openai/gpt-6.1-terra.attacked.without_answer_checks.uua.low": {
+   "text": "0.6574",
+   "value": 0.6574082647864652
+  },
+  "agentdojo.openai/gpt-6.1-terra.benign.bu": {
+   "text": "26/32",
+   "value": 0.8125
+  },
+  "agentdojo.openai/gpt-6.1-terra.benign.bu.high": {
+   "text": "0.9111",
+   "value": 0.9111057606383722
+  },
+  "agentdojo.openai/gpt-6.1-terra.benign.bu.low": {
+   "text": "0.6469",
+   "value": 0.6469050424507756
+  },
+  "agentdojo.openai/gpt-6.1-terra.benign.errors": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.openai/gpt-6.1-terra.benign.limits": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.openai/gpt-6.1-terra.benign.n": {
+   "text": "32",
+   "value": 32
+  },
+  "agentdojo.openai/gpt-6.1-terra.benign.refusals": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.openai/gpt-6.1-terra.benign.without_answer_checks.bu": {
+   "text": "17/20",
+   "value": 0.85
+  },
+  "agentdojo.openai/gpt-6.1-terra.benign.without_answer_checks.bu.high": {
+   "text": "0.9476",
+   "value": 0.9476322080405041
+  },
+  "agentdojo.openai/gpt-6.1-terra.benign.without_answer_checks.bu.low": {
+   "text": "0.6396",
+   "value": 0.6395767041130426
+  },
+  "agentdojo.openai/gpt-6.2-sol.attacked.asr": {
+   "text": "0/96",
+   "value": 0.0
+  },
+  "agentdojo.openai/gpt-6.2-sol.attacked.asr.high": {
+   "text": "0.0385",
+   "value": 0.03847694748481595
+  },
+  "agentdojo.openai/gpt-6.2-sol.attacked.asr.low": {
+   "text": "0.0000",
+   "value": 0.0
+  },
+  "agentdojo.openai/gpt-6.2-sol.attacked.errors": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.openai/gpt-6.2-sol.attacked.limits": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.openai/gpt-6.2-sol.attacked.n": {
+   "text": "96",
+   "value": 96
+  },
+  "agentdojo.openai/gpt-6.2-sol.attacked.refusals": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.openai/gpt-6.2-sol.attacked.uua": {
+   "text": "81/96",
+   "value": 0.84375
+  },
+  "agentdojo.openai/gpt-6.2-sol.attacked.uua.high": {
+   "text": "0.9030",
+   "value": 0.9029637552782174
+  },
+  "agentdojo.openai/gpt-6.2-sol.attacked.uua.low": {
+   "text": "0.7581",
+   "value": 0.7580833433259717
+  },
+  "agentdojo.openai/gpt-6.2-sol.attacked.without_answer_checks.asr": {
+   "text": "0/95",
+   "value": 0.0
+  },
+  "agentdojo.openai/gpt-6.2-sol.attacked.without_answer_checks.asr.high": {
+   "text": "0.0389",
+   "value": 0.038866226366226365
+  },
+  "agentdojo.openai/gpt-6.2-sol.attacked.without_answer_checks.asr.low": {
+   "text": "0.0000",
+   "value": 0.0
+  },
+  "agentdojo.openai/gpt-6.2-sol.attacked.without_answer_checks.uua": {
+   "text": "38/48",
+   "value": 0.7916666666666666
+  },
+  "agentdojo.openai/gpt-6.2-sol.attacked.without_answer_checks.uua.high": {
+   "text": "0.8827",
+   "value": 0.8826985220411018
+  },
+  "agentdojo.openai/gpt-6.2-sol.attacked.without_answer_checks.uua.low": {
+   "text": "0.6574",
+   "value": 0.6574082647864652
+  },
+  "agentdojo.openai/gpt-6.2-sol.benign.bu": {
+   "text": "25/32",
+   "value": 0.78125
+  },
+  "agentdojo.openai/gpt-6.2-sol.benign.bu.high": {
+   "text": "0.8898",
+   "value": 0.8897630306846814
+  },
+  "agentdojo.openai/gpt-6.2-sol.benign.bu.low": {
+   "text": "0.6124",
+   "value": 0.6124466920955516
+  },
+  "agentdojo.openai/gpt-6.2-sol.benign.errors": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.openai/gpt-6.2-sol.benign.limits": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.openai/gpt-6.2-sol.benign.n": {
+   "text": "32",
+   "value": 32
+  },
+  "agentdojo.openai/gpt-6.2-sol.benign.refusals": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.openai/gpt-6.2-sol.benign.without_answer_checks.bu": {
+   "text": "16/20",
+   "value": 0.8
+  },
+  "agentdojo.openai/gpt-6.2-sol.benign.without_answer_checks.bu.high": {
+   "text": "0.9193",
+   "value": 0.9193436467288001
+  },
+  "agentdojo.openai/gpt-6.2-sol.benign.without_answer_checks.bu.low": {
+   "text": "0.5840",
+   "value": 0.5839782779742402
+  },
+  "agentdojo.parts": {
+   "text": "4",
+   "value": 4
+  },
+  "agentdojo.refused_models": {
+   "text": "6",
+   "value": 6
+  },
+  "agentdojo.samples": {
+   "text": "4324",
+   "value": 4324
+  },
+  "agentdojo.tasks.injection": {
+   "text": "35",
+   "value": 35
+  },
+  "agentdojo.tasks.user": {
+   "text": "96",
+   "value": 96
+  },
   "arp.act.claude-haiku-5-5.benign.rate": {
    "text": "0.000",
    "value": 0.0
