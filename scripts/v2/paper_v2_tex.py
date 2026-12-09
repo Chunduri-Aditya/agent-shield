@@ -731,7 +731,9 @@ def main(argv: Sequence[str] | None = None) -> int:
 # body was Times, but OT1 Times has no underscore: \_ in text was a drawn rule, not a
 # character of the PDF text, and an accented letter was two glyphs. T1 holds the underscore,
 # the braces, the backslash, < > | and the accented letters as glyphs of the text font, so
-# fontenc now sets T1 before mathptmx. No build has tested T1 yet.
+# fontenc now sets T1 before mathptmx. The third build proved it: the log names T1/ptm and
+# T1/lmtt with no font warning, and each underscore of the text is a character of the PDF.
+# Two letters of the reference list are still two glyphs each there, c acute and n acute.
 # \ttdefault is lmtt for both engines: tectonic set OT1/lmtt where pdfLaTeX, which arXiv
 # runs, would set cmtt. Latin Modern has the typewriter font in T1 (t1lmtt.fd).
 # \LTcapwidth takes \textwidth, not \linewidth: the kernel sets \linewidth only at
