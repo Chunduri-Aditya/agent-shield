@@ -36,6 +36,7 @@ FILES = (
     "docs/paper/mmi_arp.md",
     "docs/paper_v2/PAPER_V2.md",
     "docs/paper_v2/OVERVIEW.md",
+    "docs/paper_v2/FORMAT_SURVEY.md",
     "results/multimodal_injection/ARP_REPORT.md",
     "results/agentdojo/2026-12-06/REPORT.md",
     "research/paper/paper_v1.1.tex",
@@ -166,6 +167,12 @@ ALLOWED: tuple[tuple[str, str, str, str], ...] = (
         "the first",
         "asks on the first trip of the `stale_repeat` rule",
         "a quote of the governor record, the earlier of two trips",
+    ),
+    (
+        "docs/paper_v2/FORMAT_SURVEY.md",
+        "the first",
+        "A second pass coded the first page with a table caption",
+        "the earliest page of a paper that holds a table caption, an order of pages",
     ),
     (
         "docs/paper_v2/DECISIONS.md",

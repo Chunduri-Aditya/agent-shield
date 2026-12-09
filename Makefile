@@ -479,6 +479,10 @@ paper:
 paper-v2-page:
 	uv run python -m scripts.v2.paper_v2_page
 
+# Build results/paper_v2/FORMAT_SURVEY.numbers.json and docs/paper_v2/FORMAT_SURVEY.md from the cited papers (no model calls)
+format-survey:
+	uv run python -m scripts.v2.format_survey build
+
 # Check that docs/posts citations resolve (no model calls)
 post-check:
 	uv run python scripts/check_post_citations.py
