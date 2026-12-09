@@ -15,7 +15,10 @@ from typing import Any
 
 import pytest
 
+from scripts.multimodal_injection import paper_numbers
 from scripts.v2 import format_survey as fs
+
+STYLE_SHEET = "docs/paper_v2/STYLE_SHEET.md"
 
 # ---- text rules -----------------------------------------------------------------------------
 
@@ -156,6 +159,7 @@ def test_draft_features_count_with_the_markers_removed() -> None:
     assert fs.draft_features(DRAFT) == {
         "title_words": 5,
         "abstract_words": 6,
+        "abstract_characters": len("We cite [2401.00001] and [web-site] here."),
         "words": 76,
         "tables": 1,
         "figures": 1,
@@ -396,10 +400,23 @@ def test_build_writes_both_files_and_check_passes_with_and_without_the_library(
     assert values["survey.median.pages"] == {"text": "2.5", "value": 2.5}
     assert values["survey.median.references"] == {"text": "3", "value": 3}
     assert values["survey.median.references.n"] == {"text": "1", "value": 1}
+    assert values["survey.min.pages"] == {"text": "2", "value": 2}
+    assert values["survey.max.pages"] == {"text": "3", "value": 3}
+    assert (
+        values["survey.min.references"]
+        == values["survey.max.references"]
+        == {
+            "text": "3",
+            "value": 3,
+        }
+    )
     assert values["draft.abstract_citations"] == {"text": "2", "value": 2}
+    assert values["draft.abstract_characters"] == {"text": "41", "value": 41}
     assert values["survey.first.rows"] == {"text": "0", "value": 0}
+    assert values["survey.first.family_columns.neurips.2"] == {"text": "0", "value": 0}
     document = (root / fs.DOC).read_text(encoding="utf-8")
     assert "The set is the 2 arXiv papers" in document
+    assert "| `pages` | 2 | 2.5 | 3 | 2 |" in document
     assert "| 2401.00002 | 2024 | 3 | 2 | 6 | author_year | arabic | 1 | 0 |  |  |" in document
     assert ";" not in document and str(tmp_path) not in document
 
@@ -416,8 +433,18 @@ def test_view_rows_reach_the_values_and_the_document(tmp_path: Path) -> None:
     assert _value(root, "survey.table.label_form.Table_N_colon") == 1
     assert _value(root, "survey.agreement.pairs") == 1
     assert _value(root, "survey.agreement.columns.agree") == 1
+    assert _value(root, "survey.first.family_columns.neurips.2") == 1
+    assert _value(root, "survey.first.family_columns.neurips.1") == 0
     document = (root / fs.DOC).read_text(encoding="utf-8")
     assert "| 2401.00001 | 2024 | 2 | 2 | 6 | numeric | roman | 1 | 2 | neurips | 2 |" in document
+    assert "| `neurips` | 0 | 1 |" in document
+
+
+def test_min_median_and_max_say_none_when_no_paper_has_a_value() -> None:
+    values = fs.survey_values({}, [], fs.draft_features(DRAFT))
+    for part in ("min", "median", "max"):
+        assert values[f"survey.{part}.references"] == {"text": "none", "value": None}
+    assert values["survey.median.references.n"] == {"text": "0", "value": 0}
 
 
 def _rewrite_numbers(root: Path, change: Callable[[dict[str, Any]], None]) -> None:
@@ -520,3 +547,14 @@ def test_the_committed_files_match_a_fresh_build_without_the_library(tmp_path: P
 )
 def test_the_committed_paper_rows_match_the_library() -> None:
     assert fs.check(fs.REPO, fs.REPO / fs.LIBRARY) == 0
+
+
+@pytest.mark.skipif(
+    not (fs.REPO / STYLE_SHEET).is_file(), reason=f"{STYLE_SHEET} is not in this checkout"
+)
+def test_the_markers_of_the_style_sheet_match_the_numbers_file() -> None:
+    text = (fs.REPO / STYLE_SHEET).read_text(encoding="utf-8")
+    assert paper_numbers.count_markers(text) > 0
+    values = paper_numbers.load_values(fs.REPO / fs.NUMBERS)
+    problems = paper_numbers.differences(text, values, STYLE_SHEET)
+    assert not problems, "\n".join(problems)

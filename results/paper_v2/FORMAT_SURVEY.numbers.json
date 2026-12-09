@@ -897,6 +897,10 @@
     ]
   },
   "values": {
+    "draft.abstract_characters": {
+      "text": "1855",
+      "value": 1855
+    },
     "draft.abstract_citations": {
       "text": "2",
       "value": 2
@@ -1117,6 +1121,78 @@
       "text": "9",
       "value": 9
     },
+    "survey.first.family_columns.acl.1": {
+      "text": "0",
+      "value": 0
+    },
+    "survey.first.family_columns.acl.2": {
+      "text": "7",
+      "value": 7
+    },
+    "survey.first.family_columns.acm.1": {
+      "text": "0",
+      "value": 0
+    },
+    "survey.first.family_columns.acm.2": {
+      "text": "3",
+      "value": 3
+    },
+    "survey.first.family_columns.article.1": {
+      "text": "4",
+      "value": 4
+    },
+    "survey.first.family_columns.article.2": {
+      "text": "0",
+      "value": 0
+    },
+    "survey.first.family_columns.iclr.1": {
+      "text": "3",
+      "value": 3
+    },
+    "survey.first.family_columns.iclr.2": {
+      "text": "0",
+      "value": 0
+    },
+    "survey.first.family_columns.icml.1": {
+      "text": "0",
+      "value": 0
+    },
+    "survey.first.family_columns.icml.2": {
+      "text": "1",
+      "value": 1
+    },
+    "survey.first.family_columns.ieee.1": {
+      "text": "0",
+      "value": 0
+    },
+    "survey.first.family_columns.ieee.2": {
+      "text": "4",
+      "value": 4
+    },
+    "survey.first.family_columns.neurips.1": {
+      "text": "3",
+      "value": 3
+    },
+    "survey.first.family_columns.neurips.2": {
+      "text": "0",
+      "value": 0
+    },
+    "survey.first.family_columns.other.1": {
+      "text": "1",
+      "value": 1
+    },
+    "survey.first.family_columns.other.2": {
+      "text": "5",
+      "value": 5
+    },
+    "survey.first.family_columns.usenix.1": {
+      "text": "0",
+      "value": 0
+    },
+    "survey.first.family_columns.usenix.2": {
+      "text": "0",
+      "value": 0
+    },
     "survey.first.figure_on_page.false": {
       "text": "25",
       "value": 25
@@ -1213,6 +1289,42 @@
       "text": "0",
       "value": 0
     },
+    "survey.max.abstract_words": {
+      "text": "282",
+      "value": 282
+    },
+    "survey.max.body_pages": {
+      "text": "25",
+      "value": 25
+    },
+    "survey.max.figures": {
+      "text": "29",
+      "value": 29
+    },
+    "survey.max.n_authors": {
+      "text": "11",
+      "value": 11
+    },
+    "survey.max.pages": {
+      "text": "72",
+      "value": 72
+    },
+    "survey.max.references": {
+      "text": "217",
+      "value": 217
+    },
+    "survey.max.tables": {
+      "text": "21",
+      "value": 21
+    },
+    "survey.max.title_words": {
+      "text": "18",
+      "value": 18
+    },
+    "survey.max.words": {
+      "text": "35722",
+      "value": 35722
+    },
     "survey.median.abstract_words": {
       "text": "208",
       "value": 208
@@ -1284,6 +1396,42 @@
     "survey.median.words.n": {
       "text": "31",
       "value": 31
+    },
+    "survey.min.abstract_words": {
+      "text": "100",
+      "value": 100
+    },
+    "survey.min.body_pages": {
+      "text": "7",
+      "value": 7
+    },
+    "survey.min.figures": {
+      "text": "0",
+      "value": 0
+    },
+    "survey.min.n_authors": {
+      "text": "1",
+      "value": 1
+    },
+    "survey.min.pages": {
+      "text": "7",
+      "value": 7
+    },
+    "survey.min.references": {
+      "text": "11",
+      "value": 11
+    },
+    "survey.min.tables": {
+      "text": "0",
+      "value": 0
+    },
+    "survey.min.title_words": {
+      "text": "2",
+      "value": 2
+    },
+    "survey.min.words": {
+      "text": "4398",
+      "value": 4398
     },
     "survey.papers": {
       "text": "31",

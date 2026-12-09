@@ -37,6 +37,7 @@ FILES = (
     "docs/paper_v2/PAPER_V2.md",
     "docs/paper_v2/OVERVIEW.md",
     "docs/paper_v2/FORMAT_SURVEY.md",
+    "docs/paper_v2/STYLE_SHEET.md",
     "results/multimodal_injection/ARP_REPORT.md",
     "results/agentdojo/2026-12-06/REPORT.md",
     "research/paper/paper_v1.1.tex",

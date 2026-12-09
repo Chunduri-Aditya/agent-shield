@@ -155,6 +155,8 @@ VOCABULARY: dict[str, dict[str, tuple[Code, ...] | None]] = {
         "note": FREE,
     },
 }
+FAMILIES = VOCABULARY["first"]["template_family"] or ()
+COLUMNS = (1, 2)  # the column counts of the cross table, in the order of its two columns
 ROW_KEYS = ("id", "coder", "kind", "page")
 CODERS = ("A", "B")
 NOT_AGREED = ("confidence",)  # closed, but about the coder and not the page
@@ -416,6 +418,7 @@ CAPTION_PARAGRAPH = re.compile(r"Table \d+(\.\d+)*[a-z]?\. ")
 DRAFT_FEATURES = (
     "title_words",
     "abstract_words",
+    "abstract_characters",
     "words",
     "tables",
     "figures",
@@ -481,6 +484,7 @@ def draft_features(text: str) -> dict[str, int]:
     return {
         "title_words": count_words(title),
         "abstract_words": count_words(abstract),
+        "abstract_characters": len(abstract.strip()),
         "words": count_words(clean),
         "tables": len(rules),
         "figures": len(IMAGE.findall(clean)),
@@ -671,10 +675,16 @@ def survey_values(
         values[f"survey.section.{kind}"] = _entry(sum(1 for row in rows if kind in row.sections))
     for name in MEDIANS:
         have = [v for row in rows if (v := getattr(row, name)) is not None]
+        values[f"survey.min.{name}"] = _entry(min(have) if have else None)
         values[f"survey.median.{name}"] = _entry(statistics.median(have) if have else None)
+        values[f"survey.max.{name}"] = _entry(max(have) if have else None)
         values[f"survey.median.{name}.n"] = _entry(len(have))
     first = [v.codes for v in views if v.kind == "first" and v.coder == "A"]
     values.update(_counts("survey.first", first, "first"))
+    for family in FAMILIES:
+        for columns in COLUMNS:
+            n = sum(1 for c in first if c["template_family"] == family and c["columns"] == columns)
+            values[f"survey.first.family_columns.{family}.{columns}"] = _entry(n)
     values.update(_counts("survey.table", [v.codes for v in views if v.kind == "table"], "table"))
     values.update(agreement(views))
     values.update({f"draft.{name}": _entry(n) for name, n in draft.items()})
@@ -729,8 +739,16 @@ def render(numbers: Mapping[str, Any], views: Sequence[View]) -> str:
         counts += [[f"`{name}`", f"`{v}`", text(f"survey.{name}.{v}")] for v in allowed]
     counts += [["`section`", f"`{kind}`", text(f"survey.section.{kind}")] for kind in SECTION_KINDS]
     medians = [
-        [f"`{name}`", text(f"survey.median.{name}"), text(f"survey.median.{name}.n")]
+        [
+            f"`{name}`",
+            *(text(f"survey.{part}.{name}") for part in ("min", "median", "max")),
+            text(f"survey.median.{name}.n"),
+        ]
         for name in MEDIANS
+    ]
+    family_columns = [
+        [f"`{family}`", *(text(f"survey.first.family_columns.{family}.{n}") for n in COLUMNS)]
+        for family in FAMILIES
     ]
 
     def coded(prefix: str, kind: str) -> list[list[str]]:
@@ -762,8 +780,9 @@ def render(numbers: Mapping[str, Any], views: Sequence[View]) -> str:
         table_rows=text("survey.table.rows"),
         overlap=text("survey.agreement.pairs"),
         counts=_table(("Feature", "Value", "Papers"), counts),
-        medians=_table(("Feature", "Median", "Papers with a value"), medians),
+        medians=_table(("Feature", "Min", "Median", "Max", "Papers with a value"), medians),
         first=_table(("Field", "Value", "Papers"), coded("survey.first", "first")),
+        family_columns=_table(("Family", "One column", "Two columns"), family_columns),
         table=_table(("Field", "Value", "Papers"), coded("survey.table", "table")),
         agreement=_table(("Field", "Pairs", "Same value"), agreed),
         draft=_table(("Feature", "Value"), draft),
@@ -816,18 +835,85 @@ value for the same page. It does not show that the value is right.
 - A template family with the basis "layout" is a judgment from the look of the page, because \
 the page names no venue.
 - The survey describes form only. It does not rate any paper.
+- A numeric mark can be a range of values and no citation. A paper whose text holds such \
+brackets beside author and year marks can count as "unclear".
+- `references` is the highest entry number of a numbered list. The text extraction can drop an \
+entry or change the order, so the value is not always the number of entries.
+- `tables` and `figures` are the highest caption number. A paper that starts its numbers again \
+in an appendix gets a count that is too low.
+- The count for `appendix` is too low. Many appendices open with a heading such as \
+"A Additional results", which does not hold the word.
+
+## How each feature is measured
+
+Text features of a paper. The text is `paper.txt`, where a form feed ends a page.
+
+- `pages` counts the pages that hold text. `words` counts the words of the whole text, split at \
+white space. Both include the reference list and the appendices.
+- `body_pages` is the number of the page on which the reference list starts.
+- `title_words`, `abstract_words`, `n_authors` and the year come from the arXiv metadata in \
+`meta.json`, not from the page text.
+- `citation_style` looks at the text before the reference list, or at the whole text when it \
+finds no reference list. A numeric mark is a square bracket that holds only numbers of 1 to 3 \
+digits, such as `[12]`, `[3, 7]` or `[4-6]`. A year in brackets, such as `[2024]`, is no \
+numeric mark. An author and year mark is a name with a year, such as `Smith et al. (2023)` or \
+`(Smith and Lee, 2022)`. The style is `numeric` when the text holds at least 5 numeric marks \
+and at least 3 times as many numeric marks as author and year marks. `author_year` is the \
+mirror of that rule. Every other paper is `unclear`.
+- `heading_numbering` is the kind of number before the heading "Introduction". When the text \
+has no such heading, the rule reads the earliest heading of a related work, threat model, \
+discussion, limitations or conclusion section. A number that stands alone on the line before \
+the heading, on the same page, counts.
+- `section` counts a paper for a kind when a heading line holds the name of the kind, such as \
+"Related Work", "Limitations" or "Ethics Statement". A heading line has an optional number, \
+then at most 6 words that start with a capital letter and hold only letters and the marks \
+`&`, `,`, `:`, `'` and `-`. `SECTION_KINDS` in the script holds the patterns.
+- `tables` and `figures` are the highest number N of a line that starts with "Table N" or \
+"Figure N" and goes on with a colon, a period, a bar or the line end. "Fig. N" and Roman numbers \
+count too. The appendices count.
+- `reference_list` is `numbered` when the text after the heading "References" or \
+"Bibliography" opens with an entry `[N]` or `1.`, or when at least 3 of its lines open with \
+`[N]`. `references` is then the highest entry number. An unnumbered list gives no value.
+
+Page views. Kind `first` is page 1 of a paper. Kind `table` is one page with a table caption. \
+`VOCABULARY` in the script holds each field and its closed list of values.
+
+- `template_family` names the look of the page: a venue style such as `neurips` or `acl`, \
+`article` for a plain LaTeX article, or `other`.
+- `family_basis` is `mark` when a line or a logo on the page names the venue, and `layout` when \
+the coder judged from the layout.
+- `abstract_form` is `heading` for a heading "Abstract" on its own line, and `run_in` when the \
+word starts the paragraph.
+- `section_numbering` and `citation_marks` describe the earliest section heading and the \
+citations in the text of page 1.
+- `rule_style` is `booktabs` for horizontal lines only (at the top, under the header and at the \
+bottom), `grid` for lines around the cells, and `other` for the rest.
+- `table_font` is `smaller` when the table text is visibly smaller than the body text of the \
+page.
+
+The draft. `words` counts the Markdown source with the markers removed. The bars and the rule \
+lines of its tables count as words, so this value does not compare with the `words` of a paper. \
+`abstract_characters` counts the characters of the abstract with the markers removed. \
+`citation_marks` counts the bracket ids before the reference list. `caption_paragraphs` counts \
+the paragraphs that start with a label such as "Table 6.4a." and stand directly before a table. \
+`quotes_40_words` counts the marked quotes of 40 words or more. `reference_entries_et_al` counts \
+the reference entries that hold "et al.".
 
 ## Text features: counts over the {papers} papers
 
 {counts}
 
-## Text features: medians
+## Text features: median and range
 
 {medians}
 
 ## First pages
 
 {first}
+
+## Template family by columns
+
+{family_columns}
 
 ## Table pages
 
