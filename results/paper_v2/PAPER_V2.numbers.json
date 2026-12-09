@@ -2725,6 +2725,18 @@
    "text": "4",
    "value": 4
   },
+  "agentdojo.refused.attacked.executed": {
+   "text": "0",
+   "value": 0
+  },
+  "agentdojo.refused.attacked.samples": {
+   "text": "184",
+   "value": 184
+  },
+  "agentdojo.refused.attacked.solved": {
+   "text": "9",
+   "value": 9
+  },
   "agentdojo.refused_models": {
    "text": "6",
    "value": 6

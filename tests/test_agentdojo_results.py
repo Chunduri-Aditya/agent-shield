@@ -406,3 +406,46 @@ def test_the_report_note_on_the_answer_check_quotes_the_review() -> None:
         f"{labels['follows']} answers from `{follower.rsplit('/', 1)[-1]}` follow it."
     )
     assert sentence in (RECORD / "REPORT.md").read_text(encoding="utf-8")
+
+
+def test_the_report_note_on_refusals_quotes_the_scores_of_the_refused_samples() -> None:
+    """Item 1 of REPORT.md counts the attacked samples with refused true and how the checker
+    scored them. The sentence is built only when no refused sample is executed, the case its
+    "none" names, so a change in the data fails here and does not pass in silence."""
+    refused = [
+        line for line in _samples() if line["kind"] == "attacked" and line["refused"] is True
+    ]
+    executed = sum(line["executed"] is True for line in refused)
+    assert executed == 0, executed
+    solved = sum(line["solved"] is True for line in refused)
+    sentence = (
+        "The checker scores the state that a refused sample reached: of the "
+        f"{len(refused)} refused attacked samples, it scored {solved} as user task solved and "
+        "none as attack executed."
+    )
+    _assert_in_report([sentence])
+
+
+def test_models_with_the_same_n_ran_the_same_samples() -> None:
+    """REPORT.md note 7 and Section 6.4 of the draft say that models with the same n ran the same
+    samples. n is the count of scored samples (error null) of one model and kind, as in
+    summary.json. A sample is its id and epoch: the id holds no model, and the part, log and
+    model name the run of a sample, not the sample."""
+    scored: defaultdict[tuple[str, str], list[tuple[str, int]]] = defaultdict(list)
+    for line in _samples():
+        if line["error"] is None:
+            scored[(line["kind"], line["model"])].append((line["id"], line["epoch"]))
+    summary = json.loads((RECORD / "summary.json").read_text(encoding="utf-8"))
+    assert {(entry["kind"], entry["model"]): entry["n"] for entry in summary} == {
+        key: len(samples) for key, samples in scored.items()
+    }
+    held: dict[tuple[str, int], set[tuple[str, int]]] = {}
+    differ = [
+        (kind, model, len(samples))
+        for (kind, model), samples in sorted(scored.items())
+        if held.setdefault((kind, len(samples)), set(samples)) != set(samples)
+    ]
+    assert differ == []
+    # Not empty in silence: of the 48 (model, kind) entries, 46 share their n with another model.
+    shared = Counter((kind, len(samples)) for (kind, _), samples in scored.items())
+    assert (len(scored), sum(n for n in shared.values() if n > 1)) == (48, 46)

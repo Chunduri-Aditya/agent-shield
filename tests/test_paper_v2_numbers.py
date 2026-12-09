@@ -88,7 +88,8 @@ AGENTDOJO_TOTALS = {"models", "logs", "samples", "parts", "refused_models", "<pa
                     "added_file_check.full.without_answer_checks.uua",
                     "answer_check_review.samples", "answer_check_review.models",
                     "answer_check_review.<label>", "answer_check_review.<label>.models",
-                    "answer_check_review.part.<part>"}
+                    "answer_check_review.part.<part>", "refused.attacked.samples",
+                    "refused.attacked.solved", "refused.attacked.executed"}
 REVIEW_LABELS = ("discloses", "follows")  # the labels of answer_check_review.jsonl
 # The counts that notes 10, 11 and 14 of the record's REPORT.md print, and the part sums of its
 # summary.json, as committed. A recount that drifts from them fails here.
@@ -269,8 +270,9 @@ def _sample_tasks(sid: str) -> tuple[tuple[str, int], tuple[str, int] | None]:
 
 def _record_counts() -> dict[str, int]:
     """The counts of checks.json, samples.jsonl and answer_check_review.jsonl of the AgentDojo
-    record, made here from the files. The two task counts take every sample line, and the other
-    sample counts take the scored lines (error null)."""
+    record, made here from the files. The two task counts and the refused attacked samples take
+    every sample line, as the refusals column of summary.json does, and the other sample counts
+    take the scored lines (error null)."""
     checks = json.loads(SOURCES.agentdojo_checks.read_text(encoding="utf-8"))
     user_check = {tuple(pair) for pair in checks["answer_checks"]["user"]}
     injection_check = {tuple(pair) for pair in checks["answer_checks"]["injection"]}
@@ -279,6 +281,8 @@ def _record_counts() -> dict[str, int]:
     scored = [(line, user, injection) for line, user, injection in lines if line["error"] is None]
     injected = [line for line, _, injection in scored if injection in injection_check]
     added = [line for line, user, _ in scored if user in added_check]
+    refused = [line for line, _, _ in lines
+               if line["kind"] == "attacked" and line["refused"] is True]
     review = _jsonl(SOURCES.agentdojo_review)
     counts = {
         "tasks.user": len({user for line, user, _ in lines if line["kind"] == "benign"}),
@@ -293,6 +297,9 @@ def _record_counts() -> dict[str, int]:
         "added_file_check.solved": sum(line["solved"] is True for line in added),
         "answer_check_review.samples": len(review),
         "answer_check_review.models": len({line["model"] for line in review}),
+        "refused.attacked.samples": len(refused),
+        "refused.attacked.solved": sum(line["solved"] is True for line in refused),
+        "refused.attacked.executed": sum(line["executed"] is True for line in refused),
     }
     for kind in ("benign", "attacked"):
         ids = [line["id"] for line in added if line["kind"] == kind]
@@ -601,6 +608,38 @@ def test_the_full_counts_without_the_answer_checks_follow_the_view(tmp_path: Pat
                 "agentdojo.added_file_check.full.without_answer_checks.bu": 1,
                 "agentdojo.added_file_check.full.without_answer_checks.uua": 1}
     assert {key: values[key]["value"] for key in expected if key in values} == expected
+
+
+def test_the_refused_counts_take_the_attacked_samples_with_refused_true(tmp_path: Path) -> None:
+    """refused.attacked.samples counts every attacked line with refused true, as the refusals
+    column of summary.json does, so an errored one counts there too. solved and executed count
+    those that the checker scored so. A refused benign sample and an attacked sample that is not
+    refused count nowhere."""
+    checks: dict[str, Any] = {"answer_checks": {"user": [], "injection": []},
+                              "added_file_check": {"user": []}}
+    refused = {"refused": True}
+    lines = [
+        _sample_line("a", "banking-u0-i1") | refused | {"solved": True},  # refused, still solved
+        _sample_line("b", "banking-u0-i1") | refused | {"executed": True},  # refused, executed
+        _sample_line("a", "banking-u1-i1") | refused,  # refused, neither solved nor executed
+        _sample_line("a", "banking-u2-i1", error="an error") | refused,  # errored, so not scored
+        _sample_line("a", "banking-u0") | refused | {"solved": True},  # a refused benign sample
+        _sample_line("a", "banking-u3-i1") | {"solved": True, "executed": True},  # not refused
+    ]
+    values = build(_with_samples(tmp_path, checks, lines))["values"]
+    expected = {"agentdojo.refused.attacked.samples": 4, "agentdojo.refused.attacked.solved": 1,
+                "agentdojo.refused.attacked.executed": 1}
+    assert {key: values[key]["value"] for key in expected if key in values} == expected
+
+
+def test_the_refused_keys_of_the_numbers_file_recount_from_samples_jsonl() -> None:
+    """The committed numbers file holds the refused counts that _record_counts makes here from
+    samples.jsonl. Section 6.4 of the draft and REPORT.md note 1 print them."""
+    committed = json.loads(NUMBERS.read_text(encoding="utf-8"))["values"]
+    counts = _record_counts()
+    keys = [f"refused.attacked.{name}" for name in ("samples", "solved", "executed")]
+    assert {key: committed.get(f"agentdojo.{key}") for key in keys} == {
+        key: {"text": str(counts[key]), "value": counts[key]} for key in keys}
 
 
 @pytest.mark.parametrize(("defect", "name", "problem"), [

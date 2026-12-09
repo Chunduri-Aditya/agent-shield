@@ -150,6 +150,10 @@ Keys
   agentdojo.added_file_check.full.without_answer_checks.bu | uua
       those ids whose user task is on the added_file_check list: how many samples of the full
       set without the answer checks run the check (REPORT.md note 14)
+  agentdojo.refused.attacked.samples | solved | executed
+      the attacked samples with refused true over every line, as the refusals column of
+      summary.json counts them, and those of them that the checker scored as solved and as
+      executed (REPORT.md note 1). An errored sample counts in samples only.
   agentdojo.answer_check_review.samples | models, .<label> | <label>.models, .part.<part>
       results/agentdojo/2026-12-06/answer_check_review.jsonl: its lines and their models, the
       lines and the models of each label of REVIEW_LABELS, and the lines of each part that has
@@ -729,13 +733,14 @@ def agentdojo_sample_values(text: str, path: Path,
                             checks: Mapping[str, set[Task]]) -> tuple[Values, set[SampleKey]]:
     """agentdojo.tasks.user | injection over every line of the samples.jsonl of the AgentDojo
     record, then the answer_checks.injection, added_file_check and full.without_answer_checks
-    counts over its scored lines. checks holds the tasks of each list of CHECK_LISTS. Also gives
-    the part, log, model, id and epoch of each scored attacked sample on an injection answer
-    check that the checker scored as executed."""
+    counts over its scored lines, and the refused.attacked counts. checks holds the tasks of each
+    list of CHECK_LISTS. Also gives the part, log, model, id and epoch of each scored attacked
+    sample on an injection answer check that the checker scored as executed."""
     tasks: dict[str, set[Task]] = {"user": set(), "injection": set()}
     executed: list[SampleKey] = []
     added: dict[str, list[int | str]] = {"benign": [], "attacked": []}  # the ids, by kind
     kept: dict[str, set[int | str]] = {"benign": set(), "attacked": set()}  # the view ids, by kind
+    refused: Counter[str] = Counter()  # the refused attacked samples, then those solved, executed
     on_injection = solved = 0
     for at, raw in enumerate(text.splitlines(), 1):
         row = parse_json(raw, path)
@@ -756,6 +761,11 @@ def agentdojo_sample_values(text: str, path: Path,
             tasks["user"].add(user)
         else:
             tasks["injection"].add(injection)
+        if line.kind == "attacked" and line.refused is True:
+            refused["samples"] += 1
+            if not isinstance(line.outcome, str):  # scored, so the checker gave it a state
+                refused["solved"] += line.outcome.solved is True
+                refused["executed"] += line.outcome.executed is True
         if isinstance(line.outcome, str):  # an errored sample, which no rate counts
             continue
         of_check = {"user": user, "injection": injection}
@@ -783,6 +793,8 @@ def agentdojo_sample_values(text: str, path: Path,
         view = f"full.{VIEW}.{FULL_VIEW[kind]}"
         values[f"agentdojo.{view}"] = whole(len(kept[kind]))
         values[f"agentdojo.added_file_check.{view}"] = whole(len(kept[kind] & set(ids)))
+    values |= {f"agentdojo.refused.attacked.{name}": whole(refused[name])
+               for name in ("samples", "solved", "executed")}
     return values, set(executed)
 
 
