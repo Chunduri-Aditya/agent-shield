@@ -23,6 +23,7 @@ DRAFT = REPO / PAPER
 ID = r"(?:\d{4}\.\d{5}|web-[a-z0-9-]+)"
 ALLOWED = {
     "geometry",
+    "fontenc",
     "mathptmx",
     "microtype",
     "booktabs",
@@ -38,6 +39,7 @@ LINE = 6.5 * 72.27  # \linewidth in TeX points: letter paper with 1 inch margins
 SLACK = 2.0  # pt that each column keeps beyond its widest unbreakable piece
 SPEC = re.compile(r"dimexpr (\d+)\.(\d{3})\\linewidth-(\d+)\.(\d{3})\\tabcolsep\\relax")
 HEX_RUN = re.compile(r"[0-9a-fA-F]{16,}")
+STRETCH = "\\renewcommand{\\arraystretch}{1.15}"
 OPTIONAL_ARGUMENT = re.compile(
     r"(\\\\|\\item|\\toprule|\\midrule|\\bottomrule|\\endhead|\\endfirsthead)\s*\["
 )
@@ -235,15 +237,23 @@ def test_code_that_latex_would_change_stops_the_build(span: str) -> None:
         _render(f"A {span} here.")
 
 
-def test_a_fenced_block_becomes_typewriter_lines() -> None:
-    assert _latex("```bash\nuv run x --a\nmake test\n```") == (
+def test_a_fenced_line_is_a_hanging_paragraph_that_breaks_only_at_a_space() -> None:
+    digest = "0123456789abcdef" * 2
+    assert _latex(f"```bash\nuv run x --log-dir /tmp/a_b.c {digest}\nmake test\n```") == (
         "\\begin{flushleft}\\small\n"
-        "\\texttt{uv run x -{}\\allowbreak{}-{}\\allowbreak{}a}\\\\\n"
-        "\\texttt{make test}\n"
+        "\\hangindent=2em\\hangafter=1 "
+        f"\\texttt{{uv run x -{{}}-{{}}log-{{}}dir /tmp/a{{\\char95}}b.c {digest}}}\\par\n"
+        "\\hangindent=2em\\hangafter=1 \\texttt{make test}\\par\n"
         "\\end{flushleft}"
     )
     with pytest.raises(ValueError, match=r"^t\.md:15: code that starts with a space"):
         _render("```bash\nmake test\n  indented\n```")
+
+
+def test_a_fenced_token_over_80_characters_stops_the_build_with_its_line() -> None:
+    assert "\\texttt{cat " + "a" * 80 + "}" in _latex("```\ncat " + "a" * 80 + "\n```")
+    with pytest.raises(ValueError, match=r"^t\.md:15: a fenced token over 80 characters"):
+        _render("```bash\nmake test\ncat " + "a" * 81 + "\n```")
 
 
 # 4. Markers.
@@ -382,20 +392,20 @@ def _table(columns: int) -> str:
 @pytest.mark.parametrize(
     ("columns", "size"),
     [
-        (3, "{\\small\n"),
-        (5, "{\\small\n"),
-        (6, "{\\footnotesize\\setlength{\\tabcolsep}{4pt}\n"),
-        (7, "{\\footnotesize\\setlength{\\tabcolsep}{4pt}\n"),
-        (8, "{\\footnotesize\\setlength{\\tabcolsep}{4pt}\n"),
-        (9, "{\\scriptsize\\setlength{\\tabcolsep}{3pt}\n"),
-        (11, "{\\scriptsize\\setlength{\\tabcolsep}{3pt}\n"),
+        (3, "{\\small"),
+        (5, "{\\small"),
+        (6, "{\\footnotesize\\setlength{\\tabcolsep}{4pt}"),
+        (7, "{\\footnotesize\\setlength{\\tabcolsep}{4pt}"),
+        (8, "{\\footnotesize\\setlength{\\tabcolsep}{4pt}"),
+        (9, "{\\scriptsize\\setlength{\\tabcolsep}{3pt}"),
+        (11, "{\\scriptsize\\setlength{\\tabcolsep}{3pt}"),
     ],
 )
 def test_a_table_takes_the_full_width_and_a_font_by_its_column_count(
     columns: int, size: str
 ) -> None:
     latex = _latex(_table(columns))
-    assert latex.startswith(size)
+    assert latex.startswith(size + STRETCH + "\n\\begin{longtable}")
     spec = _spec(latex)
     assert len(spec) == columns
     assert sum(f for f, _ in spec) == 1000  # the F values sum to 1.000
@@ -615,12 +625,34 @@ def test_the_preamble_loads_only_allowed_packages_and_holds_the_fixes(built: tex
         "\\usepackage[hyphens]{url}",
         "\\setlength{\\LTcapwidth}{\\textwidth}",
         "\\captionsetup{font=small,justification=raggedright,singlelinecheck=false}",
-        "\\setlength{\\emergencystretch}{2em}",
         "\\date{}",
     ):
         assert line in preamble.splitlines()
     for banned in ("fancyhdr", "fontspec", "inputenc", "\\pagestyle"):
         assert banned not in text
+
+
+def test_fontenc_ot1_comes_directly_before_mathptmx(built: tex.Tex) -> None:
+    """XeTeX starts in TU, where mathptmx has no Times: the body would fall back to Latin
+    Modern and every bold and italic to regular."""
+    lines = built.text.split("\\begin{document}", 1)[0].splitlines()
+    assert lines.index("\\usepackage[OT1]{fontenc}") + 1 == lines.index("\\usepackage{mathptmx}")
+    assert sum("fontenc" in line for line in lines) == 1
+
+
+def test_a_line_with_a_long_word_may_stretch_to_break_inside_the_margin(built: tex.Tex) -> None:
+    lines = built.text.split("\\begin{document}", 1)[0].splitlines()
+    assert "\\tolerance=2000" in lines
+    assert [line for line in lines if "emergencystretch" in line] == [
+        "\\setlength{\\emergencystretch}{3em}"
+    ]
+
+
+def test_each_table_of_the_draft_stretches_its_rows_inside_its_group(built: tex.Tex) -> None:
+    opening = re.findall(r"^(\{[^\n]*)\n\\begin\{longtable\}", built.text, re.M)
+    assert len(opening) == built.tables
+    assert all(line.endswith(STRETCH) for line in opening)
+    assert built.text.count(STRETCH) == built.tables
 
 
 # 11. The command writes the build, or writes nothing and exits 1.
