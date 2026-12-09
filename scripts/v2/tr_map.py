@@ -89,14 +89,19 @@ def sample(codes_path: Path, sheet_path: Path, library: Path, measures_path: Pat
         print(f"tr_map.py: no literature library at {library}", file=sys.stderr)
         return 1
     if sheet_path.exists():
-        with sheet_path.open(newline="", encoding="utf-8-sig") as fh:
-            reader = csv.reader(fh)
-            header = next(reader, [])
-            if any(name not in GIVEN and (cell or "").strip()
-                   for row in reader for name, cell in zip_longest(header, row)):
-                print(f"tr_map.py: {sheet_path} has a filled cell outside {', '.join(GIVEN)},"
-                      " refusing to overwrite", file=sys.stderr)
-                return 1
+        try:
+            with sheet_path.open(newline="", encoding="utf-8-sig") as fh:
+                reader = csv.reader(fh)
+                header = next(reader, [])
+                if any(name not in GIVEN and (cell or "").strip()
+                       for row in reader for name, cell in zip_longest(header, row)):
+                    print(f"tr_map.py: {sheet_path} has a filled cell outside {', '.join(GIVEN)},"
+                          " refusing to overwrite", file=sys.stderr)
+                    return 1
+        except (OSError, UnicodeDecodeError, csv.Error) as error:  # the sheet may hold codes
+            print(f"tr_map.py: cannot read {sheet_path}: {error}, refusing to overwrite",
+                  file=sys.stderr)
+            return 1
     if not measures_path.is_file():
         print(f"tr_map.py: no measures file at {measures_path}, refusing to write a sheet",
               file=sys.stderr)
@@ -107,7 +112,14 @@ def sample(codes_path: Path, sheet_path: Path, library: Path, measures_path: Pat
     except (OSError, ValueError) as error:
         print(f"tr_map.py: cannot draw the sample from {codes_path}: {error}", file=sys.stderr)
         return 1
-    measures = json.loads(measures_path.read_text(encoding="utf-8"))
+    try:
+        measures = json.loads(measures_path.read_text(encoding="utf-8"))
+        if not isinstance(measures, dict):
+            raise ValueError("not a JSON object")
+    except (OSError, ValueError) as error:
+        print(f"tr_map.py: cannot read {measures_path}: {error}, refusing to write a sheet",
+              file=sys.stderr)
+        return 1
     missing = [pid for pid in drawn if pid not in measures]
     if missing:
         print(f"tr_map.py: {measures_path} lacks the drawn ids {missing}, refusing to write"
@@ -135,10 +147,14 @@ def sample(codes_path: Path, sheet_path: Path, library: Path, measures_path: Pat
         print(f"tr_map.py: no non empty text for {', '.join(blank)}, refusing to write a sheet",
               file=sys.stderr)
         return 1
-    with sheet_path.open("w", newline="", encoding="utf-8") as fh:
-        writer = csv.DictWriter(fh, fieldnames=COLUMNS)
-        writer.writeheader()
-        writer.writerows(rows)
+    try:
+        with sheet_path.open("w", newline="", encoding="utf-8") as fh:
+            writer = csv.DictWriter(fh, fieldnames=COLUMNS)
+            writer.writeheader()
+            writer.writerows(rows)
+    except OSError as error:
+        print(f"tr_map.py: cannot write {sheet_path}: {error}", file=sys.stderr)
+        return 1
     print(f"sampled {len(rows)} of {len(codes) - 1} | seed {SEED} | wrote {sheet_path}")
     return 0
 
@@ -180,7 +196,8 @@ def sheet_codes(path: Path, drawn: list[str]) -> tuple[dict[str, list[str]], lis
     lacking = [name for name in ("id", *(f"{part}_code" for part in PARTS)) if name not in header]
     if lacking:  # a sheet separated by ";" reads as one column
         return {}, [f"the sheet header lacks the columns {', '.join(lacking)}"]
-    repeated = [name for name, count in Counter(header).items() if count > 1]
+    # An empty name is a column that a spreadsheet export adds, and kappa never reads it.
+    repeated = [name for name, count in Counter(header).items() if name and count > 1]
     if repeated:  # the dict of a row would keep the last column of a name
         return {}, [f"the sheet header repeats the columns {', '.join(map(repr, repeated))}"]
     sheet: dict[str, dict[str, str]] = {}

@@ -588,6 +588,15 @@ def test_main_makes_a_log_dir_that_does_not_exist_yet(
     assert "acceptance: 6 of 6 checks pass" in capsys.readouterr().out
 
 
+def test_main_takes_a_log_dir_relative_to_the_working_folder(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    assert main(["--json", "--log-dir", "logs"]) == 0
+    assert json.loads(capsys.readouterr().out)["events"] == f"logs/{EVENT_LOG}"
+    assert (tmp_path / "logs" / EVENT_LOG).is_file()
+
+
 def test_main_refuses_a_log_dir_that_already_holds_an_event_log(tmp_path: Path) -> None:
     (tmp_path / "security_events.jsonl").write_text("")
     with pytest.raises(SystemExit) as stop:
