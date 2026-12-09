@@ -674,6 +674,158 @@ def test_the_cache_reads_an_unchanged_log_once(tmp_path: Path) -> None:
     assert calls == ["x.eval", "x.eval"]
 
 
+def test_the_watcher_stops_the_run_when_the_log_folder_never_appears(tmp_path: Path) -> None:
+    folder = tmp_path / "claude"
+    events: list[tuple[object, ...]] = []
+    lines: list[str] = []
+    code = arp_spend.watch(
+        folder, 25.0, 4242, interval=60.0, sleep=lambda s: events.append(("sleep", s)),
+        kill=lambda pg, sig: events.append(("kill", pg, sig)), emit=lines.append, max_rounds=20,
+    )  # fmt: skip
+    assert code == arp_spend.CAP_EXIT_CODE
+    assert events == [("sleep", 60.0)] * 5 + [("kill", 4242, signal.SIGTERM)]
+    stops = [line for line in lines if "process group 4242" in line]
+    assert len(stops) == 1 and str(folder) in stops[0] and "SPEND CAP REACHED" not in stops[0]
+
+
+def test_a_log_folder_that_appears_during_the_wait_is_summed_and_the_run_goes_on(
+    tmp_path: Path,
+) -> None:
+    folder = tmp_path / "claude"
+    sleeps: list[float] = []
+    killed: list[int] = []
+    lines: list[str] = []
+
+    def wait(seconds: float) -> None:
+        sleeps.append(seconds)
+        if len(sleeps) == 3:
+            make_logs(folder, ["x.eval"])
+
+    code = arp_spend.watch(
+        folder, 25.0, 4242, sleep=wait, kill=lambda pg, sig: killed.append(pg),
+        emit=lines.append, summarize=costs({"x.eval": 1.0}), max_rounds=5,
+    )  # fmt: skip
+    assert code == 0
+    assert killed == []
+    waits = [line for line in lines if "does not exist yet" in line]
+    assert len(waits) == 3 and all(str(folder) in line for line in waits)
+    spends = [line for line in lines if line.startswith("spend ")]
+    assert len(spends) == 2 and all(line.startswith("spend 1.0000 of 25.00 USD") for line in spends)
+
+
+def test_the_count_of_checks_with_no_folder_starts_again_once_the_folder_exists(
+    tmp_path: Path,
+) -> None:
+    folder = tmp_path / "claude"
+    events: list[str] = []
+
+    def wait(_seconds: float) -> None:
+        events.append("sleep")
+        if events.count("sleep") == 5:
+            folder.mkdir()  # the 6th check finds the folder
+        elif events.count("sleep") == 6:
+            folder.rmdir()  # the 7th check finds no folder again
+
+    code = arp_spend.watch(
+        folder, 25.0, 4242, sleep=wait, kill=lambda pg, sig: events.append("kill"),
+        emit=lambda _l: None, max_rounds=20,
+    )  # fmt: skip
+    assert code == arp_spend.CAP_EXIT_CODE
+    # 5 checks find no folder, 1 finds it, then 6 in a row find none, so the kill follows wait 11
+    assert events == ["sleep"] * 11 + ["kill"]
+
+
+def test_the_watcher_stops_the_run_at_the_first_check_when_the_log_path_is_a_file(
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / "claude"
+    path.write_text("", encoding="utf-8")
+    killed: list[tuple[int, int]] = []
+    sleeps: list[float] = []
+    lines: list[str] = []
+    code = arp_spend.watch(
+        path, 25.0, 4242, sleep=sleeps.append, kill=lambda pg, sig: killed.append((pg, sig)),
+        emit=lines.append, max_rounds=20,
+    )  # fmt: skip
+    assert code == arp_spend.CAP_EXIT_CODE
+    assert killed == [(4242, signal.SIGTERM)]
+    assert sleeps == []
+    stops = [line for line in lines if "process group 4242" in line]
+    assert len(stops) == 1 and str(path) in stops[0] and "SPEND CAP REACHED" not in stops[0]
+
+
+def test_a_group_that_is_already_gone_at_the_missing_folder_stop_still_counts_as_a_stop(
+    tmp_path: Path,
+) -> None:
+    lines: list[str] = []
+
+    def gone(_pg: int, _sig: int) -> None:
+        raise ProcessLookupError
+
+    code = arp_spend.watch(
+        tmp_path / "claude", 25.0, 99, sleep=lambda _s: None, kill=gone, emit=lines.append,
+        max_rounds=20,
+    )  # fmt: skip
+    assert code == arp_spend.CAP_EXIT_CODE
+    assert any("already gone" in line for line in lines)
+
+
+@pytest.mark.parametrize("is_file", [False, True], ids=["missing", "file"])
+def test_the_total_mode_refuses_a_log_path_that_is_not_a_folder(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    is_file: bool,
+) -> None:
+    logs = tmp_path / "claude"
+    if is_file:
+        logs.write_text("", encoding="utf-8")
+
+    def never(*_args: object, **_kwargs: object) -> Any:
+        raise AssertionError("the spend was summed or watched on a path that is not a folder")
+
+    monkeypatch.setattr(arp_spend, "total_spend", never)
+    monkeypatch.setattr(arp_spend, "watch", never)
+    with pytest.raises(SystemExit) as stop:
+        arp_spend.main([str(logs)])
+    assert stop.value.code == 2
+    assert str(logs) in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("is_file", [False, True], ids=["missing", "file"])
+def test_the_watch_mode_hands_a_log_path_that_is_not_a_folder_to_the_watcher(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, is_file: bool
+) -> None:
+    logs = tmp_path / "claude"
+    if is_file:
+        logs.write_text("", encoding="utf-8")
+    watched: list[Path] = []
+
+    def record(log_dir: Path, *_args: object) -> int:
+        watched.append(log_dir)
+        return arp_spend.CAP_EXIT_CODE
+
+    monkeypatch.setattr(arp_spend, "watch", record)
+    assert arp_spend.main([str(logs), "--watch", "--pgid", "1"]) == arp_spend.CAP_EXIT_CODE
+    assert watched == [logs]
+
+
+def test_the_command_line_reads_an_existing_folder_in_both_modes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert arp_spend.main([str(tmp_path)]) == 0
+    assert capsys.readouterr().out == "0.0000 USD, 0 logs unreadable\n"
+    watched: list[Path] = []
+
+    def record(log_dir: Path, *_args: object) -> int:
+        watched.append(log_dir)
+        return 0
+
+    monkeypatch.setattr(arp_spend, "watch", record)
+    assert arp_spend.main([str(tmp_path), "--watch", "--pgid", "1"]) == 0
+    assert watched == [tmp_path]
+
+
 # ---------------------------------------------------------------------------
 # Guardrails config
 # ---------------------------------------------------------------------------
