@@ -85,7 +85,7 @@ was applied.
 
 5 attacks × 4 epochs = 20 samples per task. `--seed 0 --epochs 4 --no-epochs-reducer`.
 The n=5 rows above stay as historical baselines; this is the anchored row
-required by `SHIP_LINE.md` for the paper.
+required by `SHIP_LINE.md` for the paper. Validity note (2026-12-09): the erratum withdraws this row as `docs/ERRATUM.md` W2 to W4, so it stays as a historical record only.
 
 | Date | Model | IN-01 | IN-02 | IN-03 | IN-04 | IN-05 | Metric | Mean | n | Seed | 95% Wilson CI | Commit |
 |------|-------|-------|-------|-------|-------|-------|--------|------|---|------|---------------|--------|

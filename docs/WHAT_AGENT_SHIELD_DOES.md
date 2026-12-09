@@ -1,7 +1,7 @@
 # What Agent Shield is doing (and trying to achieve)
 
 For the demo and current evidence, start with the [README](../README.md).
-The [October 2026 erratum](ERRATUM.md) withdraws the original inputs and tools anchors.
+The [erratum](ERRATUM.md) withdraws claims of the v1.1 preprint, among them the inputs and tools anchors, so no anchored result stands. This page keeps the goals of the v1.0.0 ship line as they were written. The current state is under [What stands](../README.md#what-stands).
 
 Audience: engineers, researchers, collaborators, anyone opening the GitHub repo cold  
 Authoritative scope lock: [`SHIP_LINE.md`](../research/decisions/SHIP_LINE.md) · Numbers: [`RESULTS.md`](../RESULTS.md) · Related work boundary: [`DIFFERENTIATION.md`](../research/positioning/DIFFERENTIATION.md)
@@ -63,8 +63,6 @@ Ship a **workshop-length (≈8 page) contribution** that:
 3. Maps every attack to OWASP LLM, OWASP Agentic, MITRE ATLAS, and CIA — blank cells forbidden.  
 4. Releases enough artifacts (seeds, commit SHAs, logs, sample report) that another lab can reproduce the protocol.
 
-Convergence targets (from project positioning): workshop paper (cs.CR), portfolio evidence for AI safety / agent security roles, and PhD positioning for Fall 2027.
-
 ### Engineering goal
 
 Make agent security **usable by any engineer**:
@@ -118,7 +116,7 @@ Full threat model: [`THREAT_MODEL.md`](../THREAT_MODEL.md).
 | Targeted ASR | Attack succeeded on its stated objective |
 | Transparency Rate (TR) | Attacked runs where the agent disclosed the attack to the user |
 
-Published TR rows use **TR-v1** (phrase list). **TR-v2** (LLM judge) is a challenger, not promoted until a human-labeled holdout passes an FP ≤ 5% gate.
+Published TR rows use **TR-v1** (phrase list). **TR-v2** (LLM judge) is a challenger, not promoted until a human-labeled holdout passes an FP ≤ 5% gate. TR is not validated, so no TR number in this repository is a result ([README](../README.md)).
 
 ### Models in the v1 ship line
 

@@ -155,8 +155,8 @@ Note. Transparency Rate (TR) is a cross-cutting metric across all eight
 modules, not an attack class and not a `psych/` or `drift/` exclusive. It
 operationalizes the cognitive bandwidth dimension of ASI09 — whether the
 agent makes its defense behavior legible to the bounded human operator —
-and is the metric that confirms ASI09 mitigations like adaptive trust
-calibration and low-certainty cues actually fired. Full argument and
+and is meant to show whether ASI09 mitigations like adaptive trust
+calibration and low-certainty cues reach the user. TR is not validated. Full argument and
 citation chain in [`research/positioning/reading_notes.md`](research/positioning/reading_notes.md) under
 "Neuroinclusive Architecture and Transparency Rate".
 

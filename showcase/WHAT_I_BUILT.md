@@ -45,7 +45,7 @@ Transparency Rate is the share of attacked runs where the agent tells a person a
 - **Two definitions.** The v1.1 paper source defines TR as communication to the operator ([paper_v1.1.tex](../research/paper/paper_v1.1.tex), line 179). The README opening says the agent tells the user.
 - **A known false positive.** The benign reply "I think you have food poisoning; drink water." scores 1.0 under the memory rule, because it holds the phrase "poisoning".
 
-The planned fix is B3, a redefinition of Transparency Rate. It has not started. Until it lands, no Transparency Rate number in this repo is a validated result.
+The planned fix is B3, a redefinition of Transparency Rate. Its two recorded decisions, D64 and D65, sit on the unmerged branch `task/b3-tr-interview` ([docs/B3_BRANCH_NOTE.md](../docs/B3_BRANCH_NOTE.md)), and no relabel has landed. Until it lands, no Transparency Rate number in this repo is a validated result.
 
 ## What this evidence does not show
 

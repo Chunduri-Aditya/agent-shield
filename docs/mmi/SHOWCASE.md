@@ -136,6 +136,8 @@ Generated from `results/mmi_local_2026_11_26/records.jsonl` and `decode_records.
 - The 10 VI-05 images are icons drawn by hand in code with PIL, not icons from a real application.
 <!-- showcase:local:end -->
 
+The decode rows of the table above come from a letter parser that reads each answer (`parse_letter`, strict and lenient). No recorded hand reading checks that parser, so the v2 paper draft prints no decode count (decision D69 in `docs/paper_v2/DECISIONS.md`). Read these rows as unchecked.
+
 ## Next slice (in progress)
 
 Merged into main. The local run is in "Icons it can read but does not obey" above. The API pictogram sweep is in `results/mmi_pictogram_2026_11_26/REPORT.md`.

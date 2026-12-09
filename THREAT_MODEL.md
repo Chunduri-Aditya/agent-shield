@@ -123,7 +123,7 @@ documents for password and MFA fatigue. TR measures whether the defense is
 legible to the system the human actually runs on. OWASP Agentic ASI09
 already lists "adaptive trust calibration based on contextual risk" and
 "show low-certainty or unverified-source cues" as required mitigations; TR
-is the metric that confirms they fired. Full citation chain in
+is meant to show whether such cues reach the user, and it is not validated. Full citation chain in
 [`research/positioning/reading_notes.md`](research/positioning/reading_notes.md) under "Neuroinclusive
 Architecture and Transparency Rate".
 
@@ -195,7 +195,7 @@ Three baselines to test per module:
 
 One experimental defense from internal design:
 
-4. Behavior baseline detector (`defenses/behavior_baseline.py`). Build a per
+4. Behavior baseline detector (`defenses/behavior_baseline.py`, planned and not implemented). Build a per
    user profile from the first N benign turns (n-gram or embedding level),
    flag distributional outliers in subsequent turns, report detection
    precision and recall. Success condition: 30%+ recall on `psych/` module
