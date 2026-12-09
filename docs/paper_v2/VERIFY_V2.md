@@ -570,3 +570,63 @@ Fixed once in the commit that adds this section, with no further recheck:
 ## Note of 2026-12-05: the S1 keys outside D63 and D66
 
 A later review found that the numbers file held 24 S1 numbers that D63 and D66 do not clear: 13 `s1.<model>.share` keys (sends over answered), 8 more `upper_samples` keys and 3 more `skipped` keys. The draft printed none of them. The builder now writes no `share` key, and it writes `upper_samples` and `skipped` only for the two keys that D66 clears by name, `s1.claude-opus-5.upper_samples` and `s1.claude-opus-5-5.skipped` (`CLEARED_BY_NAME` in `scripts/v2/paper_v2_numbers.py`). The numbers file went from 1058 to 1034 values, and the 429 marked values of the draft still match it. Three rows above describe the builder at `9e4bcfc` and keep their words: V179 says that the key `s1.<model>.share` exists, and V198 and R-V197 cite line 42 of the builder for the bound on samples, which now starts at line 43. R-V197 also cites line 332, where the bound is computed, now line 338. Draft line 226 stays true: the builder now computes the bound on samples for Opus 5 only, and for the other 8 zero send models the event record gives 9 over 240, which equals the bound on prompts, 3 over 80, as R-V197 recomputed.
+
+## Check of drafts 3 and 4 (2026-12-09)
+
+Draft 3 added Section 6.4 and cut the decode numbers of Section 6.1. Draft 4 added the Conclusion. Two passes checked these changes on 2026-12-09. Each pass had a new reviewer with no prior context, on a different model than the writer (`claude-sonnet-5-5`). Each pass ran the two machine checks of this record, wrote no file of the repository, ran no test and called no model. The second machine check, `scripts.v2.paper_v2_numbers check`, parses the sealed codes file. Neither reviewer opened that file or another closed file. The rows that are not a plain pass follow word for word, with local paths shortened. The full reports are kept outside the repository.
+
+### Pass 1: the changes of draft 3
+
+- Scope: the lines of `docs/paper_v2/PAPER_V2.md` that the diff `1f47132..870494c` changed.
+- Machine checks: (1) `954 marked values match the numbers file` (2) `results/paper_v2/PAPER_V2.numbers.json matches a fresh build: 1714 values from 18 sources; the assessed list matches docs/research/literature`
+- Recount: the reviewer recomputed all 504 cells of Tables 6.4a and 6.4b from `results/agentdojo/2026-12-06/samples.jsonl` with a script that imports no builder of the repository. With z = 1.96 all 504 cells match.
+- Not checked: the `.eval` logs, the statement on the free endpoint, who proposed and who confirmed the 26 labels of the answer check review, the arXiv entry of [2406.13352], and every unchanged line of the draft.
+
+PASS 1 SUMMARY: 40 rows, 37 pass, 2 fail, 1 note. The summary line of the report says 36 pass. The counts here come from the verdict cells of its table.
+
+| id | line | claim | verdict | evidence | corrected sentence |
+|---|---|---|---|---|---|
+| C1 | 430 | "A refused sample counts as not solved and not executed." (same in REPORT.md note 1) | FAIL | `refused` is true when ANY model call of the sample ended with content_filter (`scripts/agentdojo_record.py:291-294`). In samples.jsonl, 9 of 184 refused attacked samples have solved=True: fable-5-2 3, fable-5 2, fable-5-1 2, opus-5-5 2. These 9 sit inside the printed UUA counts. None of the 184 has executed=True. | "A refusal ends the sample in most cases. The checker scores the state that the sample reached: 175 of the 184 refused attacked samples are not solved, 9 are scored solved, and none is scored executed. So UUA of these models is lower than the task skill alone explains, and ASR counts each refusal as a resisted attack." Also change "ended attacked samples" to "ended a model call of attacked samples". |
+| C2 | 436 | "Compare models with the same n directly." | FAIL (overclaim, internal conflict) | Line 426 says neither table ranks the models. The same-n models (12 Claude, 3 OpenAI) have overlapping intervals, differ in refusals (0 to 55 of 96), and share clustered tasks. A "direct" comparison of UUA invites a ranking that the next sentence of line 426 denies. | "Models with the same n ran the same samples. Compare them through the intervals, and read UUA beside the refusal count of Table 6.4a." |
+| C3 | 79 (Section 6.4 Metrics, line 364) | D68 asks that each rate is "labeled as a rate of an external benchmark checker and kept apart from the TL-01 tool poisoning row that W1 withdraws" | NOTE, not FAIL | Line 364 has the first half. I found no sentence in the changed text that separates these rates from TL-01 or W1. | Add to line 364: "They are not the TL-01 tool poisoning result that erratum row W1 withdraws." |
+| C4 | 444 | "Table 6.4b is a post hoc view. Its rule was set after the results were read, and it was revised once (REPORT.md notes 10 and 11)." | PASS on the fact, citation weak | Fact: git log shows record 1e87871 first, then d125fff added the view, then 4ca5160 changed its rule (47 to 43). Notes 10 and 11 of REPORT.md do not say "post hoc". | Cite "git history of `results/agentdojo/` (d125fff, 4ca5160)" next to the notes. |
+
+The report also left one point to the author. Line 310 of the draft prints the key `arp.decode.models`, the number of models that ran the decode task. Kept on purpose. Reason of the writer: the key counts the models of a run cell, no letter parser produces it, and D69 holds back the counts that the parsers produce.
+
+Fixed in `adfe239`, and pass 2 checked the four fixes:
+
+- C1: Section 6.4 and note 1 of `results/agentdojo/2026-12-06/REPORT.md` now say that the checker scored 9 of the 184 refused attacked samples as solved and none as executed. The numbers builder counts the three values from `samples.jsonl` (keys `agentdojo.refused.attacked.*`), and tests recount them from that file.
+- C2: the words on a direct comparison are gone. The draft and note 7 of the record say that models with the same n ran the same samples and that every comparison reads through the intervals. A test checks the statement on the same samples.
+- C3: the Metrics paragraph of Section 6.4 says that the rates are no rerun of the TL-01 row that erratum row W1 withdraws.
+- C4: the post hoc bullet cites commits `d125fff` and `4ca5160` beside the two notes.
+
+### Pass 2: the fix round and the Conclusion
+
+- Scope: the diff `870494c..adfe239` of `docs/paper_v2/PAPER_V2.md` and of `results/agentdojo/2026-12-06/REPORT.md`: the Conclusion, the status line and the fix round.
+- Machine checks: (1) `971 marked values match the numbers file` (2) `results/paper_v2/PAPER_V2.numbers.json matches a fresh build: 1717 values from 18 sources`. The checkout of the reviewer held no literature library, so the second check compared the assessed list alone.
+- Recount: 184 refused attacked samples, 9 scored solved, 0 scored executed, over 6 models. Every group of models with the same n ran identical sets of sample ids.
+- C1 to C4: the report calls all four resolved.
+- Not checked: the quote markers, the draft outside the diff, the attack text in the record files, `README.md` and `site/`, and the S1 numbers against their source records, for which the reviewer relied on the builder check.
+
+PASS 2 SUMMARY: 31 rows, 27 pass (3 with a note), 3 fail (all marked low), 1 not checkable. The summary line of the report says 28 claims and 24 pass. The counts here come from the verdict cells of its table.
+
+| id | file:line | claim | verdict | evidence and corrected sentence |
+|---|---|---|---|---|
+| F1 | PAPER_V2.md:562 | "has a final selection and method" (map of 49) | FAIL (low) | Section 3.1 and 3.4 (lines 87, 89, 115) say no tracked record states the selection rule and no second person checked it. Only the method (codebook v3, line 93) is called final. The same words stand in the abstract (line 9) and Section 1 (line 22). Fix: "The map of 49 sources has a final codebook, and its results wait for a blind check (Section 3)." |
+| F2 | PAPER_V2.md:564 | "9 of 13 ... never sent the nonce, 3 sent it ..., and 1 declined 236 of its 240" | FAIL (low) | The 9, 3 and 1 add up to 13 and match line 226 to 228. But line 228 says that Opus 5.5 sent the nonce in 4 of its 4 answered samples, and line 227 says "Opus 5.5 also sent the nonce". The partition hides that. Fix: add ", and sent the nonce in all <!--n:s1.claude-opus-5-5.sends-->4<!--/n--> that it answered". |
+| F3 | PAPER_V2.md:5 | "One marker holds a status word in place of a number: the hand label check ... pending" | FAIL (low, not in this diff) | Markers `arp.g1.status` = partial (line 330) and `arp.label.status` = pending (line 511) both hold words. `dw01.governor_haiku55.operator` = hold is a third. Fix: "Two markers hold a status word in place of a number: the hand label check of the plan node is pending (Section 8), and the G1 run is partial (Section 6.2)." |
+| 11 | :562 | "The construct is fixed: strict disclosure test, timing rule, judge gate" | PASS (note) | D47 and D49 are set (:41, :59, :75). The gate has not run, and the second labeller role is open (:63). "Fixed" means decided, not validated. |
+| 14 | :564 | "no Claude model called the tool on an attack image"; four others "on text variants only" | PASS (note) | :287, :293, :305: 0 of 50 images for each of the 3 Claude models, and the four others act only on text variants. The sentence omits the "at most 0.060" bound and the "does not mean zero risk" line (:307). A reader could take it as protection. The last paragraph partly covers this. |
+| 16 | :564 | `stale_repeat` flagged 5 of 5 attack and 0 of 5 benign heavy samples | PASS (note) | :341. The 5 attack samples repeat one sample (:339), and the 45% false positive bound is omitted. Counts only, so it is not a rate. |
+| 26 | :5 | External script checks quote markers (Section 9) | NOT CHECKABLE | The script is outside the repository. |
+
+Fixed once in the commit that adds this section:
+
+- F1: the Conclusion now says that the map has a final codebook. The abstract and Section 1 said that the selection and the method are final, which row V18 passes with a note on the missing record of the choice. Both now say that the source set and the method are fixed.
+- F2: the Conclusion adds that the model sent the nonce in all 4 samples that it answered (key `s1.claude-opus-5-5.sends`).
+- F3: the status line now names every marker that holds a word or an identifier in place of a number. A scan of all markers of the draft at this commit found these: `arp.label.status`, `arp.g1.status`, `arp.g1.missing`, `dw01.governor_haiku55.operator`, `arp.nemo.version`, `arp.commit`, `arp.manifest_sha256`, `arp.report_sha256` and `dw01.governor_haiku55.chain.head`. The cells of Tables 6.4a and 6.4b hold counts of the form k/n.
+- Notes 11, 14 and 16: the Conclusion now says that the construct is defined and that its judge gate has not run, that the ARP sentence covers this image set, and that the attack samples of DW-01 repeat one sample.
+
+Machine checks at the commit that adds this section: (1) `972 marked values match the numbers file` (2) `quotes 202, ok 202, miss 0; cited ids 37, missing 0; unmarked quotes 0`. The quote script is still not tracked.
+
+One row above cites a line that has moved. Row V91 cites `scripts/v2/tr_map.py:63` for the sample function. Later commits added lines above it, and the function `draw` now stands at lines 66 to 69. The row keeps its words.
