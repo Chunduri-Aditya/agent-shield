@@ -475,6 +475,10 @@ paper:
 	tectonic --untrusted --keep-logs -o build/paper $(PAPER_DIR)/$(PAPER).tex
 	@md5 -q build/paper/$(PAPER).pdf
 
+# Build site/paper_v2.html from docs/paper_v2/OVERVIEW.md and docs/paper_v2/PAPER_V2.md (no model calls)
+paper-v2-page:
+	uv run python -m scripts.v2.paper_v2_page
+
 # Check that docs/posts citations resolve (no model calls)
 post-check:
 	uv run python scripts/check_post_citations.py

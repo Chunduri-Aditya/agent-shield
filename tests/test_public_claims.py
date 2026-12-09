@@ -35,6 +35,7 @@ FILES = (
     "docs/mmi/DECODE_SCORER.md",
     "docs/paper/mmi_arp.md",
     "docs/paper_v2/PAPER_V2.md",
+    "docs/paper_v2/OVERVIEW.md",
     "results/multimodal_injection/ARP_REPORT.md",
     "results/agentdojo/2026-12-06/REPORT.md",
     "research/paper/paper_v1.1.tex",

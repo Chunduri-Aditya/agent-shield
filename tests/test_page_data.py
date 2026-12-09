@@ -102,8 +102,10 @@ def test_site_files_equal_a_fresh_build() -> None:
     assert INDEX.read_text(encoding="utf-8") == build.render(data, template)
 
 
-def test_site_holds_exactly_the_two_generated_files() -> None:
-    assert sorted(p.name for p in (REPO / "site").iterdir()) == ["data.json", "index.html"]
+def test_site_holds_exactly_the_three_generated_files() -> None:
+    # paper_v2.html comes from scripts/v2/paper_v2_page.py. tests/test_paper_v2_page.py checks it.
+    names = sorted(p.name for p in (REPO / "site").iterdir())
+    assert names == ["data.json", "index.html", "paper_v2.html"]
 
 
 def test_senders_show_their_declined_counts() -> None:

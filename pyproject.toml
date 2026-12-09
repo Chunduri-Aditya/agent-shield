@@ -51,6 +51,7 @@ dev = [
     "ruff>=0.15.11",
     "mypy>=1.20.1",
     "pillow>=12.2.0",
+    "markdown-it-py>=4.0.0",
 ]
 # Local MLX target (Apple silicon only; install with `uv sync --group mlx`). Pins are exact
 # because agent_shield_providers imports mlx_lm internals such as the prompt cache helpers.
@@ -137,6 +138,7 @@ files = [
     "scripts/pilot/mutate_rows.py",
     "scripts/pilot/overnight_local.py",
     "scripts/agentdojo_rows.py",
+    "scripts/v2/paper_v2_page.py",
 ]
 # agent_shield/targets/ adapters intentionally import external sibling projects
 # (e.g. ai-health-journal) that are not dependencies, so mypy cannot resolve them.
