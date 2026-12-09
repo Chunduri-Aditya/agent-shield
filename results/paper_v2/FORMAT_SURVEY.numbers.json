@@ -898,28 +898,28 @@
   },
   "values": {
     "draft.abstract_characters": {
-      "text": "1855",
-      "value": 1855
+      "text": "1438",
+      "value": 1438
     },
     "draft.abstract_citations": {
-      "text": "2",
-      "value": 2
+      "text": "0",
+      "value": 0
     },
     "draft.abstract_words": {
-      "text": "323",
-      "value": 323
+      "text": "250",
+      "value": 250
     },
     "draft.appendices": {
       "text": "2",
       "value": 2
     },
     "draft.caption_paragraphs": {
-      "text": "2",
-      "value": 2
+      "text": "13",
+      "value": 13
     },
     "draft.citation_marks": {
-      "text": "79",
-      "value": 79
+      "text": "78",
+      "value": 78
     },
     "draft.figures": {
       "text": "0",
@@ -938,8 +938,8 @@
       "value": 3
     },
     "draft.reference_entries_et_al": {
-      "text": "18",
-      "value": 18
+      "text": "0",
+      "value": 0
     },
     "draft.references": {
       "text": "37",
@@ -950,8 +950,8 @@
       "value": 13
     },
     "draft.title_words": {
-      "text": "26",
-      "value": 26
+      "text": "13",
+      "value": 13
     },
     "draft.web_sources": {
       "text": "6",
@@ -962,8 +962,8 @@
       "value": 11
     },
     "draft.words": {
-      "text": "17703",
-      "value": 17703
+      "text": "18017",
+      "value": 18017
     },
     "survey.agreement.abstract_form.agree": {
       "text": "10",

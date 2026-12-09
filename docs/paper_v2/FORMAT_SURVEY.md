@@ -176,23 +176,23 @@ The draft. `words` counts the Markdown source with the markers removed. The bars
 
 | Feature | Value |
 |:---|:---|
-| `title_words` | 26 |
-| `abstract_words` | 323 |
-| `abstract_characters` | 1855 |
-| `words` | 17703 |
+| `title_words` | 13 |
+| `abstract_words` | 250 |
+| `abstract_characters` | 1438 |
+| `words` | 18017 |
 | `tables` | 13 |
 | `figures` | 0 |
 | `references` | 37 |
 | `web_sources` | 6 |
-| `citation_marks` | 79 |
+| `citation_marks` | 78 |
 | `quote_markers` | 202 |
 | `numbered_sections` | 10 |
 | `appendices` | 2 |
 | `widest_table_columns` | 11 |
-| `reference_entries_et_al` | 18 |
-| `caption_paragraphs` | 2 |
+| `reference_entries_et_al` | 0 |
+| `caption_paragraphs` | 13 |
 | `quotes_40_words` | 3 |
-| `abstract_citations` | 2 |
+| `abstract_citations` | 0 |
 
 ## One row per paper
 

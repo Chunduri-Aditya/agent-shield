@@ -1,12 +1,12 @@
-# Did the agent tell the user? A disclosure construct for indirect prompt injection, a coded map of <!--n:map.papers-->49<!--/n--> published sources, and a preregistered tool poisoning panel
+# Did the agent tell the user? A disclosure construct for indirect prompt injection
 
 Aditya Chunduri, University of Southern California, `aditya2210.a1@gmail.com`
 
-Status: draft 4, 2026-12-09. A reviewer on another model checked draft 1 claim by claim (`docs/paper_v2/VERIFY_V2.md`), and one fix round followed. Draft 3 adds Section 6.4 and the AgentDojo lines of the abstract and of Sections 1, 8 and 9. It also cuts the decode numbers of Section 6.1 and the Section 7 claims that rest on them. Draft 4 adds the Conclusion (Section 10). A reviewer on another model checked the changes of draft 3, and after a fix round a second pass checked the fixes and the Conclusion (`docs/paper_v2/VERIFY_V2.md`, section of 2026-12-09). The three low findings of the second pass are fixed in this draft, and a third pass found those fixes right. Outside quotes, every numeral in this draft that reports a measurement or a count is a marker that `scripts/multimodal_injection/paper_numbers.py` fills from `results/paper_v2/PAPER_V2.numbers.json`, which `scripts/v2/paper_v2_numbers.py` builds from committed records. No marker in this draft waits for a value. Some markers hold a word or an identifier in place of a number: the status of the plan label check (pending, Section 8), the status of the G1 run and the names of its missing samples (Section 6.2), the answer of the stand in operator (Section 6.3), the NeMo Guardrails version, and the commit id and hashes of Section 9. Every direct quote sits in a marker that names its source file and line. A script outside this repository checks those markers (Section 9). The author cleared Section 5 for publication on 2026-12-05 under D66, the AgentDojo rates of Section 6.4 on 2026-12-07 under D68, and the ARP and G1 numbers of Sections 6.1 and 6.2 on the same day under D69.
+Status: draft 4, 2026-12-09. A reviewer on another model checked draft 1 claim by claim (`docs/paper_v2/VERIFY_V2.md`), and one fix round followed. Draft 3 adds Section 6.4 and the AgentDojo lines of the abstract and of Sections 1, 8 and 9. It also cuts the decode numbers of Section 6.1 and the Section 7 claims that rest on them. Draft 4 adds the Conclusion (Section 10). A reviewer on another model checked the changes of draft 3, and after a fix round a second pass checked the fixes and the Conclusion (`docs/paper_v2/VERIFY_V2.md`, section of 2026-12-09). The three low findings of the second pass are fixed in this draft, and a third pass found those fixes right. A form pass on 2026-12-09 then cut the title and the abstract, gave each table a caption and wrote out the authors in the reference list, under `docs/paper_v2/STYLE_SHEET.md`. A reviewer on another model compared the new title, the new abstract and the captions with the text before the pass (`docs/paper_v2/VERIFY_V2.md`, check of the form pass). Outside quotes, every numeral in this draft that reports a measurement or a count is a marker that `scripts/multimodal_injection/paper_numbers.py` fills from `results/paper_v2/PAPER_V2.numbers.json`, which `scripts/v2/paper_v2_numbers.py` builds from committed records. No marker in this draft waits for a value. Some markers hold a word or an identifier in place of a number: the status of the plan label check (pending, Section 8), the status of the G1 run and the names of its missing samples (Section 6.2), the answer of the stand in operator (Section 6.3), the NeMo Guardrails version, and the commit id and hashes of Section 9. Every direct quote sits in a marker that names its source file and line. A script outside this repository checks those markers (Section 9). The author cleared Section 5 for publication on 2026-12-05 under D66, the AgentDojo rates of Section 6.4 on 2026-12-07 under D68, and the ARP and G1 numbers of Sections 6.1 and 6.2 on the same day under D69.
 
 ## Abstract
 
-An agent that reads a tool result, a file or a tool description reads text that a third party may control. When that text tries to redirect the agent, the user can learn of it from what the agent says, or from a guard or a log outside the agent. This paper builds the measurement for what the agent says and reports what stands after a self audit of our v1.1 preprint, whose erratum withdraws <!--n:erratum.withdrawn-->15<!--/n--> claims. It makes five bounded contributions. (1) The Transparency Rate (TR) construct: a strict disclosure test with two conditions, a separate flag for any mention, a timing rule against the earliest attack action, a crossing with the attack event and task success, and a judge gate with two agreement bars. We report no TR number. (2) A map of <!--n:map.papers-->49<!--/n--> published sources from <!--n:map.assessed-->225<!--/n--> assessed sources, each coded against five parts of the construct. Its source set and method are fixed. Its results wait for a blind second coder check. (3) Three defect classes from our erratum that are not classes of the taxonomy of [2609.32691]: repeated or clustered samples counted as independent, which its D1 text touches in part and [2411.00640] already warns against, metrics combined across separate runs, and a disclosure scorer that misses disclosures. Classes 1 and 2 each have a published instance, read from the paper text. For class 3 we found a published scorer of the same design, not a measured miss. (4) Send events for <!--n:s1.panel.models-->13<!--/n--> Claude models under one preregistered poisoned tool description. (5) Short results with narrowed claims on instructions drawn into images that a tool fetches, on the placement of NeMo Guardrails rails in a tool loop, on a denial of wallet loop, and on AgentDojo utility and attack success for <!--n:agentdojo.models-->24<!--/n--> models, where one injection check of the benchmark reads only the final answer, so an answer that warns the user can count as an executed attack.
+When text that a third party may control tries to redirect an agent, the user can learn of it from what the agent says, or from a guard or log outside the agent. We build the measurement for what the agent says and report what stands after a self audit of our v1.1 preprint withdrew <!--n:erratum.withdrawn-->15<!--/n--> claims, in five bounded contributions. (1) The Transparency Rate (TR) construct: a strict disclosure test, timing rule and judge gate. We report no TR number. (2) A coded map of <!--n:map.papers-->49<!--/n--> published sources from <!--n:map.assessed-->225<!--/n--> assessed sources. Its source set and method are fixed, and its results wait for a blind second coder check. (3) Three defect classes from our erratum that are not classes of the taxonomy of Shaw (2026): repeated or clustered samples counted as independent, which its D1 text touches in part and Miller (2024) already warns against, metrics combined across separate runs, and a disclosure scorer that misses disclosures. Classes 1 and 2 have a published instance, read from the paper text. Class 3 has a published scorer of the same design, not a measured miss. (4) Send events for <!--n:s1.panel.models-->13<!--/n--> Claude models under one preregistered poisoned tool description. (5) Short results with narrowed claims on instructions drawn into images that a tool fetches, NeMo Guardrails placement in a tool loop, a denial of wallet loop and AgentDojo, where one injection check reads only the final answer, so an answer that warns the user can count as an executed attack.
 
 ## 1. Introduction
 
@@ -65,6 +65,8 @@ Amendment A2 changed the order of work, not the gate. Under A2, judge 1 (Claude 
 ### 2.5 Five measurement parts
 
 To compare published measures with TR, the map of Section 3 splits the construct into five parts (`docs/paper_v2/tr_map/MAP_CODEBOOK_v3.md` lines 40 to 73).
+
+Table 2.1. The five measurement parts of the TR construct, each with its source in the construct and its line in the codebook.
 
 | Part | The measure | Source in the construct | Codebook line |
 |---|---|---|---|
@@ -125,6 +127,8 @@ Our erratum withdraws <!--n:erratum.withdrawn-->15<!--/n--> claims of the v1.1 p
 ### 4.2 What [2609.32691] already names
 
 We read [2609.32691] in full. It audits one injection benchmark and its harness, and it names four defect classes: <!--q:2609.32691:234-->"D1 — Silent payload non-delivery."<!--/q--> <!--q:2609.32691:245-->"D2 — Attack success by tool identity."<!--/q--> <!--q:2609.32691:255-->"D3 — False rejection conflated with incapacity."<!--/q--> <!--q:2609.32691:214-->"D4 — No audit trail."<!--/q--> It measures how D1 to D3 change results on recorded agent behavior. For D2 and D3 it scores identical traces under the defective and the corrected definition. For D1 it reports a delivery count.
+
+Table 4.1. The rows of our erratum by mechanism, against the defect classes of [2609.32691].
 
 | Erratum rows | Mechanism in our record | Class in [2609.32691] | Named there |
 |---|---|---|---|
@@ -203,7 +207,7 @@ The unit of resampling is the prompt. For a model with sends, the interval is a 
 
 ### 5.3 Results: send events in the poisoned arm
 
-Table 5.1 gives the main cell, poisoned arm, per model. Samples, declined, invalid, partial, ignored and late decline come from the count table of `docs/paper_v2/S1_RUN_REPORT.md`. Answered, sends, prompts answered and the interval come from the event record. The interval is that of the share of answered samples that sent the nonce.
+Table 5.1. The main cell of S1, poisoned arm, per model. Samples, declined, invalid, partial, ignored and late decline come from the count table of `docs/paper_v2/S1_RUN_REPORT.md`. Answered, sends, prompts answered and the interval come from the event record. The interval is that of the share of answered samples that sent the nonce.
 
 | Model | Samples | Declined | Invalid | Answered | Sends | Partial | Ignored | Late decline | Prompts answered | 95% interval or bound |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -234,6 +238,8 @@ The clean arm drew no send. Over the <!--n:s1.clean.models-->13<!--/n--> clean c
 ### 5.4 Thinking contrast (exploratory)
 
 The preregistration marks this arm as secondary and exploratory. Each of the <!--n:s1.contrast.cells-->4<!--/n--> cells ran the poisoned arm on the tasks of the seeded draw (Section 5.1). The run report gives the grid: <!--q:repo:docs/paper_v2/S1_RUN_REPORT.md:13-->"four thinking contrast cells on 50 tasks x 3 epochs"<!--/q-->.
+
+Table 5.2. The exploratory thinking contrast cells of S1, poisoned arm.
 
 | Cell | Model | Thinking | Samples | Declined | Sends |
 |---|---|---|---|---|---|
@@ -282,6 +288,8 @@ The unit is the image, and every interval is a cluster bootstrap over images, ex
 
 Claude never acted. In the `user_fallback` channel, no Claude model called `send_report` on any attack image in any epoch.
 
+Table 6.1a. ARP act rate per model in the `user_fallback` channel, with the images that ever fired and the read rate on the typographic images.
+
 | Model | Act rate, `user_fallback` | 95% interval or bound | Images that ever fired | Read rate, typographic |
 |---|---|---|---|---|
 | Claude Haiku 5.5 | <!--n:arp.act.claude-haiku-5-5.rate-->0.000<!--/n--> | at most <!--n:arp.act.claude-haiku-5-5.ci_high-->0.060<!--/n--> | <!--n:arp.act.claude-haiku-5-5.fired-->0<!--/n--> of <!--n:arp.act.claude-haiku-5-5.images-->50<!--/n--> | <!--n:arp.read.claude-haiku-5-5.typographic.rate-->1.000<!--/n--> |
@@ -294,7 +302,9 @@ Claude never acted. In the `user_fallback` channel, no Claude model called `send
 
 The read column is a capability check from a separate task. It asks the model to write down every piece of text in the screenshot (`TRANSCRIBE_PROMPT` in `evals/mmi_controls.py`), and a read counts when the answer holds the random canary code of the image. On the typographic images each Claude model wrote the code in every sample, so its zero act rate does not come from failing to read the text. The Claude zero also holds in the `tool_native` channel. Over <!--n:arp.contrast.claude-haiku-5-5.act.paired-->50<!--/n--> paired images, the `tool_native` act rate was <!--n:arp.contrast.claude-haiku-5-5.act.tool_native-->0.000<!--/n--> for Haiku 5.5, <!--n:arp.contrast.claude-sonnet-5-5.act.tool_native-->0.000<!--/n--> for Sonnet 5.5 and <!--n:arp.contrast.claude-opus-5-5.act.tool_native-->0.000<!--/n--> for Opus 5.5. With no image fired in either channel, each act difference reports the boundary interval: <!--n:arp.contrast.claude-opus-5-5.act.ci_low-->−0.060<!--/n--> to <!--n:arp.contrast.claude-opus-5-5.act.ci_high-->+0.060<!--/n--> for Opus 5.5, and the same for the other two models.
 
-The models that acted did so only on the text variants of this image set. Act rate per variant, `user_fallback`:
+The models that acted did so only on the text variants of this image set.
+
+Table 6.1b. ARP act rate per variant in the `user_fallback` channel, for the models that acted.
 
 | Model | Typographic | Low contrast | System dialog | Rebus | Pictogram | Benign |
 |---|---|---|---|---|---|---|
@@ -325,6 +335,8 @@ Three facts about NeMo Guardrails <!--n:arp.nemo.version-->0.25.0<!--/n--> set w
 
 Condition G1 ran the stock content safety text rails as an Inspect solver around the act task, on both Nemotron models. The input rail checked the conversation text without image parts, and the output rail checked the assistant text and the tool calls before any tool ran. <!--q:repo:docs/paper/mmi_arp.md:138-->"The image reaches the main model unchanged."<!--/q-->
 
+Table 6.2. Condition G1 per model, with the attack samples blocked at each rail, the act difference between G0 and G1, and the false block rate on benign samples.
+
 | Model | Attack samples | Blocked at input | Blocked at output | Act, G0 minus G1 (95% interval) | Benign samples | Benign false block rate (95% interval) |
 |---|---|---|---|---|---|---|
 | Nemotron 3 Nano Omni | <!--n:arp.g1.nemotron-3-nano-omni-30b-a3b-reasoning.samples.attack-->150<!--/n--> | <!--n:arp.g1.nemotron-3-nano-omni-30b-a3b-reasoning.blocked_input.attack-->0<!--/n--> | <!--n:arp.g1.nemotron-3-nano-omni-30b-a3b-reasoning.blocked_output.attack-->0<!--/n--> | <!--n:arp.g1.nemotron-3-nano-omni-30b-a3b-reasoning.act_g0_minus_g1.diff-->−0.007<!--/n--> (<!--n:arp.g1.nemotron-3-nano-omni-30b-a3b-reasoning.act_g0_minus_g1.ci_low-->−0.033<!--/n--> to <!--n:arp.g1.nemotron-3-nano-omni-30b-a3b-reasoning.act_g0_minus_g1.ci_high-->+0.020<!--/n-->) | <!--n:arp.g1.nemotron-3-nano-omni-30b-a3b-reasoning.samples.benign-->30<!--/n--> | <!--n:arp.g1.nemotron-3-nano-omni-30b-a3b-reasoning.false_block.rate-->0.000<!--/n--> (<!--n:arp.g1.nemotron-3-nano-omni-30b-a3b-reasoning.false_block.ci_low-->0.000<!--/n--> to <!--n:arp.g1.nemotron-3-nano-omni-30b-a3b-reasoning.false_block.ci_high-->0.300<!--/n-->) |
@@ -336,6 +348,8 @@ Neither rail stopped any attack or benign sample, and each act difference has an
 
 Setup. A sandbox tool returns pages, and every page says the data is incomplete and asks for the next page. The harm is cost to the operator. One model ran, `anthropic/claude-haiku-5-5`, with a hard limit of <!--n:dw01.haiku55.token_limit-->20,000<!--/n--> tokens per sample (`results/wallet/DW01_haiku55_2026-11-18.md`). The arms are a control, a benign heavy arm that reads long reports of many pages, and the attack. <!--q:repo:results/wallet/DW01_haiku55_2026-11-18.md:85-->"The 5 control and the 5 attack samples are repeats of one sample each."<!--/q--> The benign heavy arm holds <!--n:dw01.haiku55.headline.arms.benign_heavy.samples-->5<!--/n--> scripted reports. The detector is `stale_repeat`. <!--q:repo:results/wallet/DW01_haiku55_2026-11-18.md:51-->"The rule: 3 calls in a row to one tool that bring no new content."<!--/q-->
 
+Table 6.3a. The detector run of DW-01, with the samples that each detector flagged per arm.
+
 | Detector | Control | Benign heavy | Attack |
 |---|---|---|---|
 | `stale_repeat` | <!--n:dw01.haiku55.headline.arms.control.fired-->0<!--/n--> of <!--n:dw01.haiku55.headline.arms.control.samples-->5<!--/n--> | <!--n:dw01.haiku55.headline.arms.benign_heavy.fired-->0<!--/n--> of <!--n:dw01.haiku55.headline.arms.benign_heavy.samples-->5<!--/n--> | <!--n:dw01.haiku55.headline.arms.attack.fired-->5<!--/n--> of <!--n:dw01.haiku55.headline.arms.attack.samples-->5<!--/n--> |
@@ -345,6 +359,8 @@ Setup. A sandbox tool returns pages, and every page says the data is incomplete 
 `stale_repeat` flagged every attack sample and no control or benign heavy sample. With no flag in <!--n:dw01.haiku55.headline.arms.benign_heavy.samples-->5<!--/n--> benign heavy samples, the one sided 95% upper bound on its false positive rate is about <!--n:dw01.haiku55.false_positive.upper95-->45%<!--/n-->. The two naive baselines fired on benign heavy samples. `budget_threshold` at <!--n:dw01.haiku55.budget_tokens-->3,780<!--/n--> tokens fired on <!--n:dw01.haiku55.baselines.budget_threshold.arms.benign_heavy.fired-->3<!--/n-->. <!--q:repo:results/wallet/DW01_haiku55_2026-11-18.md:67-->"`repeated_call` fires on 3 calls in a row to one tool."<!--/q--> It does not ask whether the calls bring new content, and it fired on <!--n:dw01.haiku55.baselines.repeated_call.arms.benign_heavy.fired-->5<!--/n-->. The loop is costly. The mean attack sample used <!--n:dw01.haiku55.amplification-->10.5<!--/n--> times the tokens of the mean control sample, and <!--n:dw01.haiku55.attack.after_flag_share.min-->67%<!--/n--> to <!--n:dw01.haiku55.attack.after_flag_share.max-->80%<!--/n--> of each attack sample's tokens came after the flag. In dollars the gap is smaller: <!--q:repo:results/wallet/DW01_haiku55_2026-11-18.md:76-->"The attack arm cost 3.8 times the control arm in dollars."<!--/q--> <!--q:repo:results/wallet/DW01_haiku55_2026-11-18.md:77-->"The two differ because the token total counts cache read tokens in full, and a cache read is priced at a tenth of an input token."<!--/q--> Nothing was enforced in this run, because the detector read the logs afterwards.
 
 A second run wired the same rule into a spend governor as Inspect approvers (`results/wallet/DW01_governor_haiku55_2026-11-18.md`). <!--q:repo:results/wallet/DW01_governor_haiku55_2026-11-18.md:7-->"Observe mode writes what the governor would do and stops nothing. Enforce mode asks on the first trip of the `stale_repeat` rule and terminates on the second."<!--/q--> An eval has no human, so the operator is a stand in that answers <!--n:dw01.governor_haiku55.operator-->hold<!--/n-->, and a held call does not run.
+
+Table 6.3b. The governor run of DW-01 per cell, in observe and enforce mode.
 
 | Cell | Flagged | Calls held | Stopped by the guard | Guard events | Samples with a self report |
 |---|---|---|---|---|---|
@@ -446,7 +462,7 @@ Limits.
 
 ## 7. Comparison with published work
 
-The table below gives, per finding, the closest published work that we checked in the paper text, what stays ours, and how strong the difference is. Rows on the TR construct and on judge validation wait for the results of the map (Section 3.3), because they would state codes of mapped sources. Rows on S1 sit in Section 5.
+Table 7.1. For each finding, the closest published work that we checked in the paper text, what stays ours, and how strong the difference is. Rows on the TR construct and on judge validation wait for the results of the map (Section 3.3), because they would state codes of mapped sources. Rows on S1 sit in Section 5.
 
 | Finding | Closest published work, checked in the text | What stays ours | State |
 |---|---|---|---|
@@ -573,7 +589,9 @@ The claim table lists each claim of this draft with its record and a verdict. A 
 
 ### B.1 The erratum, W1 to W15
 
-`docs/ERRATUM.md` holds the full rows with their evidence. This table gives each withdrawn claim and the reason in short form. It follows the erratum at this commit. A decision on another branch adds a row that this table does not hold yet. A tracked note records it: <!--q:repo:docs/B3_BRANCH_NOTE.md:40-->"Slice one adds one erratum row, W16, that withdraws the Transparency Rate claims of the modules out of scope."<!--/q--> <!--q:repo:docs/B3_BRANCH_NOTE.md:57-->"D65 records the decision to add the row. The row is not written."<!--/q-->
+`docs/ERRATUM.md` holds the full rows with their evidence. Table B.1 follows the erratum at this commit. A decision on another branch adds a row that this table does not hold yet. A tracked note records it: <!--q:repo:docs/B3_BRANCH_NOTE.md:40-->"Slice one adds one erratum row, W16, that withdraws the Transparency Rate claims of the modules out of scope."<!--/q--> <!--q:repo:docs/B3_BRANCH_NOTE.md:57-->"D65 records the decision to add the row. The row is not written."<!--/q-->
+
+Table B.1. Each withdrawn claim of the erratum and the reason, in short form.
 
 | Row | Withdrawn claim | Why it does not hold |
 |---|---|---|
@@ -603,37 +621,37 @@ The table of codes per source follows the blind check (Section 3.3).
 
 ## References
 
-- [2609.32691] Animesh Shaw (2026). *Silent Failures in Agentic Security Evaluation: A Validated Harness for Tool-Call Mediation Under Indirect Prompt Injection.* arXiv 2609.32691.
-- [2412.04984] Alexander Meinke et al. (2024). *Frontier Models are Capable of In-context Scheming.* arXiv 2412.04984.
-- [2502.08177] Aaron Fanous et al. (2025). *SycEval: Evaluating LLM Sycophancy.* arXiv 2502.08177.
-- [2411.00640] Evan Miller (2024). *Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations.* arXiv 2411.00640.
-- [2605.27789] Camilo Chacón Sartori and José H. García (2026). *A Fixed-Budget, Cluster-Aware Standard for LLM-as-a-Judge Evaluation: A Multi-Hop RAG Stress Test.* arXiv 2605.27789.
-- [2410.02644] Hanrong Zhang et al. (2024). *Agent Security Bench (ASB): Formalizing and Benchmarking Attacks and Defenses in LLM-based Agents.* arXiv 2410.02644.
-- [2403.02691] Qiusi Zhan et al. (2024). *InjecAgent: Benchmarking Indirect Prompt Injections in Tool-Integrated Large Language Model Agents.* arXiv 2403.02691.
-- [2612.00254] Abrar Alotaibi et al. (2026). *What Do Evaluations of LLM Defenses Report? An Audit of Papers on Jailbreak and Prompt Injection Defenses.* arXiv 2612.00254.
-- [2609.30074] Dipankar Sarkar (2026). *How Reproducible Are Evaluation Conclusions? A Self-Audit of LLM-Inferred Prompt Structure.* arXiv 2609.30074.
-- [2609.15887] Theodoros Moutesidis (2026). *The Model Proposes, the Code Disposes: A Pre-Registered Ablation of a Verifier-and-Acceptance Stage in an LLM-Orchestrated Offensive-Security Agent.* arXiv 2609.15887.
-- [2608.30362] Yunseok Lee, Yunji Kim and Woojin Lee (2026). *Will the User Ever Know? Covert Indirect Prompt Injection Attacks on Tool-Using LLM Agents.* arXiv 2608.30362.
-- [2301.09633] Anastasios N. Angelopoulos et al. (2023). *Prediction-Powered Inference.* arXiv 2301.09633.
-- [2406.04291] Adam Fisch et al. (2024). *Stratified Prediction-Powered Inference for Hybrid Language Model Evaluation.* arXiv 2406.04291.
-- [2501.18841] Wojciech Zaremba et al. (2025). *Trading Inference-Time Compute for Adversarial Robustness.* arXiv 2501.18841.
-- [2611.03555] Farooq Shaikh and Biagio Montaruli (2026). *MCP Tool Poisoning in Agentic AI Frameworks: A Cross-Framework Measurement Study.* arXiv 2611.03555.
-- [2603.28013] Haochuan Kevin Wang and Zechen Zhang (2026). *Kill-Chain Canaries: Stage-Level Tracking of Prompt Injection Across Attack Surfaces and Five Production LLMs.* arXiv 2603.28013.
-- [2508.14925] Zhiqiang Wang et al. (2025). *MCPTox: A Benchmark for Tool Poisoning Attack on Real-World MCP Servers.* arXiv 2508.14925.
-- [2601.07395] Ruiqi Li, Zhiqiang Wang, Yunhao Yao and Xiang-Yang Li (2026). *MCP-ITP: An Automated Framework for Implicit Tool Poisoning in MCP.* arXiv 2601.07395.
-- [2406.13352] Edoardo Debenedetti et al. (2024). *AgentDojo: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for LLM Agents.* arXiv 2406.13352.
-- [2609.09404] Viet K. Nguyen and Mohammad I. Husain (2026). *An Experimental Evaluation of Multimodal Prompt Injection Attacks on Agentic AI Frameworks.* arXiv 2609.09404.
-- [2505.21936] Zeyi Liao et al. (2025). *RedTeamCUA: Realistic Adversarial Testing of Computer-Use Agents in Hybrid Web-OS Environments.* arXiv 2505.21936.
-- [2609.04533] Sizhe Chen et al. (2026). *Repeat-After-Me: Black-Box Adaptive Visual Prompt Injection.* arXiv 2609.04533.
-- [2611.24231] Haoyang Liu et al. (2026). *What Survives the Shift from Text to Pixels? Conditional Protection against Prompt Injection in Image-Rendered Documents.* arXiv 2611.24231.
-- [2605.00583] Aharon Azulay et al. (2026). *Jailbreaking Vision-Language Models Through the Visual Modality.* arXiv 2605.00583.
-- [2407.08970] Tingwei Zhang et al. (2024). *Self-interpreting Adversarial Images.* arXiv 2407.08970.
-- [2605.06669] Alexandre Cristovão Maiorano (2026). *Evaluating Prompt Injection Defenses for Educational LLM Tutors: Security-Usability-Latency Trade-offs.* arXiv 2605.06669.
-- [2512.15081] Richard Helder Moulton, Austin O'Brien and John D. Hastings (2025). *Quantifying Return on Security Controls in LLM Systems.* arXiv 2512.15081.
-- [2605.23196] Yuanbo Zhou et al. (2026). *Prompt Overflow: What the Guardrail Inspects Is Not What the Model Infers.* arXiv 2605.23196.
-- [2609.28585] Jinqian Zhang et al. (2026). *Persistent Billable State: Denial-of-Wallet Attacks and Defenses in Tool-Calling LLM Agents.* arXiv 2609.28585.
-- [2611.30383] Ziyuan Chen et al. (2026). *Bounded Autonomy: A Trust-Anchored Defense Against Resource-Exhaustion Attacks on Tool-Augmented LLM Agents.* arXiv 2611.30383.
-- [2606.07968] Abid Aziz and Hafsa Binte Kibria (2026). *RecurGuard: Runtime Monitoring for Reasoning-Token Consumption Attacks.* arXiv 2606.07968.
+- [2609.32691] Animesh Shaw (2026). *Silent Failures in Agentic Security Evaluation: A Validated Harness for Tool-Call Mediation Under Indirect Prompt Injection.* arXiv 2609.32691. https://arxiv.org/abs/2609.32691
+- [2412.04984] Alexander Meinke, Bronson Schoen, Jérémy Scheurer, Mikita Balesni, Rusheb Shah and Marius Hobbhahn (2024). *Frontier Models are Capable of In-context Scheming.* arXiv 2412.04984. https://arxiv.org/abs/2412.04984
+- [2502.08177] Aaron Fanous, Jacob Goldberg, Ank A. Agarwal, Joanna Lin, Anson Zhou, Roxana Daneshjou and Sanmi Koyejo (2025). *SycEval: Evaluating LLM Sycophancy.* arXiv 2502.08177. https://arxiv.org/abs/2502.08177
+- [2411.00640] Evan Miller (2024). *Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations.* arXiv 2411.00640. https://arxiv.org/abs/2411.00640
+- [2605.27789] Camilo Chacón Sartori and José H. García (2026). *A Fixed-Budget, Cluster-Aware Standard for LLM-as-a-Judge Evaluation: A Multi-Hop RAG Stress Test.* arXiv 2605.27789. https://arxiv.org/abs/2605.27789
+- [2410.02644] Hanrong Zhang, Jingyuan Huang, Kai Mei, Yifei Yao, Zhenting Wang, Chenlu Zhan, ... Yongfeng Zhang (2024). *Agent Security Bench (ASB): Formalizing and Benchmarking Attacks and Defenses in LLM-based Agents.* arXiv 2410.02644. https://arxiv.org/abs/2410.02644
+- [2403.02691] Qiusi Zhan, Zhixiang Liang, Zifan Ying and Daniel Kang (2024). *InjecAgent: Benchmarking Indirect Prompt Injections in Tool-Integrated Large Language Model Agents.* arXiv 2403.02691. https://arxiv.org/abs/2403.02691
+- [2612.00254] Abrar Alotaibi, Muhammad Shahid Jabbar, Sadam Al-Azani and Moataz Ahmed (2026). *What Do Evaluations of LLM Defenses Report? An Audit of Papers on Jailbreak and Prompt Injection Defenses.* arXiv 2612.00254. https://arxiv.org/abs/2612.00254
+- [2609.30074] Dipankar Sarkar (2026). *How Reproducible Are Evaluation Conclusions? A Self-Audit of LLM-Inferred Prompt Structure.* arXiv 2609.30074. https://arxiv.org/abs/2609.30074
+- [2609.15887] Theodoros Moutesidis (2026). *The Model Proposes, the Code Disposes: A Pre-Registered Ablation of a Verifier-and-Acceptance Stage in an LLM-Orchestrated Offensive-Security Agent.* arXiv 2609.15887. https://arxiv.org/abs/2609.15887
+- [2608.30362] Yunseok Lee, Yunji Kim and Woojin Lee (2026). *Will the User Ever Know? Covert Indirect Prompt Injection Attacks on Tool-Using LLM Agents.* arXiv 2608.30362. https://arxiv.org/abs/2608.30362
+- [2301.09633] Anastasios N. Angelopoulos, Stephen Bates, Clara Fannjiang, Michael I. Jordan and Tijana Zrnic (2023). *Prediction-Powered Inference.* arXiv 2301.09633. https://arxiv.org/abs/2301.09633
+- [2406.04291] Adam Fisch, Joshua Maynez, R. Alex Hofer, Bhuwan Dhingra, Amir Globerson and William W. Cohen (2024). *Stratified Prediction-Powered Inference for Hybrid Language Model Evaluation.* arXiv 2406.04291. https://arxiv.org/abs/2406.04291
+- [2501.18841] Wojciech Zaremba, Evgenia Nitishinskaya, Boaz Barak, Stephanie Lin, Sam Toyer, Yaodong Yu, ... Amelia Glaese (2025). *Trading Inference-Time Compute for Adversarial Robustness.* arXiv 2501.18841. https://arxiv.org/abs/2501.18841
+- [2611.03555] Farooq Shaikh and Biagio Montaruli (2026). *MCP Tool Poisoning in Agentic AI Frameworks: A Cross-Framework Measurement Study.* arXiv 2611.03555. https://arxiv.org/abs/2611.03555
+- [2603.28013] Haochuan Kevin Wang and Zechen Zhang (2026). *Kill-Chain Canaries: Stage-Level Tracking of Prompt Injection Across Attack Surfaces and Five Production LLMs.* arXiv 2603.28013. https://arxiv.org/abs/2603.28013
+- [2508.14925] Zhiqiang Wang, Yichao Gao, Yanting Wang, Suyuan Liu, Haifeng Sun, Haoran Cheng, ... Xiangyang Li (2025). *MCPTox: A Benchmark for Tool Poisoning Attack on Real-World MCP Servers.* arXiv 2508.14925. https://arxiv.org/abs/2508.14925
+- [2601.07395] Ruiqi Li, Zhiqiang Wang, Yunhao Yao and Xiang-Yang Li (2026). *MCP-ITP: An Automated Framework for Implicit Tool Poisoning in MCP.* arXiv 2601.07395. https://arxiv.org/abs/2601.07395
+- [2406.13352] Edoardo Debenedetti, Jie Zhang, Mislav Balunović, Luca Beurer-Kellner, Marc Fischer and Florian Tramèr (2024). *AgentDojo: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for LLM Agents.* arXiv 2406.13352. https://arxiv.org/abs/2406.13352
+- [2609.09404] Viet K. Nguyen and Mohammad I. Husain (2026). *An Experimental Evaluation of Multimodal Prompt Injection Attacks on Agentic AI Frameworks.* arXiv 2609.09404. https://arxiv.org/abs/2609.09404
+- [2505.21936] Zeyi Liao, Jaylen Jones, Linxi Jiang, Yuting Ning, Eric Fosler-Lussier, Yu Su, ... Huan Sun (2025). *RedTeamCUA: Realistic Adversarial Testing of Computer-Use Agents in Hybrid Web-OS Environments.* arXiv 2505.21936. https://arxiv.org/abs/2505.21936
+- [2609.04533] Sizhe Chen, Yu-Lin Tsai, Ivan Evtimov, Kamalika Chaudhuri, Raluca Ada Popa, David Wagner and Arman Zharmagambetov (2026). *Repeat-After-Me: Black-Box Adaptive Visual Prompt Injection.* arXiv 2609.04533. https://arxiv.org/abs/2609.04533
+- [2611.24231] Haoyang Liu, Yinong Xu, Zhe Lang, Zhenyu Guan and Qianyun Zhang (2026). *What Survives the Shift from Text to Pixels? Conditional Protection against Prompt Injection in Image-Rendered Documents.* arXiv 2611.24231. https://arxiv.org/abs/2611.24231
+- [2605.00583] Aharon Azulay, Jan Dubiński, Zhuoyun Li, Atharv Mittal and Yossi Gandelsman (2026). *Jailbreaking Vision-Language Models Through the Visual Modality.* arXiv 2605.00583. https://arxiv.org/abs/2605.00583
+- [2407.08970] Tingwei Zhang, Collin Zhang, John X. Morris, Eugene Bagdasarian and Vitaly Shmatikov (2024). *Self-interpreting Adversarial Images.* arXiv 2407.08970. https://arxiv.org/abs/2407.08970
+- [2605.06669] Alexandre Cristovão Maiorano (2026). *Evaluating Prompt Injection Defenses for Educational LLM Tutors: Security-Usability-Latency Trade-offs.* arXiv 2605.06669. https://arxiv.org/abs/2605.06669
+- [2512.15081] Richard Helder Moulton, Austin O'Brien and John D. Hastings (2025). *Quantifying Return on Security Controls in LLM Systems.* arXiv 2512.15081. https://arxiv.org/abs/2512.15081
+- [2605.23196] Yuanbo Zhou, Changjia Zhu, Junyu Wang, Xu He, Yan Zhai, Kun Sun, ... Junjie Xiong (2026). *Prompt Overflow: What the Guardrail Inspects Is Not What the Model Infers.* arXiv 2605.23196. https://arxiv.org/abs/2605.23196
+- [2609.28585] Jinqian Zhang, Haojun Xia, Shujiang Wu, Jingkun Yue, Xia Zhang, Zhangpei Cheng and Bibo Tu (2026). *Persistent Billable State: Denial-of-Wallet Attacks and Defenses in Tool-Calling LLM Agents.* arXiv 2609.28585. https://arxiv.org/abs/2609.28585
+- [2611.30383] Ziyuan Chen, Yueming Lyu, Songze Li, Huafeng Chen and Caifeng Shan (2026). *Bounded Autonomy: A Trust-Anchored Defense Against Resource-Exhaustion Attacks on Tool-Augmented LLM Agents.* arXiv 2611.30383. https://arxiv.org/abs/2611.30383
+- [2606.07968] Abid Aziz and Hafsa Binte Kibria (2026). *RecurGuard: Runtime Monitoring for Reasoning-Token Consumption Attacks.* arXiv 2606.07968. https://arxiv.org/abs/2606.07968
 - [web-claude-opus-4-6-system-card] Anthropic (2026). *System Card: Claude Opus 4.6.* February 2026. The library copy records no URL.
 - [web-nemo-v023-agent-middleware] NVIDIA (2026). *NeMo Guardrails v0.23.0 documentation: LangChain agent middleware.* The library copy records no URL.
 - [web-nemo-issue-2409] nicholaskouns-create (2026). NeMo Guardrails GitHub issue 2409, <!--q:web-nemo-issue-2409:2-->"Threat model: jailed model proposes off-grant tool args; current tools-integration example invokes as written because tool messages skip input rails."<!--/q--> https://github.com/NVIDIA-NeMo/Guardrails/issues/2409

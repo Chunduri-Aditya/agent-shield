@@ -676,3 +676,23 @@ The same review asked which decision covers two edits of this run. The two readi
 
 - Section 10 repeats values that Sections 3 to 6.4 print, and it adds no new value: each of its markers also stands in an earlier section. D66, D68 and D69 clear kinds of numbers for the draft, and the writer read them as covering a repeat in Section 10. Its values are the S1 event counts and the declined count of one model, which the D63 page also prints, the DW-01 counts of Section 6.3, and the split of the executed attacks of the Claude models, which Section 6.4 prints as the two forms of ASR that D68 clears. It gives the ARP and G1 results in words only. The status line of the draft names the sections that the author cleared, and Section 10 is not one of them.
 - The sentence on refused samples in Section 6.4 (`adfe239`) prints a count of stop reasons, which D05 treats as a fact read from logs, and two checker verdicts on those samples: solved and executed. No refused sample is scored as executed, so the solved count is a UUA count and the executed count is an ASR count. D68 clears both rates for the draft.
+
+## Check of the form pass (2026-12-09)
+
+The author approved the five proposals of `docs/paper_v2/STYLE_SHEET.md` on 2026-12-09. The form pass then cut the title from 26 to 13 words and the abstract from 323 to 250 words, gave each of the 13 tables a caption paragraph (2 had one), and wrote the authors and the address into the 31 arXiv entries of the reference list, 18 of which had held "et al.". The draft keeps the number 4, and its status line names the pass.
+
+This note records the check of the title, the abstract and the captions. No reader checked the reference entries: `scripts/v2/paper_v2_refs.py` writes the authors from the metadata of the local library, and its `check` found no entry, year or title that differs from that metadata.
+
+The reviewer of pass 3 (`claude-sonnet-5-5`, read only, a different model than the writer) compared the text of the working tree with draft 4 at `56036c9`. It wrote no file of the repository, ran no test and called no model. Its report is outside this repository.
+
+- Title: no finding. The new title is the opening 13 words of the old one.
+- Captions: 11 new captions, each rated true. Each of the 13 labels is used once, and each "Table N" of the body text names a label that exists.
+- Four paragraphs changed form to become a caption or to name a label, before Tables 5.1, 6.1b, 7.1 and B.1. The reviewer found the meaning of each unchanged and no sentence lost.
+- Abstract, pass 1: 12 sentences, no number changed, no claim that is stronger or new. Four low findings on wording: "a published design" stood in place of "a published scorer of the same design" (F1), "already" was cut before "warns against" (F2), the 225 assessed sources were cut (F3), and "controls" stood in place of "may control" (F4). Each fix was applied as the reviewer worded it.
+- Abstract, recheck: F1 to F4 closed, and one new low finding. The cut of "in a tool loop" after "NeMo Guardrails placement" weakened a scope (G1). The words are back.
+
+The reviewer listed what the cut removed from the abstract: the two conditions of the disclosure test, the flag for any mention, the crossing with the attack event and task success, the two bars of the judge gate, the five parts of the map, the examples of outside text, and the words "utility and attack success for 24 models". It rated the two conditions and the two bars as limits that are kept in a weaker form, and it raised no finding on them. The sections hold each of these.
+
+Five small edits came after the recheck, and the reviewer did not see them. Three keep the abstract at 250 words: "This paper builds" and "reports" became "We build" and "report", the sentence "It makes five bounded contributions." became the clause "in five bounded contributions", and "a timing rule and a judge gate" lost its two articles. Two captions lost a colon: the captions of Tables 6.2 and 6.3a now join their two halves with "with".
+
+Not checked by this pass: the reference entries, the status line, the built PDF, the page, and the cell values of the tables, which the form pass does not touch.

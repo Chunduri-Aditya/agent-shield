@@ -184,6 +184,16 @@ def test_draft_features_count_with_the_markers_removed() -> None:
     # A bracket with two ids is one mark, and an interval in brackets is none.
     two = fs.draft_features(DRAFT.replace("Text.", "See [2401.00001, web-site] in [0.1, 0.2]."))
     assert (two["citation_marks"], two["abstract_citations"]) == (5, 2)
+    # An entry in the form that scripts/v2/paper_v2_refs.py writes ends with its address.
+    filled = DRAFT.replace(
+        "- [2401.00001] Ann Smith et al. (2024). *One.*",
+        "- [2401.00001] Ann Smith, Bo Lee, Cy Ng, Di Wu, Ed Ho, Fa Li, ... Zu Xu (2024). *One.* "
+        "arXiv 2401.00001. https://arxiv.org/abs/2401.00001",
+    )
+    assert filled != DRAFT
+    features = fs.draft_features(filled)
+    assert (features["references"], features["reference_entries_et_al"]) == (3, 0)
+    assert fs.cited_ids(filled) == fs.cited_ids(DRAFT)
 
 
 def test_a_quote_of_40_words_counts_and_one_of_39_does_not() -> None:

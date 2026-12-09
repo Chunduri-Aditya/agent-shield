@@ -38,9 +38,8 @@ OUT = "build/paper_v2/paper_v2.tex"
 
 # Where an inline block sits. A heading is a moving argument: a citation needs a plain text
 # form for the PDF bookmark, and a code span, a URL or a character outside ASCII is refused.
-# A caption is an argument too, so a URL is refused there. Only a reference entry links
-# "arXiv NNNN.NNNNN" to its abstract page.
-Where = Literal["body", "heading", "caption", "entry"]
+# A caption is an argument too, so a URL is refused there.
+Where = Literal["body", "heading", "caption"]
 
 
 class Tex(NamedTuple):
@@ -92,6 +91,10 @@ TEXT = {
     "\N{LATIN SMALL LETTER O WITH ACUTE}": r"\'o",
     "\N{LATIN SMALL LETTER I WITH ACUTE}": r"\'{\i}",
     "\N{LATIN SMALL LETTER A WITH TILDE}": r"\~a",
+    # Author names of the reference list. T1 holds each as one glyph (t1enc.def).
+    "\N{LATIN SMALL LETTER E WITH GRAVE}": r"\`e",
+    "\N{LATIN SMALL LETTER C WITH ACUTE}": r"\'c",
+    "\N{LATIN SMALL LETTER N WITH ACUTE}": r"\'n",
 }
 
 # Code: the T1 typewriter font holds \ { } ^ ~ _ at their ASCII codes (t1enc.def), so a special
@@ -131,7 +134,9 @@ CLOSE = {"n": "<!--/n-->", "q": "<!--/q-->"}
 ID = re.compile(r"\d{4}\.\d{5}|web-[a-z0-9-]+")
 LOOKS_LIKE_ID = re.compile(r"\b\d{4}\.\d{5}\b|\bweb-")
 LABEL = re.compile(rf"\[({ID.pattern})\] ")
-SPAN = re.compile(r"(?P<url>https?://\S+)|\[(?P<ids>[^\[\]]*)\]|arXiv (?P<arxiv>\d{4}\.\d{5})\b")
+# A bare address, a bracket, or three periods (the ellipsis of an author list of eight or more
+# names), which print as \ldots: spaced periods, as the APA handout spaces them.
+SPAN = re.compile(r"(?P<url>https?://\S+)|\[(?P<ids>[^\[\]]*)\]|(?P<dots>\.\.\.)")
 URL = re.compile(r"https?://[A-Za-z0-9._~/:?=+-]+")
 
 SECTION = re.compile(r"(\d+)\. (.+)")
@@ -189,6 +194,7 @@ class _Context:
     cited: dict[str, None] = field(default_factory=dict)  # ids in the order the text cites them
     counts: Counter[str] = field(default_factory=Counter)
     subsection: int = 0
+    labels: dict[str, str] = field(default_factory=dict)  # caption label to the line that holds it
 
 
 def _line(ctx: _Context, token: Token) -> str:
@@ -277,7 +283,7 @@ def _bracket(content: str, ctx: _Context, where: Where, line: str) -> str:
 
 
 def _text(text: str, ctx: _Context, where: Where, in_em: bool, line: str) -> list[str]:
-    """One run of text with no straight double quote: URLs, brackets, arXiv ids, the rest."""
+    """One run of text with no straight double quote: URLs, brackets, ellipses, the rest."""
     pieces: list[str] = []
     pos = 0
     for match in SPAN.finditer(text):
@@ -291,11 +297,8 @@ def _text(text: str, ctx: _Context, where: Where, in_em: bool, line: str) -> lis
             if not URL.fullmatch(url):
                 raise ValueError(f"{line}: a URL with a character that \\url may not take: {url}")
             pieces.append(rf"\url{{{url}}}")
-        elif match["arxiv"]:
-            arxiv = match["arxiv"]
-            plain = f"arXiv {arxiv}"
-            link = rf"\href{{https://arxiv.org/abs/{arxiv}}}{{{plain}}}"
-            pieces.append(link if where == "entry" else plain)
+        elif match["dots"]:
+            pieces.append(r"\ldots{}")
         else:
             pieces.append(_bracket(match["ids"], ctx, where, line))
     pieces.append(escape(text[pos:], line))
@@ -391,7 +394,10 @@ def _paragraph(tokens: list[Token], i: int, ctx: _Context) -> tuple[str, int]:
     source = tokens[i + 1]
     match = CAPTION.match(source.content)
     if match and i + 3 < len(tokens) and tokens[i + 3].type == "table_open":
-        label = match[0][:-2]
+        label, line = match[0][:-2], _line(ctx, source)
+        if label in ctx.labels:
+            raise ValueError(f"{line}: {label} is the label of the table at {ctx.labels[label]}")
+        ctx.labels[label] = line
         text = inline(source, ctx, "caption")
         ctx.counts["captions"] += 1
         return table(tokens, i + 3, ctx, f"{label}:{text[len(label) + 1 :]}")
@@ -577,12 +583,21 @@ def _fence(tokens: list[Token], i: int, ctx: _Context) -> tuple[str, int]:
     return f"\\begin{{flushleft}}\\small\n{body}\n\\end{{flushleft}}\n\n", i + 1
 
 
+def _uncaptioned(tokens: list[Token], i: int, ctx: _Context) -> tuple[str, int]:
+    """A table reached as a block of its own has no caption paragraph directly before it. The
+    author decided on one caption above each table, so the build stops."""
+    raise ValueError(
+        f"{_line(ctx, tokens[i])}: a table with no caption paragraph directly before it, "
+        "such as 'Table 5.1. Text'"
+    )
+
+
 BLOCKS: dict[str, Callable[[list[Token], int, _Context], tuple[str, int]]] = {
     "heading_open": _heading,
     "paragraph_open": _paragraph,
     "bullet_list_open": _list,
     "ordered_list_open": _list,
-    "table_open": table,
+    "table_open": _uncaptioned,
     "fence": _fence,
 }
 
@@ -633,7 +648,7 @@ def references(entries: dict[str, Token], ctx: _Context) -> str:
     for key, token in entries.items():
         if key not in ctx.cited:
             raise ValueError(f"{_line(ctx, token)}: [{key}] is never cited in the text")
-    items = [f"\\bibitem{{{key}}} {inline(entries[key], ctx, 'entry')}" for key in order]
+    items = [f"\\bibitem{{{key}}} {inline(entries[key], ctx)}" for key in order]
     ctx.counts["references"] = len(items)
     return (
         "\\begin{thebibliography}{99}\n\\raggedright\n"

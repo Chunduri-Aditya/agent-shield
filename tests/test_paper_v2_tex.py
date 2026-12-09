@@ -43,7 +43,11 @@ STRETCH = "\\renewcommand{\\arraystretch}{1.15}"
 OPTIONAL_ARGUMENT = re.compile(
     r"(\\\\|\\item|\\toprule|\\midrule|\\bottomrule|\\endhead|\\endfirsthead)\s*\["
 )
-REF = "- [2601.00001] Ann Author (2026). *A title.* arXiv 2601.00001.\n"
+REF = (
+    "- [2601.00001] Ann Author (2026). *A title.* arXiv 2601.00001. "
+    "https://arxiv.org/abs/2601.00001\n"
+)
+CAPTION = "Table 1.1. A caption.\n\n"  # each table needs its caption paragraph
 
 
 def _doc(body: str, refs: str = REF, cite: str = "[2601.00001]", author: str = "") -> str:
@@ -176,6 +180,9 @@ def _tables(text: str) -> list[tuple[int, list[str]]]:
         ("\N{LATIN SMALL LETTER O WITH ACUTE}", r"\'o"),
         ("\N{LATIN SMALL LETTER I WITH ACUTE}", r"\'{\i}"),
         ("\N{LATIN SMALL LETTER A WITH TILDE}", r"\~a"),
+        ("\N{LATIN SMALL LETTER E WITH GRAVE}", r"\`e"),
+        ("\N{LATIN SMALL LETTER C WITH ACUTE}", r"\'c"),
+        ("\N{LATIN SMALL LETTER N WITH ACUTE}", r"\'n"),
     ],
 )
 def test_each_special_and_each_mapped_character_is_escaped(char: str, latex: str) -> None:
@@ -399,11 +406,11 @@ def test_code_or_a_mapped_character_in_a_heading_stops_the_build(title: str) -> 
 # 7. Tables.
 
 
-def _table(columns: int) -> str:
+def _table(columns: int, caption: str = CAPTION) -> str:
     head = "| " + " | ".join(f"h{k}" for k in range(columns)) + " |"
     rule = "|" + "---|" * columns
     row = "| " + " | ".join(f"c{k}" for k in range(columns)) + " |"
-    return f"{head}\n{rule}\n{row}\n{row}"
+    return f"{caption}{head}\n{rule}\n{row}\n{row}"
 
 
 @pytest.mark.parametrize(
@@ -434,20 +441,20 @@ def test_a_table_takes_the_full_width_and_a_font_by_its_column_count(
 
 def test_an_id_column_beside_long_text_gets_the_width_of_its_widest_id() -> None:
     text = " ".join(["words that wrap"] * 20)
-    body = f"| Id | Finding | Reason |\n|---|---|---|\n| W1 | {text} | {text} |\n"
+    body = f"{CAPTION}| Id | Finding | Reason |\n|---|---|---|\n| W1 | {text} | {text} |\n"
     f, c = _spec(_latex(body + f"| W15 | {text} | {text} |"))[0]
     w15 = (944 + 500 + 500) * 10 / 1000  # Times Roman W, 1 and 5 at 10 pt
     assert f / 1000 * LINE - c / 1000 * 6 >= w15 + SLACK
 
 
 def test_a_marker_comment_adds_no_width_and_a_word_runs_on_across_it() -> None:
-    plain = "| a | b |\n|---|---|\n| 52.1% | some text |"
-    marked = "| a | b |\n|---|---|\n| <!--n:a.long.key-->52.1<!--/n-->% | some text |"
+    plain = CAPTION + "| a | b |\n|---|---|\n| 52.1% | some text |"
+    marked = CAPTION + "| a | b |\n|---|---|\n| <!--n:a.long.key-->52.1<!--/n-->% | some text |"
     assert _spec(_latex(marked)) == _spec(_latex(plain))
 
 
 def test_a_citation_with_two_ids_is_one_unbreakable_piece() -> None:
-    body = "| a | b |\n|---|---|\n| [2601.00001, web-b] | " + "long text " * 30 + "|"
+    body = CAPTION + "| a | b |\n|---|---|\n| [2601.00001, web-b] | " + "long text " * 30 + "|"
     f, c = _spec(_render(body, refs=REF + "- [web-b] B. Other.\n").text)[0]
     # The printed mark, such as "[12, 13]", in Times Roman at 10 pt: [ 0 0 , space 0 0 ]
     printed = (333 + 500 + 500 + 250 + 250 + 500 + 500 + 333) * 10 / 1000
@@ -455,12 +462,27 @@ def test_a_citation_with_two_ids_is_one_unbreakable_piece() -> None:
 
 
 def test_a_caption_paragraph_moves_into_its_table_and_prints_once() -> None:
-    built = _render("Table 2.1. Send events per model.\n\n" + _table(2))
+    built = _render(_table(2, "Table 2.1. Send events per model.\n\n"))
     text = built.text
     assert text.count("Send events per model") == 1
     assert "\\caption*{Table 2.1: Send events per model.}\\\\\n\\toprule" in text
     assert built.captions == 1
-    assert "\\caption" not in _latex(_table(2))
+
+
+def test_a_table_with_no_caption_paragraph_stops_the_build() -> None:
+    with pytest.raises(ValueError, match=r"^t\.md:13: a table with no caption paragraph"):
+        _render(_table(2, ""))
+    with pytest.raises(ValueError, match=r"^t\.md:15: a table with no caption paragraph"):
+        _render(_table(2, "A paragraph that is no caption.\n\n"))
+
+
+def test_a_label_that_a_second_table_uses_stops_the_build() -> None:
+    with pytest.raises(
+        ValueError, match=r"^t\.md:20: Table 1\.1 is the label of the table at t\.md:13$"
+    ):
+        _render(_table(2) + "\n\n" + _table(2))
+    built = _render(_table(2) + "\n\n" + _table(2, "Table 1.2. Another caption.\n\n"))
+    assert (built.tables, built.captions) == (2, 2)
 
 
 @pytest.mark.parametrize(
@@ -484,15 +506,15 @@ def test_a_caption_label_is_a_number_or_an_appendix_letter_with_a_number(
 
 
 def test_an_appendix_caption_moves_into_its_table() -> None:
-    latex = _latex("Table B.1. The erratum rows.\n\n" + _table(2))
+    latex = _latex(_table(2, "Table B.1. The erratum rows.\n\n"))
     assert latex.count("The erratum rows") == 1
     assert "\\caption*{Table B.1: The erratum rows.}\\\\" in latex
 
 
 def test_a_row_with_more_cells_than_its_header_stops_the_build() -> None:
-    with pytest.raises(ValueError, match=r"^t\.md:15: a table row with more cells"):
-        _render("| a | b |\n|---|---|\n| 1 | 2 | 3 |")
-    latex = _latex("| a | b |\n|---|---|\n| x \\| y | 2 |\n| 1 |")
+    with pytest.raises(ValueError, match=r"^t\.md:17: a table row with more cells"):
+        _render(CAPTION + "| a | b |\n|---|---|\n| 1 | 2 | 3 |")
+    latex = _latex(CAPTION + "| a | b |\n|---|---|\n| x \\| y | 2 |\n| 1 |")
     assert r"\hspace{0pt}x \textbar{} y & \hspace{0pt}2 \\" in latex
     assert r"\hspace{0pt}1 & \hspace{0pt} \\" in latex
 
@@ -500,7 +522,7 @@ def test_a_row_with_more_cells_than_its_header_stops_the_build() -> None:
 # 8. References.
 
 
-def test_the_reference_list_follows_the_earliest_citation_and_links_arxiv_and_urls() -> None:
+def test_the_reference_list_follows_the_earliest_citation_and_prints_each_address() -> None:
     refs = (
         REF
         + "- [2601.00002] Bo (2026). Two. arXiv 2601.00002.\n- [web-x] Cy. Three. https://example.org/x.\n"
@@ -511,9 +533,17 @@ def test_the_reference_list_follows_the_earliest_citation_and_links_arxiv_and_ur
     assert r"\bibitem{web-x} Cy. Three. \url{https://example.org/x}." in text
     assert (
         r"\bibitem{2601.00001} Ann Author (2026). \emph{A title.} "
-        r"\href{https://arxiv.org/abs/2601.00001}{arXiv 2601.00001}." in text
+        r"arXiv 2601.00001. \url{https://arxiv.org/abs/2601.00001}" in text
     )
-    assert "arXiv 2601.00002" in _latex("Body cites arXiv 2601.00002 in words.")
+    assert "\\href" not in text
+    assert (
+        _latex("Body cites arXiv 2601.00002 in words.") == "Body cites arXiv 2601.00002 in words."
+    )
+
+
+def test_three_periods_print_as_an_ellipsis_in_text_and_stay_in_code() -> None:
+    assert _latex("A, B, C, D, E, F, ... Z (2026).") == r"A, B, C, D, E, F, \ldots{} Z (2026)."
+    assert _latex("Run `a...b`.") == r"Run \texttt{a.\allowbreak{}..b}."
 
 
 def test_an_entry_that_is_never_cited_stops_the_build() -> None:
@@ -544,11 +574,11 @@ def test_a_cited_id_with_no_entry_stops_the_build() -> None:
         ("***", "unknown block hr"),
         ("    indented code", "unknown block code_block"),
         ("3. starts at three", "an ordered list that starts at 3"),
-        ("| a |\n|--:|\n| 1 |", "a table column with its own alignment"),
+        (CAPTION + "| a |\n|--:|\n| 1 |", "a table column with its own alignment"),
     ],
 )
 def test_an_unknown_construct_stops_the_build(body: str, what: str) -> None:
-    with pytest.raises(ValueError, match=rf"^t\.md:1[34]: {re.escape(what)}"):
+    with pytest.raises(ValueError, match=rf"^t\.md:1[3-5]: {re.escape(what)}"):
         _render(body)
 
 
@@ -573,7 +603,9 @@ def test_the_counts_match_an_independent_count_of_the_draft(draft: str, built: t
         "appendices": len(re.findall(r"^## Appendix [A-Z]\. ", draft, re.M)),
         "subsections": len(re.findall(r"^### ", draft, re.M)),
         "tables": len(re.findall(r"^\|(?: *:?-+:? *\|)+$", draft, re.M)),
-        "captions": len(re.findall(r"^Table \d+(?:\.\d+)*[a-z]?\. .*\n\n\|", draft, re.M)),
+        "captions": len(
+            re.findall(r"^Table (?:\d+|[A-Z]\.\d+)(?:\.\d+)*[a-z]?\. .*\n\n\|", draft, re.M)
+        ),
         "number_markers": len(MARKER.findall(draft)),
         "quote_markers": draft.count("<!--q:"),
         "citations": sum(len(group.split(", ")) for group in groups),
