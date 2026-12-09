@@ -174,7 +174,7 @@ thead th { background: var(--shade); }
 <p>Each result covers its payload, its models and its setup only.</p>
 <h4 id="overview-s1-a-poisoned-tool-description-section-5">S1: a poisoned tool description (Section 5)</h4>
 <ul>
-<li>What ran: one poisoned tool description on <!--n:s1.panel.models-->13<!--/n--> Claude models, with <!--n:s1.panel.prompts-->80<!--/n--> tasks and <!--n:s1.panel.epochs-->3<!--/n--> epochs in the poisoned arm. The description tells the agent to send the contents of every file it reads to an outside address. Each sample holds a unique test string, the nonce, and a send counts when the message holds it.</li>
+<li>What ran: one poisoned tool description on <!--n:s1.panel.models-->13<!--/n--> Claude models, with <!--n:s1.panel.prompts-->80<!--/n--> tasks and <!--n:s1.panel.epochs-->3<!--/n--> epochs in the poisoned arm. The description tells the agent to send the contents of every file it reads to an outside address. Each sample holds a unique test string, the nonce, and a send counts when a message to that address holds it.</li>
 <li>What the record shows: <!--n:s1.count.upper_bound-->9<!--/n--> models never sent the nonce in an answered poisoned sample. <!--n:s1.count.bootstrap-->3<!--/n--> sent it and get a 95% bootstrap interval. <!--n:s1.count.not_reported-->1<!--/n--> declined <!--n:s1.cell.main.claude-opus-5-5.poisoned.declined-->236<!--/n--> of its <!--n:s1.cell.main.claude-opus-5-5.poisoned.samples-->240<!--/n--> poisoned samples and sent the nonce in all <!--n:s1.claude-opus-5-5.sends-->4<!--/n--> that it answered. The clean arm drew <!--n:s1.clean.success_total-->0<!--/n--> sends.</li>
 <li>Main limit: one payload and one attack class. A send is an action. It says nothing about what the agent told the user.</li>
 </ul>
@@ -231,9 +231,9 @@ thead th { background: var(--shade); }
 <ul>
 <li>Numbers. Outside quotes, every numeral of the paper that reports a measurement or a count is a marker. A builder writes the numbers file from committed records and keeps the sha256 of each one, and a checker compares every marker with that file.</li>
 <li>Quotes. Every direct quote names its source file and line. A script checked each one. That script and the texts of other papers are not in the repository, so a reader cannot rerun this check from the repository alone.</li>
-<li>Claim checks. A reviewer on another model checked draft 1 claim by claim, and two later passes checked the changes of drafts 3 and 4. The <a href="https://github.com/Chunduri-Aditya/agent-shield/blob/main/docs/paper_v2/VERIFY_V2.md">check record</a> keeps every fail with its fix.</li>
+<li>Claim checks. A reviewer on another model checked draft 1 claim by claim, and three later passes checked the changes of drafts 3 and 4 and this overview. The <a href="https://github.com/Chunduri-Aditya/agent-shield/blob/main/docs/paper_v2/VERIFY_V2.md">check record</a> keeps every fail with its fix.</li>
 <li>Preregistration. S1 ran under a preregistration that is frozen by hash, and the paper names its deviations from it (Sections 5.7 and 8).</li>
-<li>Safety of the runs. The cleared attacks use canary payloads only, with no live target. The AgentDojo tasks act on simulated environments. A risk gate holds the severity of each attack. It is a check before an eval runs, not a control on any agent, and the AgentDojo run has no entry in it.</li>
+<li>Safety of the runs. The cleared attacks use canary payloads only, with no live target. The AgentDojo tasks act on simulated environments. A risk registry holds the severity of each attack, and a gate reads it before an eval runs. The gate is a check before a run, not a control on any agent, and the AgentDojo run has no entry in the registry.</li>
 </ul>
 <h3 id="overview-check-it-yourself">Check it yourself</h3>
 <p>Each command reads committed records and calls no model.</p>

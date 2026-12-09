@@ -667,3 +667,5 @@ Fixed once in the commit that adds this subsection:
 - The reading test of the report named five unclear places. The overview now defines the send event, the nonce, the judge gate and the `stale_repeat` rule, and it rewords the note for the second coder.
 
 The status line of the draft now names this pass.
+
+The same reviewer then checked the fixes at `38262aa`: 14 rows, 10 pass, 4 pass with a note, 0 fail, counted from the verdict cells of its table. It calls B1 to B4 fixed and agrees that the overview holds no number that a decision binds. Three of its notes are wording, and the commit that adds this paragraph applies them: the overview says that a risk registry holds the severity and that a gate reads it, the nonce sentence names the address, and the overview and `README.md` line 140 count three later passes. The fourth note repeats that the extension of D66, D68 and D69 to the overview and the page is the author's decision.
