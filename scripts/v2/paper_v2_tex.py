@@ -1,0 +1,724 @@
+"""Write build/paper_v2/paper_v2.tex, one LaTeX file made from docs/paper_v2/PAPER_V2.md.
+
+The Markdown draft stays the source of record. `render` parses it with the `PARSER` of
+scripts/v2/paper_v2_page.py and writes each construct that the draft uses: the title block,
+numbered sections and appendices, paragraphs, flat lists, pipe tables as `longtable`, fenced
+code, code spans, emphasis, citations and the reference list. A number marker keeps its value
+and a quote marker keeps its quote. Their comments drop out.
+
+The generator refuses what it does not know. An unknown block or inline token, a character
+outside the character table, an unknown citation id, a section number out of order, a table row
+with more cells than its header, and raw HTML other than a marker each stop the build with the
+file and the line. The output is plain ASCII and uses only packages of TeX Live, so arXiv
+(pdfLaTeX) and tectonic (XeTeX) can both build it.
+
+The command prints one line with the counts. On an error it prints the message, writes nothing
+and exits 1.
+"""
+
+from __future__ import annotations
+
+import argparse
+import math
+import re
+import sys
+from collections import Counter
+from collections.abc import Callable, Iterator, Sequence
+from dataclasses import dataclass, field
+from pathlib import Path
+from string import Template
+from typing import Literal, NamedTuple
+
+from markdown_it.token import Token
+
+from scripts.v2.paper_v2_page import PAPER, PARSER
+
+REPO = Path(__file__).resolve().parents[2]
+OUT = "build/paper_v2/paper_v2.tex"
+
+# Where an inline block sits. A heading is a moving argument: a citation needs a plain text
+# form for the PDF bookmark, and a code span, a URL or a character outside ASCII is refused.
+# A caption is an argument too, so a URL is refused there. Only a reference entry links
+# "arXiv NNNN.NNNNN" to its abstract page.
+Where = Literal["body", "heading", "caption", "entry"]
+
+
+class Tex(NamedTuple):
+    text: str
+    sections: int  # numbered sections, without the appendices
+    appendices: int
+    subsections: int
+    tables: int
+    captions: int
+    number_markers: int
+    quote_markers: int
+    citations: int  # cited ids in the text: a bracket with two ids counts two
+    references: int
+    code_spans: int
+
+
+COUNTS = Tex._fields[1:]
+
+# Text: each LaTeX special, each bracket, and each character outside ASCII that the draft uses.
+# A bare "[" after \\ or \item would open an optional argument, so a bracket is always braced.
+# Any other character outside printable ASCII stops the build.
+TEXT = {
+    "\\": r"\textbackslash{}",
+    "{": r"\{",
+    "}": r"\}",
+    "$": r"\$",
+    "&": r"\&",
+    "#": r"\#",
+    "^": r"\textasciicircum{}",
+    "_": r"\_",
+    "%": r"\%",
+    "~": r"\textasciitilde{}",
+    "<": r"\textless{}",
+    ">": r"\textgreater{}",
+    "|": r"\textbar{}",
+    "[": "{[}",
+    "]": "{]}",
+    "\N{MULTIPLICATION SIGN}": r"$\times$",
+    "\N{GREEK SMALL LETTER KAPPA}": r"$\kappa$",
+    "\N{GREEK SMALL LETTER ALPHA}": r"$\alpha$",
+    "\N{GREATER-THAN OR EQUAL TO}": r"$\geq$",
+    "\N{MINUS SIGN}": "$-$",
+    "\N{EM DASH}": "---",
+    "\N{EN DASH}": "--",
+    "\N{RIGHT SINGLE QUOTATION MARK}": "'",
+    "\N{LEFT DOUBLE QUOTATION MARK}": "``",
+    "\N{RIGHT DOUBLE QUOTATION MARK}": "''",
+    "\N{LATIN SMALL LETTER E WITH ACUTE}": r"\'e",
+    "\N{LATIN SMALL LETTER O WITH ACUTE}": r"\'o",
+    "\N{LATIN SMALL LETTER I WITH ACUTE}": r"\'{\i}",
+    "\N{LATIN SMALL LETTER A WITH TILDE}": r"\~a",
+}
+
+# Code: the typewriter font holds the ASCII glyphs at their own codes, so a special that has no
+# plain escape is set by its code. A hyphen gets an empty group, so two never join into a dash.
+CODE = {
+    "\\": r"{\char92}",
+    "{": r"{\char123}",
+    "}": r"{\char125}",
+    "^": r"{\char94}",
+    "~": r"{\char126}",
+    "_": r"{\char95}",
+    "$": r"\$",
+    "&": r"\&",
+    "#": r"\#",
+    "%": r"\%",
+    "-": "-{}",
+}
+BREAK_AFTER = frozenset("/_.-")
+BREAK = r"\allowbreak{}"
+HEX_RUN = re.compile(r"[0-9a-fA-F]{16,}")
+HEX_STEP = 8
+
+# Two pieces that meet in one of these pairs would form a TeX ligature (a dash, a curly quote
+# or an inverted mark) that the source does not hold, so an empty group goes between them.
+LIGATURES = frozenset({"--", "''", "``", "!`", "?`"})
+QUOTES = ("``", "''")
+
+NUMBER_OPEN = re.compile(r"<!--n:[^>|]+?(?:\|[A-Za-z]+)*-->")
+QUOTE_OPEN = re.compile(r"<!--q:[^>]+-->")
+CLOSE = {"n": "<!--/n-->", "q": "<!--/q-->"}
+
+ID = re.compile(r"\d{4}\.\d{5}|web-[a-z0-9-]+")
+LOOKS_LIKE_ID = re.compile(r"\b\d{4}\.\d{5}\b|\bweb-")
+LABEL = re.compile(rf"\[({ID.pattern})\] ")
+SPAN = re.compile(r"(?P<url>https?://\S+)|\[(?P<ids>[^\[\]]*)\]|arXiv (?P<arxiv>\d{4}\.\d{5})\b")
+URL = re.compile(r"https?://[A-Za-z0-9._~/:?=+-]+")
+
+SECTION = re.compile(r"(\d+)\. (.+)")
+APPENDIX = re.compile(r"Appendix ([A-Z])\. (.+)")
+SUBSECTION = re.compile(r"(\d+|[A-Z])\.(\d+) (.+)")
+CAPTION = re.compile(r"Table \d+(?:\.\d+)*[a-z]?\. ")
+
+# Table columns. Nothing compiles here, so a model sets the widths: each column gets the width
+# of its widest unbreakable piece, and the rest of the line goes where a cell wants to stay on
+# one line. Widths of Times Roman from its AFM file, in thousandths of the font size.
+LINE = 469.755  # \linewidth in pt: letter paper with 1 inch margins leaves 6.5 in
+DEFAULT_SEP = 6  # \tabcolsep of the article class, in pt
+# (most columns, size command, font size in pt, \tabcolsep in pt)
+TIERS = ((5, r"\small", 10, 6), (8, r"\footnotesize", 9, 4), (sys.maxsize, r"\scriptsize", 8, 3))
+LOWER: tuple[int, ...] = (444, 500, 444, 500, 444, 333, 500, 500, 278, 278, 500, 278, 778)
+LOWER += (500, 500, 500, 500, 333, 389, 278, 500, 500, 722, 500, 500, 444)  # n to z
+UPPER: tuple[int, ...] = (722, 667, 667, 722, 611, 556, 722, 722, 333, 389, 722, 611, 889)
+UPPER += (722, 722, 556, 722, 667, 556, 611, 722, 722, 944, 722, 722, 611)  # N to Z
+OTHER = {" ": 250, "\N{NO-BREAK SPACE}": 250, ".": 250, ",": 250, ":": 278, ";": 278}
+OTHER |= {"-": 333, "(": 333, ")": 333, "[": 333, "]": 333, "/": 278, "%": 833, "'": 333}
+DIGIT, ANY, MONO = 500, 600, 525  # MONO: every character of the typewriter font
+BOLD = 1.08  # the bold header row against roman text
+SLACK = 2.0  # pt that a column keeps beyond its widest piece
+WISH = 20  # a cell wants at most this many times the font size to stay on one line
+CITE_MARK = re.compile(rf"\[(?:{ID.pattern})(?:, (?:{ID.pattern}))*\]")
+
+# The draft opens with these blocks, three tokens apart: the title, the author line, the
+# Status paragraph, the Abstract heading, its one paragraph, and the next heading.
+FRONT = (
+    ("heading_open", "h1"),
+    ("paragraph_open", "p"),
+    ("paragraph_open", "p"),
+    ("heading_open", "h2"),
+    ("paragraph_open", "p"),
+    ("heading_open", "h2"),
+)
+FRONT_END = 3 * (len(FRONT) - 1)
+ITEM_PARTS = frozenset({"list_item_open", "list_item_close", "paragraph_open", "paragraph_close"})
+
+
+@dataclass
+class _Context:
+    """The running state of one render: counts, section numbers and the citation order."""
+
+    name: str
+    lines: list[str]
+    keys: frozenset[str] = frozenset()
+    cited: dict[str, None] = field(default_factory=dict)  # ids in the order the text cites them
+    counts: Counter[str] = field(default_factory=Counter)
+    subsection: int = 0
+
+
+def _line(ctx: _Context, token: Token) -> str:
+    return f"{ctx.name}:{token.map[0] + 1 if token.map else 0}"
+
+
+def _join(pieces: Sequence[str]) -> str:
+    out = ""
+    for piece in pieces:
+        if out and piece and out[-1] + piece[0] in LIGATURES:
+            out += "{}"
+        out += piece
+    return out
+
+
+def _hex_breaks(text: str) -> set[int]:
+    """Positions inside a run of 16 or more hex characters, after each 8 of them, where a
+    line may break. Text, code and the column widths use the same positions."""
+    return {
+        run.start() + step
+        for run in HEX_RUN.finditer(text)
+        for step in range(HEX_STEP, len(run.group()), HEX_STEP)
+    }
+
+
+def escape(text: str, where: str) -> str:
+    """Plain text as LaTeX text, with a break point in a long hex run. A straight double quote
+    passes through: `inline` turns it into an opening or a closing quote, because that depends
+    on the whole inline block."""
+    breaks = _hex_breaks(text)
+    pieces: list[str] = []
+    for pos, char in enumerate(text):
+        if pos in breaks:
+            pieces.append(BREAK)
+        if char in TEXT:
+            pieces.append(TEXT[char])
+        elif " " <= char <= "~":
+            pieces.append(char)
+        else:
+            raise ValueError(f"{where}: unknown character {char!r} (U+{ord(char):04X})")
+    return _join(pieces)
+
+
+def code(text: str, where: str) -> str:
+    """One code span or one fenced line as the argument of \\texttt. A line may break after
+    each / _ . - and inside a run of 16 or more hex characters after each 8 of them."""
+    if text.startswith(" ") or "  " in text:
+        raise ValueError(
+            f"{where}: code that starts with a space or holds two spaces in a row: {text!r}"
+        )
+    breaks = _hex_breaks(text)
+    out: list[str] = []
+    for pos, char in enumerate(text):
+        if not " " <= char <= "~":
+            raise ValueError(f"{where}: character {char!r} outside printable ASCII in code")
+        if pos in breaks:
+            out.append(BREAK)
+        out.append(CODE.get(char, char))
+        if char in BREAK_AFTER:
+            out.append(BREAK)
+    return "".join(out)
+
+
+def _bracket(content: str, ctx: _Context, where: Where, line: str) -> str:
+    ids = content.split(", ")
+    if all(ID.fullmatch(part) for part in ids):
+        for part in ids:
+            if part not in ctx.keys:
+                raise ValueError(f"{line}: [{part}] has no entry in the reference list")
+            ctx.cited.setdefault(part, None)
+        ctx.counts["citations"] += len(ids)
+        cite = rf"\cite{{{','.join(ids)}}}"
+        return rf"\texorpdfstring{{{cite}}}{{[{content}]}}" if where == "heading" else cite
+    if LOOKS_LIKE_ID.search(content):
+        raise ValueError(f"{line}: a bracket that mixes a citation id with other text: [{content}]")
+    return "{[}" + escape(content, line) + "{]}"
+
+
+def _text(text: str, ctx: _Context, where: Where, in_em: bool, line: str) -> list[str]:
+    """One run of text with no straight double quote: URLs, brackets, arXiv ids, the rest."""
+    pieces: list[str] = []
+    pos = 0
+    for match in SPAN.finditer(text):
+        pieces.append(escape(text[pos : match.start()], line))
+        pos = match.end()
+        if match["url"]:
+            url = match["url"].rstrip(".,")
+            pos = match.start() + len(url)
+            if in_em or where in ("heading", "caption"):
+                raise ValueError(f"{line}: a URL inside emphasis, a heading or a caption: {url}")
+            if not URL.fullmatch(url):
+                raise ValueError(f"{line}: a URL with a character that \\url may not take: {url}")
+            pieces.append(rf"\url{{{url}}}")
+        elif match["arxiv"]:
+            arxiv = match["arxiv"]
+            plain = f"arXiv {arxiv}"
+            link = rf"\href{{https://arxiv.org/abs/{arxiv}}}{{{plain}}}"
+            pieces.append(link if where == "entry" else plain)
+        else:
+            pieces.append(_bracket(match["ids"], ctx, where, line))
+    pieces.append(escape(text[pos:], line))
+    return pieces
+
+
+def _marker(comment: str, open_markers: list[str], ctx: _Context, line: str) -> None:
+    if NUMBER_OPEN.fullmatch(comment):
+        open_markers.append("n")
+        ctx.counts["number_markers"] += 1
+    elif QUOTE_OPEN.fullmatch(comment):
+        open_markers.append("q")
+        ctx.counts["quote_markers"] += 1
+    elif open_markers and comment == CLOSE[open_markers[-1]]:
+        open_markers.pop()
+    else:
+        raise ValueError(
+            f"{line}: raw HTML other than a number or quote marker, or a marker closed out of "
+            f"order: {comment!r}"
+        )
+
+
+def inline(token: Token, ctx: _Context, where: Where = "body") -> str:
+    """The LaTeX of one inline block. Straight double quotes alternate between an opening and
+    a closing quote. The marker comments drop out and their contents stay."""
+    line = _line(ctx, token)
+    pieces: list[str] = []
+    quotes = 0
+    em = 0
+    open_markers: list[str] = []
+    for child in token.children or []:
+        if child.type == "text":
+            if where == "heading" and not child.content.isascii():
+                raise ValueError(f"{line}: a character outside ASCII in a heading")
+            for k, part in enumerate(child.content.split('"')):
+                if k:
+                    pieces.append(QUOTES[quotes % 2])
+                    quotes += 1
+                pieces.extend(_text(part, ctx, where, em > 0, line))
+        elif child.type == "code_inline":
+            if where == "heading":
+                raise ValueError(f"{line}: a code span in a heading: {child.content!r}")
+            pieces.append(rf"\texttt{{{code(child.content, line)}}}")
+            ctx.counts["code_spans"] += 1
+        elif child.type == "em_open":
+            em += 1
+            pieces.append(r"\emph{")
+        elif child.type == "em_close":
+            em -= 1
+            pieces.append("}")
+        elif child.type == "html_inline":
+            _marker(child.content, open_markers, ctx, line)
+        else:
+            raise ValueError(f"{line}: unknown inline token {child.type} {child.markup!r}")
+    if quotes % 2:
+        raise ValueError(f"{line}: an odd count of straight double quotes ({quotes})")
+    if open_markers:
+        raise ValueError(f"{line}: a marker that is not closed")
+    return _join(pieces)
+
+
+def _heading(tokens: list[Token], i: int, ctx: _Context) -> tuple[str, int]:
+    tag, line = tokens[i].tag, _line(ctx, tokens[i])
+    title = inline(tokens[i + 1], ctx, "heading")
+    appendices = ctx.counts["appendices"]
+    if tag == "h2" and (match := APPENDIX.fullmatch(title)):
+        letter = chr(ord("A") + appendices)
+        if match[1] != letter:
+            raise ValueError(f"{line}: Appendix {match[1]} where Appendix {letter} comes next")
+        ctx.counts["appendices"] += 1
+        ctx.subsection = 0
+        start = "\\appendix\n" if letter == "A" else ""
+        return f"{start}\\section{{{match[2]}}}\n\n", i + 3
+    if tag == "h2" and (match := SECTION.fullmatch(title)):
+        number = ctx.counts["sections"] + 1
+        if appendices or int(match[1]) != number:
+            raise ValueError(f"{line}: section {match[1]} where section {number} comes next")
+        ctx.counts["sections"] += 1
+        ctx.subsection = 0
+        return f"\\section{{{match[2]}}}\n\n", i + 3
+    if tag == "h3" and (match := SUBSECTION.fullmatch(title)):
+        owner = chr(ord("A") + appendices - 1) if appendices else str(ctx.counts["sections"])
+        label = f"{owner}.{ctx.subsection + 1}"
+        if f"{match[1]}.{match[2]}" != label:
+            raise ValueError(f"{line}: subsection {match[1]}.{match[2]} where {label} comes next")
+        ctx.subsection += 1
+        ctx.counts["subsections"] += 1
+        return f"\\subsection{{{match[3]}}}\n\n", i + 3
+    raise ValueError(f"{line}: unknown heading {tag} {tokens[i + 1].content!r}")
+
+
+def _paragraph(tokens: list[Token], i: int, ctx: _Context) -> tuple[str, int]:
+    source = tokens[i + 1]
+    match = CAPTION.match(source.content)
+    if match and i + 3 < len(tokens) and tokens[i + 3].type == "table_open":
+        label = match[0][:-2]
+        text = inline(source, ctx, "caption")
+        ctx.counts["captions"] += 1
+        return table(tokens, i + 3, ctx, f"{label}:{text[len(label) + 1 :]}")
+    return inline(source, ctx) + "\n\n", i + 3
+
+
+def _list(tokens: list[Token], i: int, ctx: _Context) -> tuple[str, int]:
+    opening = tokens[i]
+    line = _line(ctx, opening)
+    if opening.attrGet("start") is not None:
+        raise ValueError(f"{line}: an ordered list that starts at {opening.attrGet('start')}")
+    env = "itemize" if opening.type == "bullet_list_open" else "enumerate"
+    close = opening.type.replace("_open", "_close")
+    items: list[list[str]] = []
+    j = i + 1
+    while tokens[j].type != close:
+        token = tokens[j]
+        if token.type == "list_item_open":
+            items.append([])
+        elif token.type == "inline":
+            items[-1].append(inline(token, ctx))
+        elif token.type not in ITEM_PARTS:
+            raise ValueError(f"{_line(ctx, token)}: {token.type} inside a list item")
+        j += 1
+    body = "\n".join("\\item " + "\n\n".join(paragraphs) for paragraphs in items)
+    return f"\\begin{{{env}}}\n{body}\n\\end{{{env}}}\n\n", j + 1
+
+
+def _squash(row: str) -> str:
+    return "".join(row.replace("\\|", "|").split()).strip("|")
+
+
+class Layout(NamedTuple):
+    size: str  # the LaTeX that opens the group of the table: the font size and \tabcolsep
+    sep: int  # \tabcolsep in pt
+    avail: float  # pt left for the text of all columns after the padding of each column
+    need: list[float]  # pt per column: its widest unbreakable piece plus the slack
+    parts: list[int]  # F per column in thousandths, summing to 1000
+
+
+def _units(char: str) -> int:
+    if "a" <= char <= "z":
+        return LOWER[ord(char) - ord("a")]
+    if "A" <= char <= "Z":
+        return UPPER[ord(char) - ord("A")]
+    if "0" <= char <= "9":
+        return DIGIT
+    return OTHER.get(char, ANY)
+
+
+def _cite_mark(match: re.Match[str]) -> str:
+    return "[" + ",\N{NO-BREAK SPACE}".join("00" for _ in match[0].split(", ")) + "]"
+
+
+def _glyphs(cell: Token) -> Iterator[tuple[str, bool, bool]]:
+    """(character, typewriter, a line may break after it) for the text and code of one cell.
+    A marker comment adds nothing, and a word runs on across it. A citation stands for its
+    printed form, which \\cite does not break."""
+    for child in cell.children or []:
+        if child.type == "text":
+            text = CITE_MARK.sub(_cite_mark, child.content)
+            breaks = _hex_breaks(text)
+            for pos, char in enumerate(text):
+                yield char, False, char == "-" or pos + 1 in breaks
+        elif child.type == "code_inline":
+            breaks = _hex_breaks(child.content)
+            for pos, char in enumerate(child.content):
+                yield char, True, char in BREAK_AFTER or pos + 1 in breaks
+
+
+def _measure(cell: Token, font: int, bold: bool) -> tuple[float, float]:
+    """(width of the widest unbreakable piece, width of the whole cell on one line) in pt."""
+    widest = line = piece = 0.0
+    for char, mono, breaks in _glyphs(cell):
+        width = font / 1000 * (MONO if mono else _units(char) * (BOLD if bold else 1.0))
+        line += width
+        piece = 0.0 if char == " " else piece + width
+        widest = max(widest, piece)
+        if breaks:
+            piece = 0.0
+    return widest, line
+
+
+def _share(need: list[float], wish: list[float], avail: float) -> list[float]:
+    """Each column gets its need. The rest of the line goes to the columns in proportion to
+    how much more they wish for. When the needs do not fit, every column shrinks alike."""
+    total = sum(need)
+    if total >= avail:
+        return [x * avail / total for x in need]
+    room = [max(0.0, w - x) for w, x in zip(wish, need, strict=True)]
+    extra = avail - total
+    if not sum(room):
+        return [x + extra / len(need) for x in need]
+    return [x + extra * r / sum(room) for x, r in zip(need, room, strict=True)]
+
+
+def layout(rows: list[list[Token]]) -> Layout:
+    """The font, the padding and the column widths of one table, header row first."""
+    columns = len(rows[0])
+    command, font, sep = next(tier[1:] for tier in TIERS if columns <= tier[0])
+    need, wish = [SLACK] * columns, [0.0] * columns
+    for r, row in enumerate(rows):
+        for c, cell in enumerate(row):
+            widest, line = _measure(cell, font, bold=r == 0)
+            need[c] = max(need[c], widest + SLACK)
+            wish[c] = max(wish[c], min(line, WISH * font))
+    avail = LINE - 2 * columns * sep
+    width = _share(need, wish, avail)
+    # Each F rounds up, so no column falls below its width. The column with the most width
+    # above its need takes the rest, so the F values sum to 1000.
+    parts = [math.ceil(1000 * w / avail) for w in width]
+    rest = max(range(columns), key=lambda k: width[k] - need[k])
+    parts[rest] = 1000 - (sum(parts) - parts[rest])
+    size = command if sep == DEFAULT_SEP else rf"{command}\setlength{{\tabcolsep}}{{{sep}pt}}"
+    return Layout(size, sep, avail, need, parts)
+
+
+def table(tokens: list[Token], i: int, ctx: _Context, caption: str = "") -> tuple[str, int]:
+    """One pipe table as a longtable with booktabs rules and a header that repeats on each
+    page. A source row must hold the cells that the parser kept, so no cell is dropped."""
+    rows: list[list[Token]] = []
+    row = tokens[i]
+    j = i + 1
+    while tokens[j].type != "table_close":
+        token = tokens[j]
+        if token.type == "tr_open":
+            rows.append([])
+            row = token
+        elif token.type in ("th_open", "td_open") and token.attrs:
+            raise ValueError(f"{_line(ctx, row)}: a table column with its own alignment")
+        elif token.type == "inline":
+            rows[-1].append(token)
+        elif token.type == "tr_close":
+            source = ctx.lines[row.map[0]] if row.map else ""
+            if _squash(source) != _squash("|".join(cell.content for cell in rows[-1])):
+                raise ValueError(f"{_line(ctx, row)}: a table row with more cells than its header")
+        j += 1
+    head = [r"\textbf{" + inline(cell, ctx) + "}" for cell in rows[0]]
+    body = [[inline(cell, ctx) for cell in row] for row in rows[1:]]
+    plan = layout(rows)
+    # Column k is F_k \linewidth less C_k \tabcolsep with C_k = 2 N F_k, so each column gives
+    # up padding in proportion to its width and the columns with their padding fill the line.
+    pad = 2 * len(head)
+    spec = "".join(
+        rf">{{\raggedright\arraybackslash}}p{{\dimexpr {part / 1000:.3f}\linewidth"
+        rf"-{part * pad / 1000:.3f}\tabcolsep\relax}}"
+        for part in plan.parts
+    )
+    header = " & ".join(r"\hspace{0pt}" + cell for cell in head) + r" \\"
+    lines = [
+        "{" + plan.size,
+        f"\\begin{{longtable}}{{{spec}}}",
+        *([f"\\caption*{{{caption}}}\\\\"] if caption else []),
+        r"\toprule",
+        header,
+        r"\midrule",
+        r"\endfirsthead",
+        r"\toprule",
+        header,
+        r"\midrule",
+        r"\endhead",
+        *(" & ".join(r"\hspace{0pt}" + cell for cell in row) + r" \\" for row in body),
+        r"\bottomrule",
+        r"\end{longtable}",
+        "}",
+    ]
+    ctx.counts["tables"] += 1
+    return "\n".join(lines) + "\n\n", j + 1
+
+
+def _fence(tokens: list[Token], i: int, ctx: _Context) -> tuple[str, int]:
+    fence = tokens[i]
+    start = fence.map[0] + 2 if fence.map else 0
+    lines = [
+        r"\texttt{" + code(text, f"{ctx.name}:{start + k}") + "}"
+        for k, text in enumerate(fence.content.split("\n")[:-1])
+    ]
+    body = "\\\\\n".join(lines)
+    return f"\\begin{{flushleft}}\\small\n{body}\n\\end{{flushleft}}\n\n", i + 1
+
+
+BLOCKS: dict[str, Callable[[list[Token], int, _Context], tuple[str, int]]] = {
+    "heading_open": _heading,
+    "paragraph_open": _paragraph,
+    "bullet_list_open": _list,
+    "ordered_list_open": _list,
+    "table_open": table,
+    "fence": _fence,
+}
+
+
+def _entries(tokens: list[Token], ctx: _Context) -> tuple[int, dict[str, Token]]:
+    """The index of the ## References heading and each entry by id, with its [id] label cut."""
+    starts = [
+        i
+        for i, token in enumerate(tokens)
+        if token.type == "heading_open" and tokens[i + 1].content == "References"
+    ]
+    if len(starts) != 1 or tokens[starts[0]].tag != "h2":
+        raise ValueError(f"{ctx.name}: the draft needs one ## References section")
+    start = starts[0]
+    rest = tokens[start + 3 :]
+    if (
+        not rest
+        or rest[0].type != "bullet_list_open"
+        or rest[-1].type != "bullet_list_close"
+        or any(token.type.endswith("list_open") for token in rest[1:])
+    ):
+        raise ValueError(
+            f"{_line(ctx, tokens[start])}: ## References must end the draft with one list"
+        )
+    entries: dict[str, Token] = {}
+    for token in rest[1:-1]:
+        if token.type in ITEM_PARTS:
+            continue
+        line = _line(ctx, token)
+        match = LABEL.match(token.content) if token.type == "inline" else None
+        if match is None:
+            raise ValueError(
+                f"{line}: a reference entry must be one paragraph that opens with [id]"
+            )
+        if match[1] in entries:
+            raise ValueError(f"{line}: a second entry for [{match[1]}]")
+        children = token.children or []
+        label = children[0].copy(content=children[0].content[len(match[0]) :])
+        entries[match[1]] = token.copy(children=[label, *children[1:]])
+    return start, entries
+
+
+def references(entries: dict[str, Token], ctx: _Context) -> str:
+    """The reference list in the order of the earliest citation of each entry."""
+    order = list(ctx.cited)
+    for key, token in entries.items():
+        if key not in ctx.cited:
+            raise ValueError(f"{_line(ctx, token)}: [{key}] is never cited in the text")
+    items = [f"\\bibitem{{{key}}} {inline(entries[key], ctx, 'entry')}" for key in order]
+    ctx.counts["references"] = len(items)
+    return "\\begin{thebibliography}{99}\n" + "\n".join(items) + "\n\\end{thebibliography}\n"
+
+
+def _front(tokens: list[Token], ctx: _Context) -> dict[str, str]:
+    """The title, the author, the abstract and the Status paragraph, in the printed order."""
+    for k, (kind, tag) in enumerate(FRONT):
+        token = tokens[3 * k] if 3 * k < len(tokens) else None
+        if token is None or token.type != kind or token.tag != tag:
+            where = _line(ctx, token) if token else ctx.name
+            raise ValueError(
+                f"{where}: the draft must open with the # title, the author line, the Status "
+                "paragraph, ## Abstract with one paragraph, and then a ## heading"
+            )
+    title, author, status, abstract_head, abstract = (tokens[3 * k + 1] for k in range(5))
+    if abstract_head.content != "Abstract" or not status.content.startswith("Status: "):
+        raise ValueError(f"{_line(ctx, status)}: the Status paragraph or ## Abstract is missing")
+    line = _line(ctx, author)
+    kids = author.children or []
+    parts = kids[0].content[:-2].split(", ") if kids else []
+    if (
+        [kid.type for kid in kids] != ["text", "code_inline"]
+        or not kids[0].content.endswith(", ")
+        or len(parts) != 2
+    ):
+        raise ValueError(f"{line}: the author line must be 'Name, Affiliation, `email`'")
+    ctx.counts["code_spans"] += 1
+    name, affiliation = (escape(part, line) for part in parts)
+    return {
+        "title": inline(title, ctx, "heading"),
+        "author": rf"{name}\\ {affiliation}\\ \texttt{{{code(kids[1].content, line)}}}",
+        "abstract": inline(abstract, ctx),
+        "status": inline(status, ctx)[len("Status:") :],
+    }
+
+
+def render(text: str, name: str) -> Tex:
+    """The draft as one LaTeX document, with the counts of what it holds."""
+    tokens = PARSER.parse(text)
+    ctx = _Context(name, text.splitlines())
+    start, entries = _entries(tokens, ctx)
+    ctx.keys = frozenset(entries)
+    front = _front(tokens, ctx)
+    body: list[str] = []
+    i = FRONT_END
+    while i < start:
+        handler = BLOCKS.get(tokens[i].type)
+        if handler is None:
+            raise ValueError(f"{_line(ctx, tokens[i])}: unknown block {tokens[i].type}")
+        latex, i = handler(tokens, i, ctx)
+        body.append(latex)
+    bibliography = references(entries, ctx)
+    document = DOCUMENT.substitute(front, name=name, body="".join(body), bibliography=bibliography)
+    return Tex(document, *(ctx.counts[count] for count in COUNTS))
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="scripts.v2.paper_v2_tex", description=__doc__)
+    parser.add_argument("--out", type=Path, default=REPO / OUT, help=f"default {OUT}")
+    args = parser.parse_args(argv)
+    try:
+        tex = render((REPO / PAPER).read_text(encoding="utf-8"), PAPER)
+    except ValueError as error:
+        print(error, file=sys.stderr)
+        return 1
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(tex.text, encoding="ascii", newline="\n")
+    print(f"{args.out}: " + ", ".join(f"{getattr(tex, count)} {count}" for count in COUNTS))
+    return 0
+
+
+# \LTcapwidth takes \textwidth, not \linewidth: the kernel sets \linewidth only at
+# \begin{document} (latex.ltx, \document), so in the preamble it is still 0pt, and a caption of
+# that width would set one word per line. With one column the two widths are the same.
+DOCUMENT = Template(r"""% Made from $name by scripts/v2/paper_v2_tex.py. Do not edit this file.
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{mathptmx}
+\usepackage{microtype}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!70!black,
+  citecolor=blue!70!black,
+  urlcolor=blue!70!black
+}
+\setlength{\LTcapwidth}{\textwidth}
+\captionsetup{font=small,justification=raggedright,singlelinecheck=false}
+\setlength{\emergencystretch}{2em}
+
+\title{$title}
+\author{$author}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+$abstract
+\end{abstract}
+
+{\small\noindent\textbf{Status:}$status\par}
+
+$body$bibliography\end{document}
+""")
+
+
+if __name__ == "__main__":
+    sys.exit(main())

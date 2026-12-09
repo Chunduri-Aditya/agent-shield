@@ -479,6 +479,16 @@ paper:
 paper-v2-page:
 	uv run python -m scripts.v2.paper_v2_page
 
+# Build build/paper_v2/paper_v2.tex from docs/paper_v2/PAPER_V2.md (no model calls)
+paper-v2-tex:
+	uv run python -m scripts.v2.paper_v2_tex
+
+# Build build/paper_v2/paper_v2.pdf from build/paper_v2/paper_v2.tex with tectonic (no model calls)
+paper-v2-pdf: paper-v2-tex
+	@tectonic --version
+	tectonic --untrusted --keep-logs -o build/paper_v2 build/paper_v2/paper_v2.tex
+	@md5 -q build/paper_v2/paper_v2.pdf
+
 # Build results/paper_v2/FORMAT_SURVEY.numbers.json and docs/paper_v2/FORMAT_SURVEY.md from the cited papers (no model calls)
 format-survey:
 	uv run python -m scripts.v2.format_survey build

@@ -139,6 +139,7 @@ files = [
     "scripts/pilot/overnight_local.py",
     "scripts/agentdojo_rows.py",
     "scripts/v2/paper_v2_page.py",
+    "scripts/v2/paper_v2_tex.py",
     "scripts/v2/format_survey.py",
 ]
 # agent_shield/targets/ adapters intentionally import external sibling projects
