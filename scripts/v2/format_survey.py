@@ -44,6 +44,9 @@ from itertools import pairwise
 from pathlib import Path
 from typing import Any
 
+# The build owns the label of a caption paragraph. CAPTION below is the caption of a paper.
+from scripts.v2.paper_v2_tex import CAPTION as CAPTION_PARAGRAPH
+
 REPO = Path(__file__).resolve().parents[2]
 DRAFT = "docs/paper_v2/PAPER_V2.md"
 VIEWS = "results/paper_v2/FORMAT_VIEWS.jsonl"
@@ -415,7 +418,6 @@ REFERENCES_HEADING = re.compile(r"^## References\s*$", re.M)
 REFERENCE_LINE = re.compile(r"^- \[[^\]]+\].*$", re.M)
 QUOTE = re.compile(r"<!--q:[^>]*-->(.*?)<!--/q-->", re.S)
 LONG_QUOTE_WORDS = 40
-CAPTION_PARAGRAPH = re.compile(r"Table \d+(\.\d+)*[a-z]?\. ")
 DRAFT_FEATURES = (
     "title_words",
     "abstract_words",

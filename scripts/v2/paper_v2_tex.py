@@ -94,8 +94,9 @@ TEXT = {
     "\N{LATIN SMALL LETTER A WITH TILDE}": r"\~a",
 }
 
-# Code: the typewriter font holds the ASCII glyphs at their own codes, so a special that has no
-# plain escape is set by its code. A hyphen gets an empty group, so two never join into a dash.
+# Code: the T1 typewriter font holds \ { } ^ ~ _ at their ASCII codes (t1enc.def), so a special
+# that has no plain escape is set by its code. A hyphen gets an empty group, so two never join
+# into a dash.
 CODE = {
     "\\": r"{\char92}",
     "{": r"{\char123}",
@@ -112,11 +113,15 @@ CODE = {
 BREAK_AFTER = frozenset("/_.-")
 BREAK = r"\allowbreak{}"
 HEX_RUN = re.compile(r"[0-9a-fA-F]{16,}")
-HEX_STEP = 8
+HEX_STEP = 4
+MIN_TAIL = 3  # a break leaves at least this many characters of its token on the next line
 
-# Two pieces that meet in one of these pairs would form a TeX ligature (a dash, a curly quote
-# or an inverted mark) that the source does not hold, so an empty group goes between them.
-LIGATURES = frozenset({"--", "''", "``", "!`", "?`"})
+# Two pieces that meet in one of these pairs would form a TeX ligature (a dash, a curly quote,
+# an inverted mark, a guillemet or a low quote) that the source does not hold, so an empty
+# group goes between them. The pairs of two printable ASCII characters in the ligature program
+# of the T1 font ec-lmr10.tfm, besides ff, fi and fl. latex.ltx guards the same characters in
+# verbatim typewriter text (\verbatim@nolig@list: ` < > , ' -).
+LIGATURES = frozenset({"--", "''", "``", "!`", "?`", ",,", "<<", ">>"})
 QUOTES = ("``", "''")
 
 NUMBER_OPEN = re.compile(r"<!--n:[^>|]+?(?:\|[A-Za-z]+)*-->")
@@ -132,7 +137,9 @@ URL = re.compile(r"https?://[A-Za-z0-9._~/:?=+-]+")
 SECTION = re.compile(r"(\d+)\. (.+)")
 APPENDIX = re.compile(r"Appendix ([A-Z])\. (.+)")
 SUBSECTION = re.compile(r"(\d+|[A-Z])\.(\d+) (.+)")
-CAPTION = re.compile(r"Table \d+(?:\.\d+)*[a-z]?\. ")
+# A caption paragraph opens with its label: "Table 5.1. ", "Table 6.4a. " or, in an appendix,
+# "Table B.1. ". scripts/v2/format_survey.py counts caption paragraphs with this pattern too.
+CAPTION = re.compile(r"Table (?:\d+|[A-Z]\.\d+)(?:\.\d+)*[a-z]?\. ")
 
 # Table columns. Nothing compiles here, so a model sets the widths: each column gets the width
 # of its widest unbreakable piece, and the rest of the line goes where a cell wants to stay on
@@ -197,21 +204,31 @@ def _join(pieces: Sequence[str]) -> str:
     return out
 
 
-def _hex_breaks(text: str) -> set[int]:
-    """Positions inside a run of 16 or more hex characters, after each 8 of them, where a
-    line may break. Text, code and the column widths use the same positions."""
-    return {
+def _tail(text: str, pos: int) -> int:
+    """Characters of the token at pos from pos on: a token is a run with no space."""
+    return len(text[pos:].split(" ", 1)[0])
+
+
+def _breaks(text: str, in_code: bool) -> set[int]:
+    """Positions before which a line may break: inside a run of 16 or more hex characters after
+    each HEX_STEP of them, and in code after each / _ . -. A break that would leave fewer than
+    MIN_TAIL characters of its token for the next line is dropped. Text, code and the column
+    widths use these positions."""
+    found = {
         run.start() + step
         for run in HEX_RUN.finditer(text)
         for step in range(HEX_STEP, len(run.group()), HEX_STEP)
     }
+    if in_code:
+        found |= {pos + 1 for pos, char in enumerate(text) if char in BREAK_AFTER}
+    return {pos for pos in found if _tail(text, pos) >= MIN_TAIL}
 
 
 def escape(text: str, where: str) -> str:
     """Plain text as LaTeX text, with a break point in a long hex run. A straight double quote
     passes through: `inline` turns it into an opening or a closing quote, because that depends
     on the whole inline block."""
-    breaks = _hex_breaks(text)
+    breaks = _breaks(text, in_code=False)
     pieces: list[str] = []
     for pos, char in enumerate(text):
         if pos in breaks:
@@ -227,23 +244,21 @@ def escape(text: str, where: str) -> str:
 
 def code(text: str, where: str, breaks: bool = True) -> str:
     """One code span or one fenced line as the argument of \\texttt. With `breaks`, a line may
-    break after each / _ . - and inside a run of 16 or more hex characters after each 8 of
-    them. Without it, as in a fenced line, a line breaks only at a space."""
+    break at the positions of `_breaks`. Without it, as in a fenced line, a line breaks only at
+    a space. Characters that would form a ligature get an empty group between them."""
     if text.startswith(" ") or "  " in text:
         raise ValueError(
             f"{where}: code that starts with a space or holds two spaces in a row: {text!r}"
         )
-    hex_breaks = _hex_breaks(text) if breaks else set()
-    out: list[str] = []
+    positions = _breaks(text, in_code=True) if breaks else set()
+    pieces: list[str] = []
     for pos, char in enumerate(text):
         if not " " <= char <= "~":
             raise ValueError(f"{where}: character {char!r} outside printable ASCII in code")
-        if pos in hex_breaks:
-            out.append(BREAK)
-        out.append(CODE.get(char, char))
-        if breaks and char in BREAK_AFTER:
-            out.append(BREAK)
-    return "".join(out)
+        if pos in positions:
+            pieces.append(BREAK)
+        pieces.append(CODE.get(char, char))
+    return _join(pieces)
 
 
 def _bracket(content: str, ctx: _Context, where: Where, line: str) -> str:
@@ -434,17 +449,17 @@ def _cite_mark(match: re.Match[str]) -> str:
 def _glyphs(cell: Token) -> Iterator[tuple[str, bool, bool]]:
     """(character, typewriter, a line may break after it) for the text and code of one cell.
     A marker comment adds nothing, and a word runs on across it. A citation stands for its
-    printed form, which \\cite does not break."""
+    printed form, which \\cite does not break. In text TeX itself may break after a hyphen."""
     for child in cell.children or []:
         if child.type == "text":
             text = CITE_MARK.sub(_cite_mark, child.content)
-            breaks = _hex_breaks(text)
+            breaks = _breaks(text, in_code=False)
             for pos, char in enumerate(text):
                 yield char, False, char == "-" or pos + 1 in breaks
         elif child.type == "code_inline":
-            breaks = _hex_breaks(child.content)
+            breaks = _breaks(child.content, in_code=True)
             for pos, char in enumerate(child.content):
-                yield char, True, char in BREAK_AFTER or pos + 1 in breaks
+                yield char, True, pos + 1 in breaks
 
 
 def _measure(cell: Token, font: int, bold: bool) -> tuple[float, float]:
@@ -611,14 +626,20 @@ def _entries(tokens: list[Token], ctx: _Context) -> tuple[int, dict[str, Token]]
 
 
 def references(entries: dict[str, Token], ctx: _Context) -> str:
-    """The reference list in the order of the earliest citation of each entry."""
+    """The reference list in the order of the earliest citation of each entry, set ragged
+    right, so a long address leaves no loose line. \\raggedright changes \\leftskip,
+    \\rightskip and \\parindent, and the list keeps its hanging indent in \\leftmargin."""
     order = list(ctx.cited)
     for key, token in entries.items():
         if key not in ctx.cited:
             raise ValueError(f"{_line(ctx, token)}: [{key}] is never cited in the text")
     items = [f"\\bibitem{{{key}}} {inline(entries[key], ctx, 'entry')}" for key in order]
     ctx.counts["references"] = len(items)
-    return "\\begin{thebibliography}{99}\n" + "\n".join(items) + "\n\\end{thebibliography}\n"
+    return (
+        "\\begin{thebibliography}{99}\n\\raggedright\n"
+        + "\n".join(items)
+        + "\n\\end{thebibliography}\n"
+    )
 
 
 def _front(tokens: list[Token], ctx: _Context) -> dict[str, str]:
@@ -688,12 +709,16 @@ def main(argv: Sequence[str] | None = None) -> int:
     return 0
 
 
-# fontenc with OT1 comes before mathptmx. XeTeX (tectonic) starts in the TU encoding, and
-# mathptmx gives Times only in the 8 bit encodings. The build of the owner logged
-# "Font shape `TU/ptm/m/n' undefined, using `TU/lmr/m/n' instead", and the same for
-# `TU/ptm/b/n' and `TU/ptm/m/it', so the body came out in Latin Modern and every bold and
-# italic as regular. With OT1 both engines use Times and the typewriter font cmtt, whose
-# character codes the code spans assume.
+# Font encoding, in the order of the builds of the owner. With no fontenc line, XeTeX
+# (tectonic) set the TU encoding, where mathptmx has no Times: the log said "Font shape
+# `TU/ptm/m/n' undefined, using `TU/lmr/m/n' instead", and the same for `TU/ptm/b/n' and
+# `TU/ptm/m/it', so the body was Latin Modern and every bold and italic regular. With OT1 the
+# body was Times, but OT1 Times has no underscore: \_ in text was a drawn rule, not a
+# character of the PDF text, and an accented letter was two glyphs. T1 holds the underscore,
+# the braces, the backslash, < > | and the accented letters as glyphs of the text font, so
+# fontenc now sets T1 before mathptmx. No build has tested T1 yet.
+# \ttdefault is lmtt for both engines: tectonic set OT1/lmtt where pdfLaTeX, which arXiv
+# runs, would set cmtt. Latin Modern has the typewriter font in T1 (t1lmtt.fd).
 # \LTcapwidth takes \textwidth, not \linewidth: the kernel sets \linewidth only at
 # \begin{document} (latex.ltx, \document), so in the preamble it is still 0pt, and a caption of
 # that width would set one word per line. With one column the two widths are the same.
@@ -702,8 +727,9 @@ def main(argv: Sequence[str] | None = None) -> int:
 DOCUMENT = Template(r"""% Made from $name by scripts/v2/paper_v2_tex.py. Do not edit this file.
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
-\usepackage[OT1]{fontenc}
+\usepackage[T1]{fontenc}
 \usepackage{mathptmx}
+\renewcommand{\ttdefault}{lmtt}
 \usepackage{microtype}
 \usepackage{array}
 \usepackage{booktabs}

@@ -176,6 +176,11 @@ def test_draft_features_count_with_the_markers_removed() -> None:
         "abstract_citations": 2,
     }
     assert fs.cited_ids(DRAFT) == (["2401.00001", "2401.00002"], ["web-site"])
+    # The build owns the caption label, and an appendix letter is a label.
+    appendix = DRAFT.replace(
+        "Table 2. Not before a table.", "Table B.1. Before.\n\n| a |\n|---|\n| 1 |"
+    )
+    assert fs.draft_features(appendix)["caption_paragraphs"] == 2
     # A bracket with two ids is one mark, and an interval in brackets is none.
     two = fs.draft_features(DRAFT.replace("Text.", "See [2401.00001, web-site] in [0.1, 0.2]."))
     assert (two["citation_marks"], two["abstract_citations"]) == (5, 2)

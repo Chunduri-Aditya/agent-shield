@@ -210,22 +210,39 @@ def test_an_odd_count_of_straight_double_quotes_stops_the_build() -> None:
 
 
 def test_a_code_span_escapes_specials_and_gets_break_points() -> None:
-    assert tex.code(r"a\b{c}^~$&#%_d", "x") == (
-        r"a{\char92}b{\char123}c{\char125}{\char94}{\char126}\$\&\#\%{\char95}\allowbreak{}d"
+    assert tex.code(r"a\b{c}^~$&#%_dot", "x") == (
+        r"a{\char92}b{\char123}c{\char125}{\char94}{\char126}\$\&\#\%{\char95}\allowbreak{}dot"
     )
-    assert tex.code("a/b.c-d", "x") == r"a/\allowbreak{}b.\allowbreak{}c-{}\allowbreak{}d"
+    assert tex.code("a/bc.cde-def", "x") == r"a/\allowbreak{}bc.\allowbreak{}cde-{}\allowbreak{}def"
     assert _latex("Run `x --flag`.") == r"Run \texttt{x -{}\allowbreak{}-{}\allowbreak{}flag}."
 
 
-def test_a_long_hex_run_in_code_may_break_after_each_eight_characters() -> None:
+def test_a_break_in_code_leaves_three_characters_of_its_token_for_the_next_line() -> None:
+    assert tex.code("claude-sonnet-4-6", "x") == (
+        r"claude-{}\allowbreak{}sonnet-{}\allowbreak{}4-{}6"
+    )
+    assert tex.code("a/b.c-d", "x") == r"a/\allowbreak{}b.\allowbreak{}c-{}d"
+    # A space ends a token: "bc" has 2 characters, "def" has 3.
+    assert tex.code("run a_bc c_def", "x") == r"run a{\char95}bc c{\char95}\allowbreak{}def"
+    hexes = "0123456789abcdef01"  # 18: a break after 16 would leave 2
+    assert tex.code(hexes, "x") == r"\allowbreak{}".join(["0123", "4567", "89ab", "cdef01"])
+
+
+def test_a_long_hex_run_in_code_may_break_after_each_four_characters() -> None:
     digest = "0123456789abcdef" * 4
-    assert tex.code(digest, "x") == r"\allowbreak{}".join(re.findall(".{8}", digest))
+    assert tex.code(digest, "x") == r"\allowbreak{}".join(re.findall(".{4}", digest))
     assert tex.code("0123456789abcde", "x") == "0123456789abcde"
 
 
-def test_a_long_hex_run_in_text_may_break_after_each_eight_characters() -> None:
+def test_t1_ligatures_get_an_empty_group_in_text_and_in_code() -> None:
+    assert tex.escape("a,,b", "x") == "a,{},b"
+    assert tex.escape("a<<b>>c", "x") == (r"a\textless{}\textless{}b\textgreater{}\textgreater{}c")
+    assert tex.code("a,,b<<c>>d''e``f--g", "x") == "a,{},b<{}<c>{}>d'{}'e`{}`f-{}-{}g"
+
+
+def test_a_long_hex_run_in_text_may_break_after_each_four_characters() -> None:
     digest = "0123456789abcdef" * 4
-    broken = r"\allowbreak{}".join(re.findall(".{8}", digest))
+    broken = r"\allowbreak{}".join(re.findall(".{4}", digest))
     assert _latex(f"The hash is {digest}.") == f"The hash is {broken}."
     assert _latex(f"The hash is <!--n:k-->{digest}<!--/n-->.") == f"The hash is {broken}."
     assert _latex("A run 0123456789abcde of 15 stays.") == "A run 0123456789abcde of 15 stays."
@@ -446,6 +463,32 @@ def test_a_caption_paragraph_moves_into_its_table_and_prints_once() -> None:
     assert "\\caption" not in _latex(_table(2))
 
 
+@pytest.mark.parametrize(
+    ("label", "caption"),
+    [
+        ("Table 5.1. ", True),
+        ("Table 6.4a. ", True),
+        ("Table B.1. ", True),
+        ("Table 12. ", True),
+        ("Table B. ", False),
+        ("Table 5.1 ", False),
+        ("Table b.1. ", False),
+        ("Tables 5.1. ", False),
+        ("Table AB.1. ", False),
+    ],
+)
+def test_a_caption_label_is_a_number_or_an_appendix_letter_with_a_number(
+    label: str, caption: bool
+) -> None:
+    assert bool(tex.CAPTION.match(label + "Text.")) is caption
+
+
+def test_an_appendix_caption_moves_into_its_table() -> None:
+    latex = _latex("Table B.1. The erratum rows.\n\n" + _table(2))
+    assert latex.count("The erratum rows") == 1
+    assert "\\caption*{Table B.1: The erratum rows.}\\\\" in latex
+
+
 def test_a_row_with_more_cells_than_its_header_stops_the_build() -> None:
     with pytest.raises(ValueError, match=r"^t\.md:15: a table row with more cells"):
         _render("| a | b |\n|---|---|\n| 1 | 2 | 3 |")
@@ -464,6 +507,7 @@ def test_the_reference_list_follows_the_earliest_citation_and_links_arxiv_and_ur
     )
     text = _render("See [web-x], then [2601.00002] and [2601.00001].", refs=refs).text
     assert re.findall(r"\\bibitem\{([^}]+)\}", text) == ["2601.00001", "web-x", "2601.00002"]
+    assert "\\begin{thebibliography}{99}\n\\raggedright\n\\bibitem{" in text
     assert r"\bibitem{web-x} Cy. Three. \url{https://example.org/x}." in text
     assert (
         r"\bibitem{2601.00001} Ann Author (2026). \emph{A title.} "
@@ -632,11 +676,15 @@ def test_the_preamble_loads_only_allowed_packages_and_holds_the_fixes(built: tex
         assert banned not in text
 
 
-def test_fontenc_ot1_comes_directly_before_mathptmx(built: tex.Tex) -> None:
-    """XeTeX starts in TU, where mathptmx has no Times: the body would fall back to Latin
-    Modern and every bold and italic to regular."""
+def test_t1_comes_before_mathptmx_and_both_engines_use_lmtt(built: tex.Tex) -> None:
+    """XeTeX starts in TU, where mathptmx has no Times. OT1 Times has no underscore. T1 holds
+    the underscore and the accented letters as glyphs."""
     lines = built.text.split("\\begin{document}", 1)[0].splitlines()
-    assert lines.index("\\usepackage[OT1]{fontenc}") + 1 == lines.index("\\usepackage{mathptmx}")
+    fontenc = lines.index("\\usepackage[T1]{fontenc}")
+    assert lines[fontenc + 1 : fontenc + 3] == [
+        "\\usepackage{mathptmx}",
+        "\\renewcommand{\\ttdefault}{lmtt}",
+    ]
     assert sum("fontenc" in line for line in lines) == 1
 
 
