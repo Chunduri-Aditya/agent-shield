@@ -109,4 +109,6 @@ Each row needs the author's word before the draft text changes. A change of text
 
 - The venue. A venue template replaces rules 1 to 4 when the author names one.
 - Two columns. The count favors them, and the author may choose them. The tables then need another build path, because the `longtable` package, which breaks a table across pages, does not work in two columns.
+- The order of the sections. The survey counts which section kinds a paper has. It does not record where each section stands.
+- The place of the reference list. The build keeps the order of the source, in which the list follows the appendices. The survey did not measure this order in the cited papers.
 - Any claim, number or limit of the paper.
