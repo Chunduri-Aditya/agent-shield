@@ -1,16 +1,52 @@
-"""Write build/paper_v2/paper_v2.tex, one LaTeX file made from docs/paper_v2/PAPER_V2.md.
+"""Write one LaTeX file made from a Markdown draft: build/paper_v2/paper_v2.tex from
+docs/paper_v2/PAPER_V2.md by default.
+
+  python -m scripts.v2.paper_v2_tex [--source PATH] [--out PATH] [--anonymous]
 
 The Markdown draft stays the source of record. `render` parses it with the `PARSER` of
 scripts/v2/paper_v2_page.py and writes each construct that the draft uses: the title block,
 numbered sections and appendices, paragraphs, flat lists, pipe tables as `longtable`, fenced
 code, code spans, emphasis, citations and the reference list. A number marker keeps its value
-and a quote marker keeps its quote. Their comments drop out.
+and a quote marker keeps its quote. Their comments drop out. The front of a draft is the title,
+the author line, an optional paragraph that starts with "Status: ", ## Abstract with one
+paragraph, and the next heading. With no Status paragraph the build prints no Status line.
+
+The default output follows from the file name of the source: build/<stem>/<stem>.tex, with
+<stem> the name in lower case without .md, so docs/paper_v3/PAPER_V3.md builds
+build/paper_v3/paper_v3.tex. A relative --source starts at the repository root.
 
 The generator refuses what it does not know. An unknown block or inline token, a character
 outside the character table, an unknown citation id, a section number out of order, a table row
 with more cells than its header, and raw HTML other than a marker each stop the build with the
 file and the line. The output is plain ASCII and uses only packages of TeX Live, so arXiv
 (pdfLaTeX) and tectonic (XeTeX) can both build it.
+
+Tables. In a table a cell that holds an interval or a bound, such as 0.0000 to 0.0708,
+[0.0000, 0.2188] or at most 0.0375, is one unit: each of its spaces is a no break space. A model
+id in a code span, such as claude-opus-4-5-20251101, keeps no break point. The layout model
+measures a unit as one piece, so its column gets at least the natural width of the unit. A
+table whose columns need more than the line moves down one font tier, and a table that does
+not fit at the smallest tier stops the build with its caption and the overflow in points. Draft
+4 is frozen and its tex is pinned by sha256 in tests/test_paper_v3_tex.py. Three of its tables
+hold a model id wider than its column under the model, so the unit rule would change its build.
+FROZEN_TABLES names that one source, and its tables keep the rule they were built with.
+
+--anonymous builds a copy for blind review into build/<stem>/<stem>_anon.tex. The rows of
+ANONYMOUS change the Markdown before the build: the author line becomes "Anonymous authors,
+Affiliation withheld for review" with no email, a DOI or URL of the preprint or the repository
+of the authors becomes "withheld for review", and the given name of the author inside a quote
+becomes "the author". A change inside a quote is set in square brackets, because the quote is
+no longer verbatim. The rendered tex is then scanned for each row of BANNED, case blind, also
+with the break points of the build removed. One hit and the command writes no file and exits 1
+with the tex line of each hit. The scan fails closed: a banned string that no row of ANONYMOUS
+replaces stops the build.
+
+The limit of --anonymous: it hides names in the built file only. The paper cites the earlier
+preprint of its authors and the erratum of that preprint as their own work ("our earlier
+preprint"), the history of the repository is public, and the records carry file paths and
+commit ids, so a reviewer who searches can identify the authors. Strict double blind review
+needs the self citations rewritten in the third person and an anonymized copy of the artifact.
+No venue template is applied yet. docs/paper_v3/ANONYMITY.md holds the same note.
 
 The command prints one line with the counts. On an error it prints the message, writes nothing
 and exits 1.
@@ -25,6 +61,7 @@ import sys
 from collections import Counter
 from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass, field
+from functools import partial
 from pathlib import Path
 from string import Template
 from typing import Literal, NamedTuple
@@ -34,12 +71,14 @@ from markdown_it.token import Token
 from scripts.v2.paper_v2_page import PAPER, PARSER
 
 REPO = Path(__file__).resolve().parents[2]
-OUT = "build/paper_v2/paper_v2.tex"
+OUT = "build/{stem}/{stem}{suffix}.tex"  # stem: the file name of the source, lower case, no .md
+ANON = "_anon"  # the suffix of an anonymous build, so it never writes over the normal one
 
 # Where an inline block sits. A heading is a moving argument: a citation needs a plain text
 # form for the PDF bookmark, and a code span, a URL or a character outside ASCII is refused.
-# A caption is an argument too, so a URL is refused there.
-Where = Literal["body", "heading", "caption"]
+# A caption is an argument too, so a URL is refused there. A cell is a body cell of a table
+# under the unit rule, where a model id keeps no break point.
+Where = Literal["body", "heading", "caption", "cell"]
 
 
 class Tex(NamedTuple):
@@ -166,22 +205,107 @@ WISH = 20  # a cell wants at most this many times the font size to stay on one l
 CITE_MARK = re.compile(rf"\[(?:{ID.pattern})(?:, (?:{ID.pattern}))*\]")
 STRETCH = r"\renewcommand{\arraystretch}{1.15}"  # rows with two line cells get some air
 
+# The unit rule of a table. A number may carry a minus sign or a plus. An interval is "a to b"
+# or "[a, b]", and a bound is "at most a" or "at least a". A model id is a lower case name of
+# letters, digits, dots and hyphens with at least one digit and an optional tag after a colon.
+NUMBER = r"[\N{MINUS SIGN}+]?\d[\d,]*(?:\.\d+)?"
+INTERVAL = re.compile(
+    rf"(?<![\w.]){NUMBER} to {NUMBER}(?![\w.])|\[{NUMBER}, {NUMBER}\]|\bat (?:most|least) {NUMBER}"
+)
+MODEL_ID = re.compile(r"(?=\S*\d)[a-z][a-z0-9]*(?:[-.][a-z0-9]+)*(?::[a-z0-9.]+)?")
+# The frozen draft 4 keeps the table rule it was built with: Tables 5.1, 6.4a and 6.4b hold a
+# model id wider than its column under the model, and its tex is pinned by sha256.
+FROZEN_TABLES = frozenset({PAPER})
+
 # At \small a fenced line holds about 89 typewriter characters, and a wrapped line hangs by
 # 2em, so a longer token could not fit and stops the build.
 FENCE_TOKEN = 80
 
-# The draft opens with these blocks, three tokens apart: the title, the author line, the
-# Status paragraph, the Abstract heading, its one paragraph, and the next heading.
+# The draft opens with these blocks, three tokens apart: the title, the author line, an
+# optional Status paragraph, the Abstract heading, its one paragraph, and the next heading.
 FRONT = (
     ("heading_open", "h1"),
-    ("paragraph_open", "p"),
     ("paragraph_open", "p"),
     ("heading_open", "h2"),
     ("paragraph_open", "p"),
     ("heading_open", "h2"),
 )
-FRONT_END = 3 * (len(FRONT) - 1)
+STATUS = "Status: "
 ITEM_PARTS = frozenset({"list_item_open", "list_item_close", "paragraph_open", "paragraph_close"})
+
+# --anonymous. Each row of ANONYMOUS replaces its pattern in the Markdown before the build, in
+# the order of the table. Inside a quote marker the words are set in square brackets. A row
+# with quotes_only leaves the text outside the quotes as it is. Each row of BANNED is then
+# searched in the tex, case blind.
+ANON_AUTHOR = ("Anonymous authors", "Affiliation withheld for review")
+WITHHELD = "withheld for review"
+URL_PART = r"[^\s`<>()\[\]\"]"
+URL_TAIL = rf"(?:{URL_PART}*[^\s`<>()\[\]\".,;:])?"  # a URL does not end in a full stop
+QUOTE_SPAN = re.compile(r"<!--q:[^>]+-->.*?<!--/q-->")
+
+
+class Swap(NamedTuple):
+    what: str
+    pattern: re.Pattern[str]
+    words: str
+    quotes_only: bool
+
+
+class Ban(NamedTuple):
+    what: str
+    pattern: re.Pattern[str]
+
+
+ANONYMOUS = (
+    Swap(
+        "the author line",
+        re.compile(r"\A(# [^\n]*\n\n)[^\n]*"),
+        r"\g<1>" + ", ".join(ANON_AUTHOR),
+        False,
+    ),
+    Swap(
+        "the DOI or the address of the Zenodo record of the preprint",
+        re.compile(
+            rf"(?:https?://(?:dx\.)?doi\.org/)?10\.5281/zenodo\.20789431"
+            rf"|https?://zenodo\.org/records?/20789431{URL_TAIL}",
+            re.I,
+        ),
+        WITHHELD,
+        False,
+    ),
+    Swap(
+        "a URL that holds the owner name of the repository",
+        re.compile(rf"https?://{URL_PART}*?chunduri{URL_TAIL}", re.I),
+        WITHHELD,
+        False,
+    ),
+    Swap(
+        "the owner and name of the repository",
+        re.compile(rf"(?:github\.com/)?chunduri-aditya/agent-shield{URL_TAIL}", re.I),
+        WITHHELD,
+        False,
+    ),
+    Swap(
+        "the given name of the author in a quote",
+        re.compile(r"\baditya(?: chunduri)?\b", re.I),
+        "the author",
+        True,
+    ),
+)
+BANNED = (
+    Ban("the given name of the author", re.compile(r"aditya", re.I)),
+    Ban("the family name of the author", re.compile(r"chunduri", re.I)),
+    Ban("the email user name of the author", re.compile(r"aditya2210", re.I)),
+    Ban("the affiliation", re.compile(r"university\s+of\s+southern\s+california", re.I)),
+    # A whole word: as a part of a word the letters stand in "obfuscation" and "minuscule".
+    Ban("the short name of the affiliation", re.compile(r"\busc\b", re.I)),
+    Ban("the Zenodo record of the preprint", re.compile(r"(?:10\.5281/zenodo\.)?20789431", re.I)),
+    Ban("the owner and name of the repository", re.compile(r"chunduri-aditya/agent-shield", re.I)),
+    Ban("a URL that holds the owner name", re.compile(r"https?://\S*chunduri-aditya", re.I)),
+)
+# The tex with the break points of the build removed, so a banned string that a break point
+# splits is still found. Applied in this order.
+PLAIN = ((r"\allowbreak{}", ""), (r"{\char95}", "_"), (r"\_", "_"), ("{}", ""), ("~", " "))
 
 
 @dataclass
@@ -195,6 +319,8 @@ class _Context:
     counts: Counter[str] = field(default_factory=Counter)
     subsection: int = 0
     labels: dict[str, str] = field(default_factory=dict)  # caption label to the line that holds it
+    anonymous: bool = False
+    units: bool = False  # the unit rule of the tables, off for FROZEN_TABLES
 
 
 def _line(ctx: _Context, token: Token) -> str:
@@ -341,7 +467,8 @@ def inline(token: Token, ctx: _Context, where: Where = "body") -> str:
         elif child.type == "code_inline":
             if where == "heading":
                 raise ValueError(f"{line}: a code span in a heading: {child.content!r}")
-            pieces.append(rf"\texttt{{{code(child.content, line)}}}")
+            whole = where == "cell" and _model_id(child.content)
+            pieces.append(rf"\texttt{{{code(child.content, line, breaks=not whole)}}}")
             ctx.counts["code_spans"] += 1
         elif child.type == "em_open":
             em += 1
@@ -400,7 +527,8 @@ def _paragraph(tokens: list[Token], i: int, ctx: _Context) -> tuple[str, int]:
         ctx.labels[label] = line
         text = inline(source, ctx, "caption")
         ctx.counts["captions"] += 1
-        return table(tokens, i + 3, ctx, f"{label}:{text[len(label) + 1 :]}")
+        title = re.sub(r"<!--[^>]*-->", "", source.content)
+        return table(tokens, i + 3, ctx, f"{label}:{text[len(label) + 1 :]}", title)
     return inline(source, ctx) + "\n\n", i + 3
 
 
@@ -452,26 +580,45 @@ def _cite_mark(match: re.Match[str]) -> str:
     return "[" + ",\N{NO-BREAK SPACE}".join("00" for _ in match[0].split(", ")) + "]"
 
 
-def _glyphs(cell: Token) -> Iterator[tuple[str, bool, bool]]:
+def _model_id(text: str) -> bool:
+    return MODEL_ID.fullmatch(text) is not None
+
+
+def _interval_cell(cell: Token) -> bool:
+    """A cell of text and markers only whose text holds an interval or a bound."""
+    kids = cell.children or []
+    if any(kid.type not in ("text", "html_inline") for kid in kids):
+        return False
+    return INTERVAL.search("".join(kid.content for kid in kids if kid.type == "text")) is not None
+
+
+def _glyphs(cell: Token, units: bool = False) -> Iterator[tuple[str, bool, bool]]:
     """(character, typewriter, a line may break after it) for the text and code of one cell.
     A marker comment adds nothing, and a word runs on across it. A citation stands for its
-    printed form, which \\cite does not break. In text TeX itself may break after a hyphen."""
+    printed form, which \\cite does not break. In text TeX itself may break after a hyphen.
+    With the unit rule each space of an interval cell is a no break space, and a model id has
+    no break point."""
+    tie = units and _interval_cell(cell)
     for child in cell.children or []:
         if child.type == "text":
             text = CITE_MARK.sub(_cite_mark, child.content)
             breaks = _breaks(text, in_code=False)
             for pos, char in enumerate(text):
-                yield char, False, char == "-" or pos + 1 in breaks
+                if tie and char == " ":
+                    yield "\N{NO-BREAK SPACE}", False, False
+                else:
+                    yield char, False, char == "-" or pos + 1 in breaks
         elif child.type == "code_inline":
-            breaks = _breaks(child.content, in_code=True)
+            whole = units and _model_id(child.content)
+            breaks = set() if whole else _breaks(child.content, in_code=True)
             for pos, char in enumerate(child.content):
                 yield char, True, pos + 1 in breaks
 
 
-def _measure(cell: Token, font: int, bold: bool) -> tuple[float, float]:
+def _measure(cell: Token, font: int, bold: bool, units: bool = False) -> tuple[float, float]:
     """(width of the widest unbreakable piece, width of the whole cell on one line) in pt."""
     widest = line = piece = 0.0
-    for char, mono, breaks in _glyphs(cell):
+    for char, mono, breaks in _glyphs(cell, units):
         width = font / 1000 * (MONO if mono else _units(char) * (BOLD if bold else 1.0))
         line += width
         piece = 0.0 if char == " " else piece + width
@@ -494,17 +641,24 @@ def _share(need: list[float], wish: list[float], avail: float) -> list[float]:
     return [x + extra * r / sum(room) for x, r in zip(need, room, strict=True)]
 
 
-def layout(rows: list[list[Token]]) -> Layout:
-    """The font, the padding and the column widths of one table, header row first."""
+def layout(rows: list[list[Token]], units: bool = False) -> Layout:
+    """The font, the padding and the column widths of one table, header row first. The column
+    count picks the font tier. With the unit rule a table whose columns need the whole line or
+    more moves down one tier while a smaller one is left."""
     columns = len(rows[0])
-    command, font, sep = next(tier[1:] for tier in TIERS if columns <= tier[0])
-    need, wish = [SLACK] * columns, [0.0] * columns
-    for r, row in enumerate(rows):
-        for c, cell in enumerate(row):
-            widest, line = _measure(cell, font, bold=r == 0)
-            need[c] = max(need[c], widest + SLACK)
-            wish[c] = max(wish[c], min(line, WISH * font))
-    avail = LINE - 2 * columns * sep
+    tier = next(k for k, (most, *_) in enumerate(TIERS) if columns <= most)
+    for choice in TIERS[tier : len(TIERS) if units else tier + 1]:
+        command, font, sep = choice[1:]
+        need, wish = [SLACK] * columns, [0.0] * columns
+        for r, row in enumerate(rows):
+            for c, cell in enumerate(row):
+                # The header row is set as plain text, so the unit rule reads the body rows.
+                widest, line = _measure(cell, font, r == 0, units and r > 0)
+                need[c] = max(need[c], widest + SLACK)
+                wish[c] = max(wish[c], min(line, WISH * font))
+        avail = LINE - 2 * columns * sep
+        if sum(need) < avail:
+            break
     width = _share(need, wish, avail)
     # Each F rounds up, so no column falls below its width. The column with the most width
     # above its need takes the rest, so the F values sum to 1000.
@@ -515,9 +669,21 @@ def layout(rows: list[list[Token]]) -> Layout:
     return Layout(size, sep, avail, need, parts)
 
 
-def table(tokens: list[Token], i: int, ctx: _Context, caption: str = "") -> tuple[str, int]:
+def _cell(cell: Token, ctx: _Context) -> str:
+    """One body cell. Under the unit rule an interval cell sets each space as a no break space
+    and a model id keeps no break point."""
+    if not ctx.units:
+        return inline(cell, ctx)
+    latex = inline(cell, ctx, "cell")
+    return latex.replace(" ", "~") if _interval_cell(cell) else latex
+
+
+def table(
+    tokens: list[Token], i: int, ctx: _Context, caption: str = "", title: str = ""
+) -> tuple[str, int]:
     """One pipe table as a longtable with booktabs rules and a header that repeats on each
-    page. A source row must hold the cells that the parser kept, so no cell is dropped."""
+    page. A source row must hold the cells that the parser kept, so no cell is dropped. Under
+    the unit rule a table that does not fit at the smallest font stops the build."""
     rows: list[list[Token]] = []
     row = tokens[i]
     j = i + 1
@@ -536,8 +702,14 @@ def table(tokens: list[Token], i: int, ctx: _Context, caption: str = "") -> tupl
                 raise ValueError(f"{_line(ctx, row)}: a table row with more cells than its header")
         j += 1
     head = [r"\textbf{" + inline(cell, ctx) + "}" for cell in rows[0]]
-    body = [[inline(cell, ctx) for cell in row] for row in rows[1:]]
-    plan = layout(rows)
+    body = [[_cell(cell, ctx) for cell in row] for row in rows[1:]]
+    plan = layout(rows, ctx.units)
+    if ctx.units and (over := sum(plan.need) - plan.avail) >= 0:
+        raise ValueError(
+            f"{_line(ctx, tokens[i])}: {title!r} does not fit at the smallest font "
+            f"{TIERS[-1][1]}: its columns need {sum(plan.need):.1f}pt and the line holds "
+            f"{plan.avail:.1f}pt, {over:.1f}pt over"
+        )
     # Column k is F_k \linewidth less C_k \tabcolsep with C_k = 2 N F_k, so each column gives
     # up padding in proportion to its width and the columns with their padding fill the line.
     pad = 2 * len(head)
@@ -657,21 +829,16 @@ def references(entries: dict[str, Token], ctx: _Context) -> str:
     )
 
 
-def _front(tokens: list[Token], ctx: _Context) -> dict[str, str]:
-    """The title, the author, the abstract and the Status paragraph, in the printed order."""
-    for k, (kind, tag) in enumerate(FRONT):
-        token = tokens[3 * k] if 3 * k < len(tokens) else None
-        if token is None or token.type != kind or token.tag != tag:
-            where = _line(ctx, token) if token else ctx.name
-            raise ValueError(
-                f"{where}: the draft must open with the # title, the author line, the Status "
-                "paragraph, ## Abstract with one paragraph, and then a ## heading"
-            )
-    title, author, status, abstract_head, abstract = (tokens[3 * k + 1] for k in range(5))
-    if abstract_head.content != "Abstract" or not status.content.startswith("Status: "):
-        raise ValueError(f"{_line(ctx, status)}: the Status paragraph or ## Abstract is missing")
-    line = _line(ctx, author)
-    kids = author.children or []
+def _author(token: Token, ctx: _Context) -> str:
+    """The author line as the \\author argument: 'Name, Affiliation, `email`', or in an
+    anonymous build the line of ANON_AUTHOR with no email."""
+    line = _line(ctx, token)
+    kids = token.children or []
+    if ctx.anonymous:
+        anonymous = ", ".join(ANON_AUTHOR)
+        if [kid.type for kid in kids] != ["text"] or kids[0].content != anonymous:
+            raise ValueError(f"{line}: the anonymous author line must be {anonymous!r}")
+        return r"\\ ".join(escape(part, line) for part in ANON_AUTHOR)
     parts = kids[0].content[:-2].split(", ") if kids else []
     if (
         [kid.type for kid in kids] != ["text", "code_inline"]
@@ -681,23 +848,85 @@ def _front(tokens: list[Token], ctx: _Context) -> dict[str, str]:
         raise ValueError(f"{line}: the author line must be 'Name, Affiliation, `email`'")
     ctx.counts["code_spans"] += 1
     name, affiliation = (escape(part, line) for part in parts)
-    return {
+    return rf"{name}\\ {affiliation}\\ \texttt{{{code(kids[1].content, line)}}}"
+
+
+def _front(tokens: list[Token], ctx: _Context) -> tuple[dict[str, str], int]:
+    """The title, the author, the abstract and the optional Status paragraph, in the printed
+    order, and the index of the heading after the abstract."""
+    has_status = (
+        len(tokens) > 7
+        and tokens[6].type == "paragraph_open"
+        and tokens[7].content.startswith(STATUS)
+    )
+    starts = (0, 3, 9, 12, 15) if has_status else (0, 3, 6, 9, 12)
+    for start, (kind, tag) in zip(starts, FRONT, strict=True):
+        token = tokens[start] if start < len(tokens) else None
+        if token is None or token.type != kind or token.tag != tag:
+            where = _line(ctx, token) if token else ctx.name
+            raise ValueError(
+                f"{where}: the draft must open with the # title, the author line, an optional "
+                "Status paragraph, ## Abstract with one paragraph, and then a ## heading"
+            )
+    title, author, abstract_head, abstract = (tokens[start + 1] for start in starts[:4])
+    if abstract_head.content != "Abstract":
+        raise ValueError(f"{_line(ctx, abstract_head)}: ## Abstract is missing")
+    front = {
         "title": inline(title, ctx, "heading"),
-        "author": rf"{name}\\ {affiliation}\\ \texttt{{{code(kids[1].content, line)}}}",
+        "author": _author(author, ctx),
         "abstract": inline(abstract, ctx),
-        "status": inline(status, ctx)[len("Status:") :],
+        "status": "",
     }
+    if has_status:
+        status = inline(tokens[7], ctx)[len("Status:") :]
+        front["status"] = rf"{{\small\noindent\textbf{{Status:}}{status}\par}}" + "\n\n"
+    return front, starts[-1]
 
 
-def render(text: str, name: str) -> Tex:
-    """The draft as one LaTeX document, with the counts of what it holds."""
+def _swap(match: re.Match[str], swap: Swap, quotes: list[tuple[int, int]]) -> str:
+    quoted = any(start <= match.start() < end for start, end in quotes)
+    if swap.quotes_only and not quoted:
+        return match[0]
+    words = match.expand(swap.words)
+    return f"[{words}]" if quoted else words
+
+
+def anonymize(text: str) -> str:
+    """The Markdown with each row of ANONYMOUS applied in order. A match inside a quote marker
+    gets its words in square brackets, and a quotes_only row leaves a match outside as it is."""
+    for swap in ANONYMOUS:
+        quotes = [span.span() for span in QUOTE_SPAN.finditer(text)]
+        text = swap.pattern.sub(partial(_swap, swap=swap, quotes=quotes), text)
+    return text
+
+
+def banned(document: str) -> list[str]:
+    """One line per row of BANNED found on a line of the tex, as is or with the break points of
+    the build removed."""
+    hits = []
+    for number, line in enumerate(document.splitlines(), 1):
+        plain = line
+        for old, new in PLAIN:
+            plain = plain.replace(old, new)
+        hits += [
+            f"tex line {number}: {ban.what} ({ban.pattern.pattern})"
+            for ban in BANNED
+            if ban.pattern.search(line) or ban.pattern.search(plain)
+        ]
+    return hits
+
+
+def render(text: str, name: str, anonymous: bool = False) -> Tex:
+    """The draft as one LaTeX document, with the counts of what it holds. An anonymous build
+    that still holds a row of BANNED raises with the tex line of each hit."""
+    if anonymous:
+        text = anonymize(text)
     tokens = PARSER.parse(text)
-    ctx = _Context(name, text.splitlines())
+    ctx = _Context(name, text.splitlines(), anonymous=anonymous, units=name not in FROZEN_TABLES)
     start, entries = _entries(tokens, ctx)
     ctx.keys = frozenset(entries)
-    front = _front(tokens, ctx)
+    front, i = _front(tokens, ctx)
     body: list[str] = []
-    i = FRONT_END
     while i < start:
         handler = BLOCKS.get(tokens[i].type)
         if handler is None:
@@ -706,21 +935,51 @@ def render(text: str, name: str) -> Tex:
         body.append(latex)
     bibliography = references(entries, ctx)
     document = DOCUMENT.substitute(front, name=name, body="".join(body), bibliography=bibliography)
+    if anonymous and (hits := banned(document)):
+        raise ValueError(
+            f"{name}: the anonymous build still holds a banned string, so nothing is written:\n"
+            + "\n".join(hits)
+        )
     return Tex(document, *(ctx.counts[count] for count in COUNTS))
 
 
+def default_out(source: Path, anonymous: bool) -> str:
+    """build/<stem>/<stem>.tex for a source <STEM>.md, with ANON before .tex if anonymous."""
+    stem = source.stem.lower()
+    return OUT.format(stem=stem, suffix=ANON if anonymous else "")
+
+
 def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="scripts.v2.paper_v2_tex", description=__doc__)
-    parser.add_argument("--out", type=Path, default=REPO / OUT, help=f"default {OUT}")
+    parser = argparse.ArgumentParser(
+        prog="scripts.v2.paper_v2_tex",
+        description=__doc__,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    parser.add_argument(
+        "--source", type=Path, default=Path(PAPER), help=f"the Markdown draft, default {PAPER}"
+    )
+    parser.add_argument(
+        "--out", type=Path, help=f"default {OUT.format(stem='<stem>', suffix='')}, see above"
+    )
+    parser.add_argument(
+        "--anonymous", action="store_true", help="hide the authors for blind review, see above"
+    )
     args = parser.parse_args(argv)
+    source = (REPO / args.source).resolve()
+    # The header of the tex names the source: by its path in the repository, else by its name.
+    name = source.relative_to(REPO).as_posix() if source.is_relative_to(REPO) else source.name
+    out: Path = args.out or REPO / default_out(source, args.anonymous)
+    if args.anonymous and not out.name.endswith(f"{ANON}.tex"):
+        print(f"{out}: an anonymous build writes only to a file named *{ANON}.tex", file=sys.stderr)
+        return 1
     try:
-        tex = render((REPO / PAPER).read_text(encoding="utf-8"), PAPER)
-    except ValueError as error:
+        tex = render(source.read_text(encoding="utf-8"), name, args.anonymous)
+    except (OSError, ValueError) as error:
         print(error, file=sys.stderr)
         return 1
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(tex.text, encoding="ascii", newline="\n")
-    print(f"{args.out}: " + ", ".join(f"{getattr(tex, count)} {count}" for count in COUNTS))
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(tex.text, encoding="ascii", newline="\n")
+    print(f"{out}: " + ", ".join(f"{getattr(tex, count)} {count}" for count in COUNTS))
     return 0
 
 
@@ -777,9 +1036,7 @@ DOCUMENT = Template(r"""% Made from $name by scripts/v2/paper_v2_tex.py. Do not 
 $abstract
 \end{abstract}
 
-{\small\noindent\textbf{Status:}$status\par}
-
-$body$bibliography\end{document}
+$status$body$bibliography\end{document}
 """)
 
 

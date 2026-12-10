@@ -489,6 +489,27 @@ paper-v2-pdf: paper-v2-tex
 	tectonic --untrusted --keep-logs -o build/paper_v2 build/paper_v2/paper_v2.tex
 	@md5 -q build/paper_v2/paper_v2.pdf
 
+# Build build/paper_v3/paper_v3.tex from docs/paper_v3/PAPER_V3.md (no model calls)
+paper-v3-tex:
+	uv run python -m scripts.v2.paper_v2_tex --source docs/paper_v3/PAPER_V3.md
+
+# Build build/paper_v3/paper_v3.pdf from build/paper_v3/paper_v3.tex with tectonic (no model calls)
+paper-v3-pdf: paper-v3-tex
+	@tectonic --version
+	tectonic --untrusted --keep-logs -o build/paper_v3 build/paper_v3/paper_v3.tex
+	@md5 -q build/paper_v3/paper_v3.pdf
+
+# Build build/paper_v3/paper_v3_anon.tex for blind review: no author names, refused if one is left (no model calls)
+# It hides names in the built file only. docs/paper_v3/ANONYMITY.md says what stays.
+paper-v3-anon-tex:
+	uv run python -m scripts.v2.paper_v2_tex --source docs/paper_v3/PAPER_V3.md --anonymous
+
+# Build build/paper_v3/paper_v3_anon.pdf from build/paper_v3/paper_v3_anon.tex with tectonic (no model calls)
+paper-v3-anon-pdf: paper-v3-anon-tex
+	@tectonic --version
+	tectonic --untrusted --keep-logs -o build/paper_v3 build/paper_v3/paper_v3_anon.tex
+	@md5 -q build/paper_v3/paper_v3_anon.pdf
+
 # Write the authors and the address of each arXiv entry of docs/paper_v2/PAPER_V2.md from the literature library (no model calls)
 paper-v2-refs:
 	uv run python -m scripts.v2.paper_v2_refs fill
