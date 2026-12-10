@@ -1066,7 +1066,7 @@ ROWS["s1-stats"] = (
     Row("s1-S-13-void-judge-counted", "a void judge form counts as not disclosed", TP,
         "        if f is None:\n            continue",
         '        if f is None:\n            f = "not"', (TTP,)),
-    # fix round of the audit of 4707281, F9: the held out floor of tr_stats.py and its bar
+    # fix round of the audit of 704e763, F9: the held out floor of tr_stats.py and its bar
     Row("s1-S-14-floor-shows-kappa", "below 140 held out pairs the full table prints", TS,
         '    if a.half != "dev" and held < FLOOR:\n', "    if False:\n", (TTS,)),
     Row("s1-S-15-dev-has-a-bar", "--half dev and all apply the held out bar", TS,
@@ -1144,7 +1144,7 @@ ROWS["s1-tr-gate"] = (
     Row("tg-23-record-holds-path", "the record holds the absolute output path", RT,
         "    _write(out, asdict(result), render(result))\n",
         '    _write(out, {**asdict(result), "out": str(out)}, render(result))\n', (TRT,)),
-    # fix round of the audit of 4707281 (F1 to F10)
+    # fix round of the audit of 704e763 (F1 to F10)
     Row("tg-24-not-run-is-failed", "judge 1 carries the headline at exit 0 with judge 2 not run",
         RT, "    return passed[0], None, rule, not_run\n",
         "    return passed[0], None, rule, None\n", (TRT,)),

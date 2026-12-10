@@ -588,7 +588,7 @@ def test_a_missing_named_input_gives_no_result(
     assert go(good, tmp_path / "out2", capsys)[0] == 0
 
 
-# Fix round of the audit of 4707281 (F1 to F10)
+# Fix round of the audit of 704e763 (F1 to F10)
 
 
 def rows_of(path: Path) -> list[dict[str, Any]]:
