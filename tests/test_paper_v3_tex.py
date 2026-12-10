@@ -483,3 +483,49 @@ def test_the_v3_tex_is_balanced_and_holds_no_markdown_left(
     assert [line for line in body.splitlines() if line.startswith(("#", "|", "- ", "* "))] == []
     cited = {key for group in re.findall(r"\\cite\{([^}]*)\}", text) for key in group.split(",")}
     assert cited == set(_bibitems(text))
+
+
+# 8. A flag in code keeps no break point inside or right after its leading hyphens.
+
+FLAG_SPAN = "python x.py check --data DIR"
+CODE_SPAN = re.compile(r"\\texttt\{((?:[^{}]|\{[^{}]*\})*)\}")
+BREAK = re.escape(tex.BREAK)
+
+
+def _cuts(latex: str) -> tuple[str, set[int]]:
+    """The text of one code span of letters, spaces, dots and hyphens, and its break positions."""
+    pieces = [piece.replace("-{}", "-") for piece in latex.split(tex.BREAK)]
+    return "".join(pieces), {len("".join(pieces[: k + 1])) for k in range(len(pieces) - 1)}
+
+
+@pytest.mark.parametrize("name", ["t.md", PAPER])
+def test_a_flag_in_code_keeps_no_break_point_inside_or_right_after_its_leading_hyphens(
+    name: str,
+) -> None:
+    latex = _body(tex.render(_doc(f"Run `{FLAG_SPAN}` or `check-record`."), name).text)
+    flag = FLAG_SPAN.index("--data")
+    # Draft 4 is frozen and keeps its break points after both hyphens of the flag.
+    kept = {flag + 1, flag + 2} if name == PAPER else set()
+    assert [_cuts(span) for span in CODE_SPAN.findall(latex)] == [
+        (FLAG_SPAN, kept),
+        ("check-record", {len("check-")}),
+    ]
+    # The layout model reads the same positions: --numbers is one piece, or numbers when frozen.
+    rows = _rows(_table(["| A |", "|---|", "| `--numbers` |"]))[0]
+    piece = tex.layout(rows, units=name != PAPER).need[0] - tex.SLACK
+    widest = "numbers" if name == PAPER else "--numbers"
+    assert piece == pytest.approx(len(widest) * tex.MONO * 10 / 1000)
+
+
+@pytest.mark.parametrize("form", ["normal", "anonymous"])
+def test_no_code_span_of_the_v3_tex_breaks_between_two_hyphens_or_after_those_of_a_flag(
+    form: str, built: tex.Tex, anonymous: tex.Tex
+) -> None:
+    spans = [
+        span.replace("-{}", "-")
+        for span in CODE_SPAN.findall((built if form == "normal" else anonymous).text)
+    ]
+    # The scan reaches the flag of Table A.1 that once printed as "check -" and "-data DIR".
+    assert any(" --data DIR" in span.replace(tex.BREAK, "") for span in spans)
+    broken = re.compile(rf"-{BREAK}-|(?:^| )-+{BREAK}")
+    assert [span for span in spans if broken.search(span)] == []

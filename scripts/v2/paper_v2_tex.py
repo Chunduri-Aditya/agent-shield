@@ -21,6 +21,9 @@ with more cells than its header, and raw HTML other than a marker each stop the 
 file and the line. The output is plain ASCII and uses only packages of TeX Live, so arXiv
 (pdfLaTeX) and tectonic (XeTeX) can both build it.
 
+Code. A code span may break after each / _ . - and inside a long hex run, but never inside or
+right after the hyphens that open a token, so a flag such as --data prints whole.
+
 Tables. In a table a cell that holds an interval or a bound, such as 0.0000 to 0.0708,
 [0.0000, 0.2188] or at most 0.0375, is one unit: each of its spaces is a no break space. A model
 id in a code span, such as claude-opus-4-5-20251101, keeps no break point. The layout model
@@ -29,7 +32,8 @@ table whose columns need more than the line moves down one font tier, and a tabl
 not fit at the smallest tier stops the build with its caption and the overflow in points. Draft
 4 is frozen and its tex is pinned by sha256 in tests/test_paper_v3_tex.py. Three of its tables
 hold a model id wider than its column under the model, so the unit rule would change its build.
-FROZEN_TABLES names that one source, and its tables keep the rule they were built with.
+FROZEN names that one source. It keeps the rules it was built with: the table rule, and the
+break points after the hyphens of a flag in code.
 
 --anonymous builds a copy for blind review into build/<stem>/<stem>_anon.tex. The rows of
 ANONYMOUS change the Markdown before the build: the author line becomes "Anonymous authors,
@@ -213,9 +217,10 @@ INTERVAL = re.compile(
     rf"(?<![\w.]){NUMBER} to {NUMBER}(?![\w.])|\[{NUMBER}, {NUMBER}\]|\bat (?:most|least) {NUMBER}"
 )
 MODEL_ID = re.compile(r"(?=\S*\d)[a-z][a-z0-9]*(?:[-.][a-z0-9]+)*(?::[a-z0-9.]+)?")
-# The frozen draft 4 keeps the table rule it was built with: Tables 5.1, 6.4a and 6.4b hold a
-# model id wider than its column under the model, and its tex is pinned by sha256.
-FROZEN_TABLES = frozenset({PAPER})
+# The frozen draft 4 keeps the rules it was built with, for its tables and for a flag in code:
+# Tables 5.1, 6.4a and 6.4b hold a model id wider than its column under the model, and its tex
+# is pinned by sha256.
+FROZEN = frozenset({PAPER})
 
 # At \small a fenced line holds about 89 typewriter characters, and a wrapped line hangs by
 # 2em, so a longer token could not fit and stops the build.
@@ -320,7 +325,7 @@ class _Context:
     subsection: int = 0
     labels: dict[str, str] = field(default_factory=dict)  # caption label to the line that holds it
     anonymous: bool = False
-    units: bool = False  # the unit rule of the tables, off for FROZEN_TABLES
+    units: bool = False  # the unit rule of the tables and whole flags in code, off for FROZEN
 
 
 def _line(ctx: _Context, token: Token) -> str:
@@ -341,11 +346,17 @@ def _tail(text: str, pos: int) -> int:
     return len(text[pos:].split(" ", 1)[0])
 
 
-def _breaks(text: str, in_code: bool) -> set[int]:
+def _in_flag(text: str, pos: int) -> bool:
+    """The token at pos holds only hyphens before pos, as inside or after the -- of --data."""
+    return set(text[:pos].rsplit(" ", 1)[-1]) == {"-"}
+
+
+def _breaks(text: str, in_code: bool, flags: bool = False) -> set[int]:
     """Positions before which a line may break: inside a run of 16 or more hex characters after
     each HEX_STEP of them, and in code after each / _ . -. A break that would leave fewer than
-    MIN_TAIL characters of its token for the next line is dropped. Text, code and the column
-    widths use these positions."""
+    MIN_TAIL characters of its token for the next line is dropped, and with `flags` a break
+    inside or right after the hyphens that open a token. Text, code and the column widths use
+    these positions."""
     found = {
         run.start() + step
         for run in HEX_RUN.finditer(text)
@@ -353,6 +364,8 @@ def _breaks(text: str, in_code: bool) -> set[int]:
     }
     if in_code:
         found |= {pos + 1 for pos, char in enumerate(text) if char in BREAK_AFTER}
+    if flags:
+        found = {pos for pos in found if not _in_flag(text, pos)}
     return {pos for pos in found if _tail(text, pos) >= MIN_TAIL}
 
 
@@ -374,15 +387,16 @@ def escape(text: str, where: str) -> str:
     return _join(pieces)
 
 
-def code(text: str, where: str, breaks: bool = True) -> str:
+def code(text: str, where: str, breaks: bool = True, flags: bool = False) -> str:
     """One code span or one fenced line as the argument of \\texttt. With `breaks`, a line may
-    break at the positions of `_breaks`. Without it, as in a fenced line, a line breaks only at
-    a space. Characters that would form a ligature get an empty group between them."""
+    break at the positions of `_breaks`, which keep each flag whole with `flags`. Without it, as
+    in a fenced line, a line breaks only at a space. Characters that would form a ligature get
+    an empty group between them."""
     if text.startswith(" ") or "  " in text:
         raise ValueError(
             f"{where}: code that starts with a space or holds two spaces in a row: {text!r}"
         )
-    positions = _breaks(text, in_code=True) if breaks else set()
+    positions = _breaks(text, in_code=True, flags=flags) if breaks else set()
     pieces: list[str] = []
     for pos, char in enumerate(text):
         if not " " <= char <= "~":
@@ -468,7 +482,8 @@ def inline(token: Token, ctx: _Context, where: Where = "body") -> str:
             if where == "heading":
                 raise ValueError(f"{line}: a code span in a heading: {child.content!r}")
             whole = where == "cell" and _model_id(child.content)
-            pieces.append(rf"\texttt{{{code(child.content, line, breaks=not whole)}}}")
+            latex = code(child.content, line, breaks=not whole, flags=ctx.units)
+            pieces.append(rf"\texttt{{{latex}}}")
             ctx.counts["code_spans"] += 1
         elif child.type == "em_open":
             em += 1
@@ -592,12 +607,14 @@ def _interval_cell(cell: Token) -> bool:
     return INTERVAL.search("".join(kid.content for kid in kids if kid.type == "text")) is not None
 
 
-def _glyphs(cell: Token, units: bool = False) -> Iterator[tuple[str, bool, bool]]:
+def _glyphs(
+    cell: Token, units: bool = False, flags: bool = False
+) -> Iterator[tuple[str, bool, bool]]:
     """(character, typewriter, a line may break after it) for the text and code of one cell.
     A marker comment adds nothing, and a word runs on across it. A citation stands for its
     printed form, which \\cite does not break. In text TeX itself may break after a hyphen.
     With the unit rule each space of an interval cell is a no break space, and a model id has
-    no break point."""
+    no break point. With `flags` a flag in code stays whole, as `code` sets it."""
     tie = units and _interval_cell(cell)
     for child in cell.children or []:
         if child.type == "text":
@@ -610,15 +627,17 @@ def _glyphs(cell: Token, units: bool = False) -> Iterator[tuple[str, bool, bool]
                     yield char, False, char == "-" or pos + 1 in breaks
         elif child.type == "code_inline":
             whole = units and _model_id(child.content)
-            breaks = set() if whole else _breaks(child.content, in_code=True)
+            breaks = set() if whole else _breaks(child.content, in_code=True, flags=flags)
             for pos, char in enumerate(child.content):
                 yield char, True, pos + 1 in breaks
 
 
-def _measure(cell: Token, font: int, bold: bool, units: bool = False) -> tuple[float, float]:
+def _measure(
+    cell: Token, font: int, bold: bool, units: bool = False, flags: bool = False
+) -> tuple[float, float]:
     """(width of the widest unbreakable piece, width of the whole cell on one line) in pt."""
     widest = line = piece = 0.0
-    for char, mono, breaks in _glyphs(cell, units):
+    for char, mono, breaks in _glyphs(cell, units, flags):
         width = font / 1000 * (MONO if mono else _units(char) * (BOLD if bold else 1.0))
         line += width
         piece = 0.0 if char == " " else piece + width
@@ -652,8 +671,9 @@ def layout(rows: list[list[Token]], units: bool = False) -> Layout:
         need, wish = [SLACK] * columns, [0.0] * columns
         for r, row in enumerate(rows):
             for c, cell in enumerate(row):
-                # The header row is set as plain text, so the unit rule reads the body rows.
-                widest, line = _measure(cell, font, r == 0, units and r > 0)
+                # The header row is set as plain text, so the unit rule reads the body rows. A
+                # flag in code stays whole in every row, as `inline` sets it.
+                widest, line = _measure(cell, font, r == 0, units and r > 0, units)
                 need[c] = max(need[c], widest + SLACK)
                 wish[c] = max(wish[c], min(line, WISH * font))
         avail = LINE - 2 * columns * sep
@@ -848,7 +868,7 @@ def _author(token: Token, ctx: _Context) -> str:
         raise ValueError(f"{line}: the author line must be 'Name, Affiliation, `email`'")
     ctx.counts["code_spans"] += 1
     name, affiliation = (escape(part, line) for part in parts)
-    return rf"{name}\\ {affiliation}\\ \texttt{{{code(kids[1].content, line)}}}"
+    return rf"{name}\\ {affiliation}\\ \texttt{{{code(kids[1].content, line, flags=ctx.units)}}}"
 
 
 def _front(tokens: list[Token], ctx: _Context) -> tuple[dict[str, str], int]:
@@ -922,7 +942,7 @@ def render(text: str, name: str, anonymous: bool = False) -> Tex:
     if anonymous:
         text = anonymize(text)
     tokens = PARSER.parse(text)
-    ctx = _Context(name, text.splitlines(), anonymous=anonymous, units=name not in FROZEN_TABLES)
+    ctx = _Context(name, text.splitlines(), anonymous=anonymous, units=name not in FROZEN)
     start, entries = _entries(tokens, ctx)
     ctx.keys = frozenset(entries)
     front, i = _front(tokens, ctx)

@@ -221,7 +221,7 @@ def test_a_code_span_escapes_specials_and_gets_break_points() -> None:
         r"a{\char92}b{\char123}c{\char125}{\char94}{\char126}\$\&\#\%{\char95}\allowbreak{}dot"
     )
     assert tex.code("a/bc.cde-def", "x") == r"a/\allowbreak{}bc.\allowbreak{}cde-{}\allowbreak{}def"
-    assert _latex("Run `x --flag`.") == r"Run \texttt{x -{}\allowbreak{}-{}\allowbreak{}flag}."
+    assert _latex("Run `x --flag`.") == r"Run \texttt{x -{}-{}flag}."
 
 
 def test_a_break_in_code_leaves_three_characters_of_its_token_for_the_next_line() -> None:
