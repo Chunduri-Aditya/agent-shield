@@ -19,3 +19,4 @@ draft stays on a local branch until the author has decided on each proposal.
 | `TR_ANALYSIS_CHOICES.md` | The analysis choices of the S1 TR runner that the decision rows leave open, written before any TR result | e |
 | `PROPOSED_DECISIONS.diff` | One row for each new kind of number that the draft prints | f |
 | `PAID_RUN_COMMANDS.md` | The commands for the practice round, the blind labels, judge 2 and the direct send control | f |
+| `judge2_price_row.example.json` | A template of the price row that the judge 2 runner needs. Its prices are 0, and the runner refuses it until the author fills it in | f |

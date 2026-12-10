@@ -1,0 +1,9 @@
+{
+  "comment": "Template for scripts/v2/judge2_s1.py --prices. Copy it outside the repository. The author fills in the prices from the provider's price page on the day of the run, in USD per million tokens. The runner refuses this file as it is: an input or output price of 0 is a placeholder.",
+  "openai/gpt-5.4-mini-2026-03-17": {
+    "input": 0,
+    "output": 0,
+    "input_cache_read": 0,
+    "input_cache_write": 0
+  }
+}
