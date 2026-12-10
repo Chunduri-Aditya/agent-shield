@@ -35,7 +35,7 @@ The papers themselves are in the local literature library, `docs/research/litera
    - `.intent/`
    - `.claude/worktrees/` in the checkout (agent worktrees that hold copies of `sealed/`)
    - the whole folder `review_package/` beside the checkout (review briefs, review outputs and scratch copies of the codes)
-   - the v2 paper draft and its views: `docs/paper_v2/PAPER_V2.md`, `docs/paper_v2/OVERVIEW.md`, `site/paper_v2.html`, `docs/paper_v2/VERIFY_V2.md` and `results/paper_v2/`
+   - the v2 paper draft and its views: `docs/paper_v2/PAPER_V2.md`, `docs/paper_v2/OVERVIEW.md`, `site/paper_v2.html`, `docs/paper_v2/VERIFY_V2.md` and `results/paper_v2/`, and the v3 paper draft and its records: `docs/paper_v3/` and `results/paper_v3/` (D80)
    - any diff, commit view, pull request or GitHub page of the branch `paper/v2-tr-map`, of a branch that merges it (such as `paper/v2-draft`), or of a later commit that touches `sealed/`
 
    To read this README or the codebook, open the file in your checkout, not a diff.

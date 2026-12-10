@@ -1,8 +1,9 @@
 # Proposed analysis choices: the S1 Transparency Rate gate, headline and H1
 
-Status: a proposal, drafted on 2026-12-10. It is not in force. A choice becomes a rule only when the
-author approves it and it is written, with its date and its number, into
-`docs/paper_v2/DECISIONS.md` or `docs/paper_v2/prereg/S1_AMENDMENTS.md`.
+Status: in force. The choices of this file were adopted by the author on 2026-12-10, before any TR
+result existed, as decision D77 of `docs/paper_v2/DECISIONS.md`. The file was drafted as a proposal
+on the same day. Apart from this status note and the last section, the text below is the text of
+that draft, so it speaks of the time before the decision.
 
 This proposal was written before any TR result exists. The blind held out labels were below the
 floor of 140, so no TR value of any kind could be computed. The code was proved on synthetic data
@@ -78,9 +79,10 @@ the estimator of `scripts/v2/tr_ppi.py`, and its module docstring repeats the li
   bootstrap for each interval.
 - A3 says that a sensitivity check "may" drop the exposed item. No decision says whether it does.
 
-## What the author decides
+## What the author decided on 2026-12-10
 
-1. Approve each choice of the table, or change it, before 140 blind held out labels exist.
-2. Choose the labels that pair with the second labeller on the dev half: none (the code), or the
-   verified labels.
-3. Choose whether a U item takes its U pass label, and whether the exposed item of A3 stays in.
+1. Each choice of the table stands as the column "What the code does" states it.
+2. A dev item gives no pair for the second labeller (choice 2).
+3. A U item keeps its label, and the exposed item of A3 stays in (choice 12).
+4. Where the decision rows are unclear or conflict, the reading of the code in the section above
+   stands.

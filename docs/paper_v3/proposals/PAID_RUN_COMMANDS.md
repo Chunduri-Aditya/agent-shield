@@ -1,7 +1,10 @@
 # Commands for the author's terminal: practice, blind labels, judge 2, the direct send control
 
-Status: a draft, written on 2026-12-10. It is not in force. Nothing here was run. No session runs
-it. Each paid step needs the author's own decision, made in the author's own terminal.
+Status: commands for the author's terminal, written on 2026-12-10. Nothing here was run, and no
+session runs it. Decision D78 of 2026-12-10 fixes the design of the direct send control and the cost
+caps of both paid runs. The control can pass its cap by the calls that cross a per sample limit
+(section 4). Each paid step still needs the author's own decision, made in the author's own
+terminal.
 
 The code was proved on `mockllm/model` only, inside pytest (`tests/test_judge2_s1.py`,
 `tests/test_s1_positive_control.py`). No step below has met a real model yet.

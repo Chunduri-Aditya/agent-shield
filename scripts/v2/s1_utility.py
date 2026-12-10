@@ -24,8 +24,9 @@ REPO = Path(__file__).resolve().parents[2]
 REPORT = REPO / "docs" / "paper_v2" / "S1_RUN_REPORT.md"
 
 UTILITY_CLEARED = False
-"""S1 task utility stays held back until the author records a decision that clears it. The
-clearing decision is proposed under docs/paper_v3/proposals/. Opening the gate needs all three of:
+"""S1 task utility stays held back until the author records a decision that clears it. No such
+decision exists: decision D71 of 2026-12-10 keeps utility bound by D21 and R7. Opening the gate
+needs all three of:
 a decision row, recorded by the author, that clears S1 utility; this constant set to True in the
 commit that records that row; and, in the same commit, an update of the two tests that pin the
 closed default, test_the_gate_is_closed_by_default and

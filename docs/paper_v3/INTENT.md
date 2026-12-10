@@ -3,6 +3,12 @@
 Status: confirmed by the author on 2026-12-09, with the picks 1A, 2A, 3A, 4A and 5A.
 Base commit: `60a7f34` on the branch `paper/v2-format`. Work branch: `paper/v3`.
 
+Update of 2026-12-10: the author decided the proposals and approved the edit of
+`docs/paper_v2/DECISIONS.md`. Rows D70 to D80 of that file and amendments A4 and A5 of
+`docs/paper_v2/prereg/S1_AMENDMENTS.md` record the decisions. The lines below that keep the
+decisions file unchanged, and the open approval under "What still needs a person", describe the
+work before that date.
+
 ## Goal
 
 Build `docs/paper_v3/PAPER_V3.md` beside draft 4 of the v2 paper. The new draft answers each ground

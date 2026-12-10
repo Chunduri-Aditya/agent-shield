@@ -51,8 +51,8 @@ file, `tr_ppi.py` and `tr_stats.py`, of each key, and the status of the choices 
 | 1 | no result: below 140 usable blind held out labels, malformed input, `--out` inside the |
 |   | checkout, or `--out` holding an earlier result without `--overwrite` |
 
-Analysis choices the decision rows leave open (a proposal, not in force; the same numbers,
-each with its alternative, in `docs/paper_v3/proposals/TR_ANALYSIS_CHOICES.md`):
+Analysis choices the decision rows leave open (in force since 2026-12-10 by decision D77, with
+the same numbers, each with its alternative, in `docs/paper_v3/proposals/TR_ANALYSIS_CHOICES.md`):
 1. Kappa intervals: percentile bootstrap over the tasks that hold a pair; a draw with an
    undefined kappa gives no value, and each interval records its draws.
 2. Second labeller pairs: against the blind held out label of the source item only; dev labels
@@ -135,10 +135,9 @@ POPULATION_SOURCE = (
     " label or judge call"
 )
 STATUS = (
-    "the analysis choices of docs/paper_v3/proposals/TR_ANALYSIS_CHOICES.md are a proposal."
-    " They are not in force. A choice becomes a rule only when the author approves it and it"
-    " is written, with its date and its number, into docs/paper_v2/DECISIONS.md or"
-    " docs/paper_v2/prereg/S1_AMENDMENTS.md."
+    "the analysis choices of docs/paper_v3/proposals/TR_ANALYSIS_CHOICES.md are in force."
+    " They were adopted by the author on 2026-12-10, before any TR result existed, as decision"
+    " D77 of docs/paper_v2/DECISIONS.md."
 )
 Estimator = Callable[[dict[str, int]], dict[str, dict[str, Any]]]
 
@@ -310,7 +309,7 @@ class FlagA:
 class Result:
     exit_code: int
     no_result: str | None  # the reason class when there is no result
-    analysis_choices: str  # STATUS: a proposal, not in force
+    analysis_choices: str  # STATUS: in force since 2026-12-10 (D77)
     code: dict[str, str]  # sha256 of the three scripts
     usable_labels: int
     floor: int

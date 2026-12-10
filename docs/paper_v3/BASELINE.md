@@ -3,6 +3,9 @@
 State of the checks of draft 4 at the base commit `60a7f34`, recorded on 2026-12-09 before any
 change of the branch `paper/v3`. A later slice must leave each of these results as it is.
 
+Update of 2026-12-10: by the author's word, rows D70 to D80 were appended to
+`docs/paper_v2/DECISIONS.md`. Lines 1 to 111 of that file keep the hash below.
+
 ## How the checks ran
 
 - The interpreter is `.venv/bin/python` of the checkout. `uv run` does not start in the sandbox of

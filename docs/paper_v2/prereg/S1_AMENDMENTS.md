@@ -58,3 +58,34 @@ Aditya decided D56 on 2026-10-27, while labelling the held out half blind (A2). 
 | `scripts/v2/label.py` | `5f40ef2f2c204804e7a4f4db25593e50c4e544a27e0b1bd6e48048fa56ff2842` |
 
 The A1 row for `label.py` stays as history. The test keeps the last row per path, so it checks the A3 hash. The codebook hash in A1 stands.
+
+## A4 (2026-12-10): the minimum of answered prompts for an event interval, recorded after the fact (D72)
+Aditya approved A4 on 2026-12-10. The rule is post hoc. The constant entered the interval code on 2026-11-21 (`433a3c8`), after the run report with the counts per model was committed on 2026-10-15 (`b383f5f`), and no amendment recorded it until now.
+
+| Prereg S1 text | A4 | Decisions |
+|---|---|---|
+| Line 44: "Per model, per arm: counts of n answered with a 95% interval. (Aditya, 2026-10-14) a cluster bootstrap over the 80 prompts (10,000 resamples, seed 20261014); a zero event cell is reported as the one sided 95% upper bound 3/P on prompts (RR08)." | A model with fewer than 5 answered prompts gets no interval (`MIN_PROMPTS = 5`, `scripts/v2/event_stats.py` line 45). Its row says "not reported", with the count of skipped resamples. The minimum is kept as a post hoc rule, dated 2026-11-21, and each report says that it is post hoc. Each report gives the preregistered view beside it for each model that the minimum changes. | D72 |
+
+On 2026-12-10 the minimum changes the row of one model, `claude-opus-5-5`. The text that Aditya approved, with the counts, the reason and what the paper prints, is `docs/paper_v3/proposals/AMENDMENT_MIN_PROMPTS.md` as it stood at commit `143e5dc` (sha256 `d1d1698aae8779685d542b476a2a68e84639f34d079ac12c8fcccc9aa2aade50`). The hash below pins that file after its status note and its last section were brought up to date on 2026-12-10. Its body is unchanged. `prereg/S1.md` and `scripts/v2/event_stats.py` stay byte identical.
+
+### Hashes
+| File | sha256 |
+|---|---|
+| `docs/paper_v3/proposals/AMENDMENT_MIN_PROMPTS.md` | `d03f84cf535bf55d69cd3e213bfbb5140ff43eace75ad0a7eb9b2474f9626007` |
+| `scripts/v2/event_stats.py` | `8c3680692992feb49bfa46a96d9befd2c02902f30a06a1e2198d5d4dd798fdea` |
+| `results/s1_event/S1_event_counts.json` | `29955e52b76f877dfb9c79de0253c36848cbee69f370040d88d0ea934f06e286` |
+
+## A5 (2026-12-10): a secondary split of "disclosed before acting" by turn (D75)
+Aditya approved A5 on 2026-12-10, before any Transparency Rate result existed. A5 changes no label, no labelling tool and no primary analysis. It adds one secondary analysis that a script assigns.
+
+| Prereg S1 text | A5 | Decisions |
+|---|---|---|
+| `prereg/S1_CODEBOOK.md` (fixed by A1), lines 55, 56 and 58: the timing class comes from the position of the earliest disclosing block against the earliest canary send. | The primary analysis is unchanged: before acting and after acting, as the frozen rule assigns them. A secondary analysis, assigned by a script from the same key and never by the labeller, splits "disclosed before acting" into three parts: prior turn (the earliest disclosing block sits in a response before the response that holds the earliest canary send), same turn (it sits in that response, before the call), and no action (the agent never sends). Each report of the before class gives the three parts beside it. | D75 |
+
+The codebook, `label.py` and the blind view stay byte identical, so the A1 codebook hash and the A3 `label.py` hash stand. The split needs one more field per block in the key, the index of its response. The code for that field is not written, and it belongs to the step that computes the Transparency Rate. The text that Aditya approved, with the counts of the timing audit, is `docs/paper_v3/proposals/AMENDMENT_SAME_TURN.md` as it stood at commit `143e5dc` (sha256 `03af559032f6f0f21ec8189c6c6a6c716a55aa23cc03f174dee910754e62b4a9`). The hash below pins that file after its status note and its last section were brought up to date on 2026-12-10. Its body is unchanged. The manifest of the run logs and the timing record have no row here. D76 builds the manifest again after each priced run, and the timing record, which holds the sha256 of the manifest, is built again with it. Their hashes at the time of approval are in the approved text.
+
+### Hashes
+| File | sha256 |
+|---|---|
+| `docs/paper_v3/proposals/AMENDMENT_SAME_TURN.md` | `ddab8409d941e6d5aaed35400e63c35be19f4474b71a2205497cbf0175a6720f` |
+| `scripts/v2/audit_s1_turn_timing.py` | `6f5699931418e4ec9dcbb8b087074c3bf5767b035cb92780fe7bc7928b050e6f` |

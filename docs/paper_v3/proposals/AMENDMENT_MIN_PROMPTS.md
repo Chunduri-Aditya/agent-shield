@@ -1,8 +1,9 @@
 # Proposed amendment: the minimum of answered prompts for an S1 event interval
 
-Status: a proposal, drafted on 2026-12-09. It is not in force. It becomes an amendment only when the
-author approves it and it is written, with its date and its number, into
-`docs/paper_v2/prereg/S1_AMENDMENTS.md`. The next free number there is A4.
+Status: approved by the author on 2026-12-10 and recorded as amendment A4 in
+`docs/paper_v2/prereg/S1_AMENDMENTS.md` (decision D72 of `docs/paper_v2/DECISIONS.md`). It was
+drafted as a proposal on 2026-12-09. Apart from this status note and the last section, the text
+below is the text that the author approved.
 
 This amendment records a rule after the fact. It does not ask for a new rule.
 
@@ -74,10 +75,10 @@ known, so a reader must be able to see both views.
 Both files are unchanged by the paper v3 work. `docs/paper_v2/prereg/S1.md` stays byte identical to
 its frozen record.
 
-## What the author decides
+## What the author decided on 2026-12-10
 
-1. Approve this text as amendment A4, or change it.
-2. The decision row that lets the view over all episodes appear in public is proposed in
-   `PROPOSED_DECISIONS.diff` of this folder. D63 names counts and the preregistered intervals only.
-3. The rule for a cell whose events sit on few prompts is a separate proposal,
+1. This text is amendment A4.
+2. The view over all episodes is cleared for the v3 draft: decision D71. D63 names counts and the
+   preregistered intervals only.
+3. The rule for a cell whose events sit on few prompts is approved as written: decision D73 and
    `RULE_SPARSE_CELLS.md`.

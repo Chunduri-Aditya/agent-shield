@@ -837,14 +837,14 @@ def test_the_record_and_the_report_top_pin_the_code_the_keys_and_the_status(
     for name, rel in keys.items():
         assert rec["inputs"][name] == sha(data / rel)
     choices = (rt.REPO / "docs" / "paper_v3" / "proposals" / "TR_ANALYSIS_CHOICES.md").read_text()
-    rule = (
-        "A choice becomes a rule only when the author approves it and it is written, with its"
-        " date and its number, into"
+    assert "Status: in force." in choices
+    adopted = (
+        "adopted by the author on 2026-12-10, before any TR result existed, as decision D77 of"
     )
-    assert rule in " ".join(choices.split()) and rule in rec["analysis_choices"]
-    assert "not in force" in rec["analysis_choices"]
+    assert adopted in " ".join(choices.split()) and adopted in rec["analysis_choices"]
     top = report.split("## ")[0]
-    assert "not in force" in top
+    for text in (rec["analysis_choices"], top):
+        assert "are in force" in text and "not in force" not in text
     for digest in (*code.values(), rec["inputs"]["queue_key"], rec["inputs"]["judge1_key"]):
         assert digest in top
 

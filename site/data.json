@@ -492,7 +492,7 @@
     },
     {
       "path": "docs/paper_v2/prereg/S1_AMENDMENTS.md",
-      "sha256": "f65a0ffdf27d95bf9355c53654c78a1b946f0fce4b8ae33eb4c99b064d105bcd"
+      "sha256": "5ea0cc8d246079fa46fdb6412ba6af56f51aebfe25dd3452a430393a533a84e0"
     },
     {
       "path": "evals/tools_event_v2.py",

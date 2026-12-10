@@ -1,7 +1,7 @@
 {
  "schema": "paper_v3_numbers/1",
  "sources": {
-  "docs/paper_v2/prereg/S1_AMENDMENTS.md": "f65a0ffdf27d95bf9355c53654c78a1b946f0fce4b8ae33eb4c99b064d105bcd",
+  "docs/paper_v2/prereg/S1_AMENDMENTS.md": "5ea0cc8d246079fa46fdb6412ba6af56f51aebfe25dd3452a430393a533a84e0",
   "results/agentdojo/2026-12-06/cluster_summary.json": "43ba415c4f16a16c110a0d19c016883d8c0feba79289cdfcfa2942617d193eef",
   "results/paper_v2/PAPER_V2.numbers.json": "41c11bfe71ccab14a536f4d27c9d253c3a2705346c51654b77d55ca58a811c72",
   "results/paper_v3/related_work_codes.json": "a450b20477dc5bd3a4ae574597979b6c36960fbc15c7f0c6959eeecc7301ffce",

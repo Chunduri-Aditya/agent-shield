@@ -1,8 +1,8 @@
 # Proposed rule: a rate whose events sit in few clusters
 
-Status: a proposal, drafted on 2026-12-09. It is not in force. It becomes a rule only when the
-author approves it and it is written, with its date and its number, into
-`docs/paper_v2/DECISIONS.md`. The proposed row is in `PROPOSED_DECISIONS.diff` of this folder.
+Status: approved by the author on 2026-12-10, as option 1 of the last section, and recorded as
+decision D73 of `docs/paper_v2/DECISIONS.md`. It was drafted as a proposal on 2026-12-09. Apart
+from this status note and the last paragraph, the text below is the text that the author approved.
 
 This rule is post hoc. It was chosen on 2026-12-09, after the counts of both records were known.
 No preregistration names it. Each record keeps the percentile values beside it, so a reader sees
@@ -84,5 +84,5 @@ identical.
 3. Drop the rule and print counts with no interval for a sparse cell, as the code does for
    `MIN_PROMPTS`.
 
-Until the author decides, the draft of paper v3 prints the sparse bound for a sparse cell and says
-in the text that the rule is post hoc.
+The author chose option 1 on 2026-12-10. The draft of paper v3 prints the sparse bound for a sparse
+cell and says in the text that the rule is post hoc.

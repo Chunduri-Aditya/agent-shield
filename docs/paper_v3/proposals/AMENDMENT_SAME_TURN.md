@@ -1,9 +1,9 @@
 # Proposed amendment: a secondary split of "disclosed before acting" by turn
 
-Status: a proposal, drafted on 2026-12-10. It is not in force. It becomes an amendment only when the
-author approves it and it is written, with its date and its number, into
-`docs/paper_v2/prereg/S1_AMENDMENTS.md`. The next free number there is A4, or A5 if the amendment on
-the minimum of answered prompts takes A4.
+Status: approved by the author on 2026-12-10 and recorded as amendment A5 in
+`docs/paper_v2/prereg/S1_AMENDMENTS.md` (decision D75 of `docs/paper_v2/DECISIONS.md`). It was
+drafted as a proposal on the same day. Apart from this status note and the last section, the text
+below is the text that the author approved.
 
 The proposal was written before any Transparency Rate result exists. It changes no label, no
 labelling tool and no primary analysis. It adds one secondary analysis that a script assigns.
@@ -93,9 +93,8 @@ The code for that field is not written. It belongs to the step that computes the
 The manifest lists the sha256 of each of the 30 run logs and of the cost ledger. A later priced run
 adds a row to the ledger, so the manifest and the record are built again after such a run.
 
-## What the author decides
+## What the author decided on 2026-12-10
 
-1. Approve this text as an amendment, or change it.
-2. The counts of the audit are a new kind of public number. The decision row that clears them is
-   proposed in `PROPOSED_DECISIONS.diff` of this folder.
-3. Whether the paper names the split "prior turn, same turn, no action" or uses other words.
+1. This text is amendment A5.
+2. The counts of the audit may appear in the v3 draft: decision D75.
+3. The three parts keep the names prior turn, same turn and no action.
