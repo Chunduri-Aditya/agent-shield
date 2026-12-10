@@ -493,6 +493,20 @@ paper-v2-pdf: paper-v2-tex
 paper-v2-refs:
 	uv run python -m scripts.v2.paper_v2_refs fill
 
+# Build results/paper_v3/PAPER_V3.numbers.json from committed records (no model calls)
+paper-v3-numbers:
+	uv run python -m scripts.v2.paper_v3_numbers build
+
+# Check docs/paper_v3/PAPER_V3.md: its numbers file, its number markers, its wording and its quotes (no model calls)
+# The quote check needs the literature library: make paper-v3-check LITERATURE=path/to/literature
+LITERATURE ?= docs/research/literature
+paper-v3-check:
+	uv run python -m scripts.v2.paper_v2_numbers check
+	uv run python -m scripts.v2.paper_v3_numbers check
+	uv run python -m scripts.multimodal_injection.paper_numbers --numbers results/paper_v3/PAPER_V3.numbers.json check docs/paper_v3/PAPER_V3.md
+	uv run python -m scripts.v2.paper_v3_lint docs/paper_v3/PAPER_V3.md
+	uv run python scripts/v2/check_quotes.py docs/paper_v3/PAPER_V3.md --lib $(LITERATURE) --repo . --quiet
+
 # Build results/paper_v2/FORMAT_SURVEY.numbers.json and docs/paper_v2/FORMAT_SURVEY.md from the cited papers (no model calls)
 format-survey:
 	uv run python -m scripts.v2.format_survey build

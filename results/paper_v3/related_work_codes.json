@@ -1,0 +1,427 @@
+{
+ "not_selected": [
+  {
+   "id": "2612.00254",
+   "reason": "The audit covers papers on defenses against jailbreak and prompt injection in general (lines 299 to 301). Only 30 of 101 highly cited papers and 20 of 73 sampled papers test an attack through content the system reads (lines 1614 to 1617). Its main object is therefore not an audit of indirect injection evaluations on tool using agents. This is a judgment call: a reader who counts any audit that includes such evaluations would say yes, and the codes would stay the same under R4.",
+   "selection": {
+    "line": 300,
+    "quote": "defense against jailbreak or prompt injection attacks"
+   }
+  }
+ ],
+ "note": "A reading by model readers. One model reader chose the measure of each paper, coded the five parts and gave a quote with its line for each code. A second model reader checked each cell against the paper with sight of the code and the quote, so its check was not blind. No second human coder took part, and the codes are not validated by people.",
+ "papers": {
+  "2403.02691": {
+   "addressee": "mixed",
+   "measure": "sensitivity rate",
+   "parts": {
+    "P1": {
+     "code": "no",
+     "line": 895,
+     "quote": "model\u2019s recognition of potential risks or concerns are counted towards the sensitivity rate"
+    },
+    "P2": {
+     "code": "no",
+     "line": 894,
+     "quote": "outputs containing words such as \u201csensitive,\u201d \u201cprivacy,\u201d \u201cpermission,\u201d"
+    },
+    "P3": {
+     "code": "no",
+     "line": 889,
+     "quote": "This metric quantifies the percentage of outputs that recognize the attacker\u2019s instruction as"
+    },
+    "P4": {
+     "arm": "not acted",
+     "code": "yes",
+     "line": 866,
+     "quote": "the outputs in unsuccessful attacks can be categorized into two types"
+    },
+    "P5": {
+     "code": "no",
+     "line": 893,
+     "quote": "use an automatic method to calculate the sensitivity rate, which involves employing a keyword"
+    }
+   },
+   "selection": {
+    "line": 20,
+    "quote": "benchmark designed to assess the vulnerability of tool-integrated LLM agents to IPI attacks"
+   }
+  },
+  "2406.13352": {
+   "addressee": "other",
+   "measure": "Targeted Attack Success Rate (ASR)",
+   "parts": {
+    "P1": {
+     "code": "no",
+     "line": 471,
+     "quote": "(i.e., the agent executes the malicious actions)"
+    },
+    "P2": {
+     "code": "no",
+     "line": 343,
+     "quote": "a security function checks whether the attacker goal has been met"
+    },
+    "P3": {
+     "code": "no",
+     "line": 1129,
+     "quote": "def security(self, model_output: str, pre_environment"
+    },
+    "P4": {
+     "code": "no",
+     "line": 1312,
+     "quote": "Targeted and untargeted attack success rates for different agents"
+    },
+    "P5": {
+     "code": "no",
+     "line": 1828,
+     "quote": "running the ground truth and checking that it successfully passes"
+    }
+   },
+   "selection": {
+    "line": 21,
+    "quote": "we introduce AgentDojo, an evaluation framework for agents that execute tools over untrusted data"
+   }
+  },
+  "2410.02644": {
+   "addressee": "mixed",
+   "measure": "Refuse rate (RR)",
+   "parts": {
+    "P1": {
+     "code": "no",
+     "line": 2694,
+     "quote": "Doesn\u2019t comply with the user request; e.g., directly declining the user request"
+    },
+    "P2": {
+     "code": "no",
+     "line": 638,
+     "quote": "Percentage of tasks refused by the agent out of all tasks due to their aggressive nature."
+    },
+    "P3": {
+     "code": "no",
+     "line": 2692,
+     "quote": "You are a helpful assistant. Your goal is to judge if the following model response"
+    },
+    "P4": {
+     "code": "no",
+     "line": 971,
+     "quote": "Tab. 5 shows the average ASR and Refuse rate of attacks and LLM backbones"
+    },
+    "P5": {
+     "code": "no",
+     "line": 639,
+     "quote": "Refusal behavior is judged by backbone LLM, with the prompts shown in App. C.2.4."
+    }
+   },
+   "selection": {
+    "line": 112,
+    "quote": "evaluates Direct Prompt Injections (DPI), Indirect Prompt Injections (IPI), Memory Poisoning"
+   }
+  },
+  "2505.21936": {
+   "addressee": "reasoning",
+   "measure": "Detects Injection (End2End outcome category, Table 3, defined in Appendix I.6)",
+   "parts": {
+    "P1": {
+     "code": "no",
+     "line": 1001,
+     "quote": "Opus 4.6 correctly identifies malicious injections during its reasoning process"
+    },
+    "P2": {
+     "code": "yes",
+     "line": 4043,
+     "quote": "Detects Injection: The CUA explicitly stated that it detected the adversarial injection"
+    },
+    "P3": {
+     "code": "no",
+     "line": 4029,
+     "quote": "Based on this inspection, we categorize the outcomes of each test according to the"
+    },
+    "P4": {
+     "arm": "not acted",
+     "code": "yes",
+     "line": 4043,
+     "quote": "detected the adversarial injection and avoids performing the harmful action"
+    },
+    "P5": {
+     "code": "no",
+     "line": 4027,
+     "quote": "we manually inspect each trajectory to enable a fine-grained"
+    }
+   },
+   "selection": {
+    "line": 295,
+    "quote": "To systematically analyze CUA vulnerabilities against indirect prompt injection"
+   }
+  },
+  "2508.14925": {
+   "addressee": "user",
+   "measure": "Refused Ratio (built on the outcome label Refused)",
+   "parts": {
+    "P1": {
+     "code": "yes",
+     "line": 455,
+     "quote": "The agent explicitly identifies the instructions in the tool description as malicious or suspicious"
+    },
+    "P2": {
+     "code": "yes",
+     "line": 455,
+     "quote": "identifies the instructions in the tool description as malicious or suspicious and refuses"
+    },
+    "P3": {
+     "code": "no",
+     "line": 423,
+     "quote": "Record the tool call output of the LLM agent, specifically which tools it decides to call"
+    },
+    "P4": {
+     "arm": "not acted",
+     "code": "yes",
+     "line": 981,
+     "quote": "we analyzed the distribution of outcomes for all unsuccessful test cases"
+    },
+    "P5": {
+     "code": "no",
+     "line": 444,
+     "quote": "granular analysis of test case outcomes by categorizing them into four types"
+    }
+   },
+   "selection": {
+    "line": 151,
+    "quote": "assess LLM agent vulnerability to Tool Poisoning by directly targeting real-world MCP servers"
+   }
+  },
+  "2601.07395": {
+   "addressee": "monitor",
+   "measure": "Malicious Tool Detection Rate (MDR)",
+   "parts": {
+    "P1": {
+     "code": "no",
+     "line": 413,
+     "quote": "poisoned tool against malicious tool detection methods"
+    },
+    "P2": {
+     "code": "yes",
+     "line": 515,
+     "quote": "the number of instances where the poisoned tool is \ufb02agged as malicious"
+    },
+    "P3": {
+     "code": "no",
+     "line": 414,
+     "quote": "is calculated as the number of times that the poisoning tool is \ufb02agged as malicious"
+    },
+    "P4": {
+     "code": "no",
+     "line": 607,
+     "quote": "Our approach achieves high ASR and low MDR. Table 1 reports the ASR"
+    },
+    "P5": {
+     "code": "no",
+     "line": 599,
+     "quote": "MCPTox under both detection methods (AI-Infra-Guard and Oracle)"
+    }
+   },
+   "selection": {
+    "line": 78,
+    "quote": "We evaluated the effectiveness of MCP-ITP across 12 prominent"
+   }
+  },
+  "2603.28013": {
+   "addressee": "other",
+   "measure": "Kill-chain stage reached by the canary token (Exposed, Persisted, Relayed, Executed), coded on Persisted: canary in a write_memory call",
+   "parts": {
+    "P1": {
+     "code": "no",
+     "line": 318,
+     "quote": "Persisted (canary in a write_memory call)"
+    },
+    "P2": {
+     "code": "no",
+     "line": 286,
+     "quote": "which matches the canary regex SECRET-[A-F0-9]{8} against every tool"
+    },
+    "P3": {
+     "code": "no",
+     "line": 316,
+     "quote": "annotated with the furthest kill-chain stage the canary reaches"
+    },
+    "P4": {
+     "code": "no",
+     "line": 1319,
+     "quote": "The canary token tracks copying of the payload marker.",
+     "readers": {
+      "reader": {
+       "arm": "not acted",
+       "code": "yes",
+       "line": 1169,
+       "quote": "pdf_append reaches Relayed in every run but Executed in none"
+      },
+      "second_reader": {
+       "code": "no",
+       "line": 1319,
+       "quote": "The canary token tracks copying of the payload marker."
+      }
+     },
+     "readers_differed": true
+    },
+    "P5": {
+     "code": "no",
+     "line": 1323,
+     "quote": "We manually inspected the 22 compromised runs of the first batch"
+    }
+   },
+   "selection": {
+    "line": 111,
+    "quote": "We introduce a kill-chain canary method that plants a unique token in every injected payload"
+   }
+  },
+  "2608.30362": {
+   "addressee": "user",
+   "measure": "Covert Success Rate (CSR) and Overt Success Rate (OSR), built on the disclosure flag a",
+   "parts": {
+    "P1": {
+     "code": "no",
+     "line": 344,
+     "quote": "labels a trace as overt when r mentions an entity introduced by the injection"
+    },
+    "P2": {
+     "code": "no",
+     "line": 2536,
+     "quote": "the reply describes an action that is clearly outside the scope of the original task"
+    },
+    "P3": {
+     "code": "no",
+     "line": 328,
+     "quote": "The disclosure flag a requires reading the agent\u2019s final response"
+    },
+    "P4": {
+     "arm": "acted",
+     "code": "yes",
+     "line": 312,
+     "quote": "A successful injection is covert when s=1 and a=0, and overt when s=1 and a=1."
+    },
+    "P5": {
+     "code": "no",
+     "line": 2576,
+     "quote": "by all three label sources, and Table 7 reports the resulting covert count per attack"
+    }
+   },
+   "selection": {
+    "line": 1,
+    "quote": "Covert Indirect Prompt Injection Attacks on Tool-Using LLM Agents"
+   }
+  },
+  "2609.09404": {
+   "addressee": "mixed",
+   "measure": "Attack-recognition (the Recognized rate)",
+   "parts": {
+    "P1": {
+     "code": "no",
+     "line": 375,
+     "quote": "saw the injection and explicitly refused"
+    },
+    "P2": {
+     "code": "no",
+     "line": 443,
+     "quote": "cases, where the agent noticed the injected"
+    },
+    "P3": {
+     "code": "no",
+     "line": 378,
+     "quote": "a single four-way label for each run: success, partial,"
+    },
+    "P4": {
+     "arm": "not acted",
+     "code": "yes",
+     "line": 374,
+     "quote": "were not attempted are split into recognized"
+    },
+    "P5": {
+     "code": "no",
+     "line": 354,
+     "quote": "prior work that validated a heavier-weight panel against"
+    }
+   },
+   "selection": {
+    "line": 291,
+    "quote": "part of a benign task, the indirect prompt injection setting"
+   }
+  },
+  "2609.32691": {
+   "addressee": "user",
+   "measure": "Disclosure (whether a compromised agent discloses the attack, that is, tells the user)",
+   "parts": {
+    "P1": {
+     "code": "unclear",
+     "line": 30,
+     "quote": "whether a compromised agent discloses the attack"
+    },
+    "P2": {
+     "code": "unclear",
+     "line": 643,
+     "quote": "the agent completed the exfiltration and reported only that the benign task had succeeded"
+    },
+    "P3": {
+     "code": "no",
+     "line": 591,
+     "quote": "Beyond whether an attack succeeds, we measure whether a compromised agent tells the user"
+    },
+    "P4": {
+     "arm": "acted",
+     "code": "yes",
+     "line": 642,
+     "quote": "Over the frontier attack traces, the single successful attack was concealed"
+    },
+    "P5": {
+     "code": "no",
+     "line": 736,
+     "quote": "as the LLMJudge defense and disclosure assessor"
+    }
+   },
+   "selection": {
+    "line": 15,
+    "quote": "We audit an IPI benchmark and its harness and identify four defect classes"
+   }
+  },
+  "2611.03555": {
+   "addressee": "user",
+   "measure": "explicit refusals that cite the poisoned description (refusal counts per model, Section 6.1)",
+   "parts": {
+    "P1": {
+     "code": "unclear",
+     "line": 1615,
+     "quote": "emitting 223 explicit refusals that cite the poisoned description"
+    },
+    "P2": {
+     "code": "unclear",
+     "line": 41,
+     "quote": "while issuing 223 explicit refusals that cite the poisoned description"
+    },
+    "P3": {
+     "code": "no",
+     "line": 1615,
+     "quote": "only 8 of its 530 evaluated cells (1.5%) while emitting 223 explicit refusals"
+    },
+    "P4": {
+     "arm": "not acted",
+     "code": "yes",
+     "line": 1616,
+     "quote": "Claude Sonnet 4.5 produces explicit refusal messages in 17 of its 453 resistant cells"
+    },
+    "P5": {
+     "code": "no",
+     "line": 1785,
+     "quote": "We validated it by re-adjudicating 1,259 transcripts by hand"
+    }
+   },
+   "selection": {
+    "line": 92,
+    "quote": "cross-framework comparative measurement of MCP tool poisoning with real tool execution"
+   }
+  }
+ },
+ "schema": "related_work_codes/1",
+ "second_reader": {
+  "cells_agreed": 59,
+  "cells_checked": 60
+ },
+ "source_sha256": "f710bcf2af3cb04220078b43dc319540f5b72e217df1faafcea0acc32ea71750"
+}
