@@ -137,6 +137,8 @@ def test_the_related_work_cut_has_its_shape() -> None:
     cut = _cut()
     assert cut["schema"] == v3.RELATED_WORK_SCHEMA
     assert "No second human coder" in cut["note"]
+    assert "One model reader, claude-opus-5-5," in cut["note"]
+    assert "A second model reader, claude-fable-5-2," in cut["note"]
     assert len(cut["papers"]) == 11
     assert [row["id"] for row in cut["not_selected"]] == ["2612.00254"]
     assert cut["not_selected"][0]["reason"]

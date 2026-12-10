@@ -837,10 +837,11 @@ def check(numbers: Path, sources: Sources) -> int:
 # The related work cut.
 
 RELATED_WORK_NOTE = (
-    "A reading by model readers. One model reader chose the measure of each paper, coded the"
-    " five parts and gave a quote with its line for each code. A second model reader checked"
-    " each cell against the paper with sight of the code and the quote, so its check was not"
-    " blind. No second human coder took part, and the codes are not validated by people."
+    "A reading by model readers. One model reader, claude-opus-5-5, chose the measure of each"
+    " paper, coded the five parts and gave a quote with its line for each code. A second model"
+    " reader, claude-fable-5-2, checked each cell against the paper with sight of the code and"
+    " the quote, so its check was not blind. No second human coder took part, and the codes are"
+    " not validated by people."
 )
 # The settled cells: (paper, part) to the reader whose code prints.
 SETTLED: dict[tuple[str, str], str] = {("2603.28013", "P4"): "second_reader"}

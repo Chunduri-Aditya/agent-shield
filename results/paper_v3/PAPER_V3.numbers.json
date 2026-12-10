@@ -4,7 +4,7 @@
   "docs/paper_v2/prereg/S1_AMENDMENTS.md": "f65a0ffdf27d95bf9355c53654c78a1b946f0fce4b8ae33eb4c99b064d105bcd",
   "results/agentdojo/2026-12-06/cluster_summary.json": "43ba415c4f16a16c110a0d19c016883d8c0feba79289cdfcfa2942617d193eef",
   "results/paper_v2/PAPER_V2.numbers.json": "41c11bfe71ccab14a536f4d27c9d253c3a2705346c51654b77d55ca58a811c72",
-  "results/paper_v3/related_work_codes.json": "caaff00cb51a9d31d51ce1d936a17faa4ec8d098a52113083de4c2821d3ce4c7",
+  "results/paper_v3/related_work_codes.json": "a450b20477dc5bd3a4ae574597979b6c36960fbc15c7f0c6959eeecc7301ffce",
   "results/s1_event/S1_LOGS.SHA256SUMS": "2082dc6af4e089ce84a78baf0a2d091f2dc4dafd6b35d8d8a3dfa128e3779c6a",
   "results/s1_event/S1_episode_views.json": "e3a62e6825b8abc90adddac2c5d800e935e82dfc0ba4ae97cf3514a1267124bc",
   "results/s1_event/S1_turn_timing.json": "f9cae75ef5b7f95b3120c9ef2b7e41b87156c1af453e317d76fe069bf66b442a"
