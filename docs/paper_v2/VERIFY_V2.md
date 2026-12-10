@@ -696,3 +696,13 @@ The reviewer listed what the cut removed from the abstract: the two conditions o
 Five small edits came after the recheck, and the reviewer did not see them. Three keep the abstract at 250 words: "This paper builds" and "reports" became "We build" and "report", the sentence "It makes five bounded contributions." became the clause "in five bounded contributions", and "a timing rule and a judge gate" lost its two articles. Two captions lost a colon: the captions of Tables 6.2 and 6.3a now join their two halves with "with".
 
 Not checked by this pass: the reference entries, the status line, the built PDF, the page, and the cell values of the tables, which the form pass does not touch.
+
+## Note of 2026-12-09: the address of three web entries
+
+Rows V398, V399 and V402 rated one sentence as true for three reference entries: "The library copy records no URL." The sentence was false. The entries are [web-claude-opus-4-6-system-card], [web-nemo-v023-agent-middleware] and [web-openai-function-calling].
+
+The check read the field `source_url`. The metadata of an arXiv paper holds that field, and the metadata of a web source does not. The metadata of a web source holds its address in the field `url`, and each of the three files holds one. The draft now gives that address in place of the sentence. A script compared the three addresses of the draft with the field `url`, and each is equal. The address of the system card is a code span. It holds a hash of 40 characters, and the LaTeX generator gives such a hash a break point in a code span and none in a bare address.
+
+The same script read the three other web entries. The entry [web-nvidia-semantic-prompt-injection-blog] holds the address of its field `url`. The two entries of the GitHub issues hold the address of the issue page, which the stored `page.json` gives as `html_url`. Their field `url` holds the address of the GitHub API for the issue. Each of the 37 entries of the reference list holds an address now.
+
+Not checked by this note: that each address still answers today. No request was sent. The rows V398, V399 and V402 stay as they were written, and this note corrects them.

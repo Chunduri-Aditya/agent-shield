@@ -179,7 +179,7 @@ The draft. `words` counts the Markdown source with the markers removed. The bars
 | `title_words` | 13 |
 | `abstract_words` | 250 |
 | `abstract_characters` | 1438 |
-| `words` | 18017 |
+| `words` | 18002 |
 | `tables` | 13 |
 | `figures` | 0 |
 | `references` | 37 |
