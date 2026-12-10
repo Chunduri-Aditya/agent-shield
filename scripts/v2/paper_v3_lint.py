@@ -8,7 +8,7 @@ file, the line and the rule, and exits 1 when it finds one, else 0. Each rule is
   1  no priority word of PRIORITY, in any case
   2  no hyphen between two word characters, no dash character, no double hyphen and no hyphen
      with a space on each side between two words
-  3  no internal governance id: D1 to D99, R4, R7, J8, E42, RR with digits, A1 to A3 and the
+  3  no internal governance id: D1 to D99, R4, R7, J8, E42, RR with digits, A1 to A6 and the
      slice name of GOVERNANCE. D1 to D4 stand inside Section 4.2 only.
   4  no repository path, no file name and no reference to a line by its number
   5  no pending token, no paragraph that starts with Status: and no pending option of a marker
@@ -46,7 +46,7 @@ ABSTRACT = "## Abstract"
 ABSTRACT_WORDS = range(200, 251)
 PRIORITY = re.compile(r"\b(?:first(?:ly)?|novel)\b", re.I)
 GOVERNANCE = re.compile(
-    r"\b(?:D(?:[1-9]|[1-9][0-9])|R4|R7|J8|E42|RR[0-9]+|A[1-3])\b|\b(?i:slice one)\b"
+    r"\b(?:D(?:[1-9]|[1-9][0-9])|R4|R7|J8|E42|RR[0-9]+|A[1-6])\b|\b(?i:slice one)\b"
 )
 # The top folders of the repository that a path in prose would start with.
 FOLDERS = (

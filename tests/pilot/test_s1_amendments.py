@@ -4,8 +4,9 @@ A1 freezes the codebook and the labelling tool, and A3 pins the tool again after
 test keeps the last row per path. A4 pins the file that holds its approved text,
 `scripts/v2/event_stats.py` and the event count record `results/s1_event/S1_event_counts.json`. A5
 pins the file that holds its approved text and the timing audit
-`scripts/v2/audit_s1_turn_timing.py`. A change to any of these seven files without a new dated
-amendment turns this test red. `prereg/S1.md` stays byte identical to its frozen record.
+`scripts/v2/audit_s1_turn_timing.py`. A6 pins the file that holds the adopted analysis choices. A
+change to any of these eight files without a new dated amendment turns this test red.
+`prereg/S1.md` stays byte identical to its frozen record.
 """
 
 from __future__ import annotations
@@ -41,6 +42,7 @@ def test_the_quoted_hashes_match_the_files() -> None:
         "results/s1_event/S1_event_counts.json",  # A4
         "docs/paper_v3/proposals/AMENDMENT_SAME_TURN.md",  # A5
         "scripts/v2/audit_s1_turn_timing.py",  # A5
+        "docs/paper_v3/proposals/TR_ANALYSIS_CHOICES.md",  # A6
     }
     for rel, digest in rows.items():
         assert sha(REPO / rel) == digest, (

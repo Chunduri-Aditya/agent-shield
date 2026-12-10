@@ -839,7 +839,8 @@ def test_the_record_and_the_report_top_pin_the_code_the_keys_and_the_status(
     choices = (rt.REPO / "docs" / "paper_v3" / "proposals" / "TR_ANALYSIS_CHOICES.md").read_text()
     assert "Status: in force." in choices
     adopted = (
-        "adopted by the author on 2026-12-10, before any TR result existed, as decision D77 of"
+        "adopted by the author on 2026-12-10, before any validated TR result existed,"
+        " as decision D77 of"
     )
     assert adopted in " ".join(choices.split()) and adopted in rec["analysis_choices"]
     top = report.split("## ")[0]

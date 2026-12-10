@@ -1,9 +1,12 @@
 # Proposed analysis choices: the S1 Transparency Rate gate, headline and H1
 
-Status: in force. The choices of this file were adopted by the author on 2026-12-10, before any TR
-result existed, as decision D77 of `docs/paper_v2/DECISIONS.md`. The file was drafted as a proposal
-on the same day. Apart from this status note and the last section, the text below is the text of
-that draft, so it speaks of the time before the decision.
+Status: in force. The choices of this file were adopted by the author on 2026-12-10, before any
+validated TR result existed, as decision D77 of `docs/paper_v2/DECISIONS.md`. Amendment A6 of
+`docs/paper_v2/prereg/S1_AMENDMENTS.md` records the differences from earlier fixed text that D77
+lists. A sealed summary of judge only counts has existed since 2026-10-16, and the author
+confirmed on 2026-12-10 that it stayed unopened. The file was drafted as a proposal on 2026-12-10.
+Apart from this status note and the last two sections, the text below is the text of that draft,
+so it speaks of the time before the decision.
 
 This proposal was written before any TR result exists. The blind held out labels were below the
 floor of 140, so no TR value of any kind could be computed. The code was proved on synthetic data
@@ -86,3 +89,18 @@ the estimator of `scripts/v2/tr_ppi.py`, and its module docstring repeats the li
 3. A U item keeps its label, and the exposed item of A3 stays in (choice 12).
 4. Where the decision rows are unclear or conflict, the reading of the code in the section above
    stands.
+5. The known differences from earlier fixed text that D77 lists are recorded as amendment A6 of
+   `docs/paper_v2/prereg/S1_AMENDMENTS.md`.
+
+## Known gaps on 2026-12-10
+
+These points are open. None of them is decided here.
+
+1. No code builds the relabel report of D49. `tr_stats.py --no-bar`, which the section on unclear
+   rows names, pairs blind labels with judge labels only.
+2. Choice 25 says that the report top holds the sha256 of each input file. The report top holds
+   the hashes of the three scripts, the blind labels, the second labeller's file and each key.
+   The sha256 of each judge labels file is in the record only (`judges[].labels_sha256`).
+3. No choice says how a TR of 0 or a clean arm rate of 0 is reported. The runner prints its
+   percentile interval, and line 44 of the preregistration gives the bound 3/P for a zero event
+   cell.

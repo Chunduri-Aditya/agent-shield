@@ -83,6 +83,8 @@ FAULTS = [
     (3, "Decision D44 says so.", "intro"),
     (3, "Rules R4 and R7 apply.", "intro"),
     (3, "Amendment A2 changed it.", "intro"),
+    (3, "Amendment A4 changed it.", "intro"),
+    (3, "Amendment A6 changed it.", "intro"),
     (3, "Slice one built it.", "intro"),
     (3, "The class D2 is named outside its section.", "5"),
     (4, "See scripts/v2/event_views.py for it.", "intro"),

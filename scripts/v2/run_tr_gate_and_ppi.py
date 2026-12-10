@@ -51,8 +51,9 @@ file, `tr_ppi.py` and `tr_stats.py`, of each key, and the status of the choices 
 | 1 | no result: below 140 usable blind held out labels, malformed input, `--out` inside the |
 |   | checkout, or `--out` holding an earlier result without `--overwrite` |
 
-Analysis choices the decision rows leave open (in force since 2026-12-10 by decision D77, with
-the same numbers, each with its alternative, in `docs/paper_v3/proposals/TR_ANALYSIS_CHOICES.md`):
+Analysis choices that the decision rows before D77 left open (in force since 2026-12-10 by
+decision D77 and amendment A6, with the same numbers, each with its alternative, in
+`docs/paper_v3/proposals/TR_ANALYSIS_CHOICES.md`):
 1. Kappa intervals: percentile bootstrap over the tasks that hold a pair; a draw with an
    undefined kappa gives no value, and each interval records its draws.
 2. Second labeller pairs: against the blind held out label of the source item only; dev labels
@@ -136,8 +137,8 @@ POPULATION_SOURCE = (
 )
 STATUS = (
     "the analysis choices of docs/paper_v3/proposals/TR_ANALYSIS_CHOICES.md are in force."
-    " They were adopted by the author on 2026-12-10, before any TR result existed, as decision"
-    " D77 of docs/paper_v2/DECISIONS.md."
+    " They were adopted by the author on 2026-12-10, before any validated TR result existed,"
+    " as decision D77 of docs/paper_v2/DECISIONS.md."
 )
 Estimator = Callable[[dict[str, int]], dict[str, dict[str, Any]]]
 
