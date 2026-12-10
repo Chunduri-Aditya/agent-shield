@@ -158,3 +158,6 @@ experiments/classifier_guard/data/external/
 
 # Local task state file (repo root), keeps Inspect revision.dirty clean
 /progress.md
+
+# Local report of an unattended run (repo root), keeps Inspect revision.dirty clean
+/OVERNIGHT_MORNING_REPORT.md
