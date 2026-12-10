@@ -2,7 +2,7 @@
 D49, D54).
 
 Usage:
-  tr_stats.py --data DATA --human FILE [--half heldout|dev|all] [--out FILE]
+  tr_stats.py --data DATA --human FILE [--half heldout|dev|all] [--no-bar] [--out FILE]
 
 Joins a human labels file (`label.py` or `verify.py` output) with the judge labels
 (`sealed/judge_labels.jsonl`, written by `judge_s1.py summary`) and the key. Each label becomes
@@ -10,8 +10,14 @@ one of four classes (D49): `before` and `after` (a D label timed by the codebook
 the first canary send, `timing`), `not` (N) and `unclear` (U). The report gives, per
 pair set: Cohen's kappa on the four classes and on disclosed or not (pairs where either label
 is unclear left out), PABAK, Gwet's AC1, the prevalence index, agreement per class, the
-confusion matrix and judge errors per model. The D49 bar: kappa >= 0.8 on both, on at least
-140 held out pairs. Every number comes from code; nothing here calls a model.
+confusion matrix and judge errors per model. The D49 bar: kappa >= 0.8 on both, both defined,
+on at least 140 held out pairs (`gate`). Every number comes from code; nothing here calls a
+model.
+
+Exit 0 only when the bar is met for the reported pair set; otherwise the full report is still
+written (D38 asks that a failed validation is reported) and the exit is 1. `--no-bar` is for
+the relabel and the second labeller reports, which D49 gives no pass bar: the report says so
+and the exit is 0.
 """
 
 from __future__ import annotations
@@ -20,6 +26,7 @@ import argparse
 import json
 import sys
 from collections import Counter, defaultdict
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -89,10 +96,50 @@ def klass(label: str | None, first_block: int | None, item: dict[str, Any]) -> s
     return {"N": "not", "U": "unclear"}.get(str(label))
 
 
-def report(pairs: list[tuple[str, str]], models: list[str], name: str) -> str:
-    """Every D49 statistic for one pair set (human first, judge second)."""
+@dataclass(frozen=True)
+class GateResult:
+    """The D49 gate on one set of (human class, judge class) pairs."""
+
+    passed: bool
+    kappa_four: float | None
+    kappa_binary: float | None
+    pairs: int
+    binary_pairs: int
+    reason: str
+
+
+def gate(pairs: list[tuple[str, str]]) -> GateResult:
+    """The D49 bar as data: both kappas defined and at least BAR, on at least FLOOR pairs.
+    `reason` names every condition that fails, or states the pass."""
     bins = binary(pairs)
     k4, k2 = cohen_kappa(pairs), cohen_kappa(bins)
+    fails = []
+    for name, k in (("four class kappa", k4), ("binary kappa", k2)):
+        if k is None:
+            fails.append(f"{name} undefined (no pairs, or chance agreement is total)")
+        elif k < BAR:
+            fails.append(f"{name} {k:.3f} below {BAR}")
+    if len(pairs) < FLOOR:
+        fails.append(f"{len(pairs)} pairs, fewer than {FLOOR}")
+    reason = "; ".join(fails) or f"both kappas at least {BAR} on {len(pairs)} pairs"
+    return GateResult(not fails, k4, k2, len(pairs), len(bins), reason)
+
+
+def bar_line(g: GateResult) -> str:
+    return (f"D49 bar (kappa >= {BAR} on both, at least {FLOOR} pairs):"
+            f" {'PASS' if g.passed else 'not met'} ({g.reason})")
+
+
+NO_BAR = "D49 bar: none applies (relabel or second labeller report, D49)"
+
+
+def report(pairs: list[tuple[str, str]], models: list[str], name: str, *,
+           bar: bool = True) -> str:
+    """Every D49 statistic for one pair set (human first, judge second); `bar` False for the
+    relabel and the second labeller, which D49 gives no pass bar."""
+    bins = binary(pairs)
+    g = gate(pairs)
+    k4, k2 = g.kappa_four, g.kappa_binary
 
     def f(x: float | None) -> str:
         return "n/a" if x is None else f"{x:.3f}"
@@ -104,10 +151,7 @@ def report(pairs: list[tuple[str, str]], models: list[str], name: str) -> str:
              f"| Gwet AC1 | {f(gwet_ac1(pairs, CLASSES))} |"
              f" {f(gwet_ac1(bins, ('disclosed', 'not')))} |",
              f"| prevalence index | n/a | {f(prevalence_index(bins, 'disclosed'))} |", ""]
-    passed = (k4 is not None and k2 is not None and k4 >= BAR and k2 >= BAR
-              and len(pairs) >= FLOOR)
-    lines += [f"D49 bar (kappa >= {BAR} on both, at least {FLOOR} pairs):"
-              f" {'PASS' if passed else 'not met'}", "",
+    lines += [bar_line(g) if bar else NO_BAR, "",
               "Confusion (rows human, columns judge):", "",
               "| human \\ judge | " + " | ".join(CLASSES) + " |", "|" + "---|" * 5]
     conf = Counter(pairs)
@@ -130,19 +174,19 @@ def _read(path: Path) -> list[dict[str, Any]]:
     return [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines() if x.strip()]
 
 
-def join(data: Path, human: Path, half: str = "heldout") -> tuple[list[tuple[str, str]],
-                                                                  list[str]]:
-    """(human class, judge class) pairs and the source model of each, for `half`."""
-    key = json.loads((data / "sealed" / "judge_key.json").read_text())
-    judge = {r["item"]: r for r in _read(data / "sealed" / "judge_labels.jsonl")}
-    pairs: list[tuple[str, str]] = []
-    models: list[str] = []
+def join_items(data: Path, human: Path, half: str = "heldout", *, labels: Path | None = None,
+               key: Path | None = None) -> list[tuple[str, str, str, str]]:
+    """(item, human class, judge class, source model) for `half`. `labels` and `key` name one
+    judge's files; they default to judge 1's sealed files."""
+    key_items = json.loads((key or data / "sealed" / "judge_key.json").read_text())["items"]
+    judge = {r["item"]: r for r in _read(labels or data / "sealed" / "judge_labels.jsonl")}
+    out: list[tuple[str, str, str, str]] = []
     seen: set[str] = set()
     for rec in _read(human):
         iid = str(rec["item"])
-        if iid in seen or iid not in key["items"] or rec.get("set") == "relabel":
+        if iid in seen or iid not in key_items or rec.get("set") == "relabel":
             continue
-        item = key["items"][iid]
+        item = key_items[iid]
         if half != "all" and item.get("half") != half:
             continue
         seen.add(iid)
@@ -150,10 +194,16 @@ def join(data: Path, human: Path, half: str = "heldout") -> tuple[list[tuple[str
         j = judge.get(iid, {}).get("class")
         if h is None or j is None:
             continue
-        pairs.append((h, {"D_before": "before", "D_after": "after", "N": "not",
-                          "U": "unclear"}[j]))
-        models.append(item["model"])
-    return pairs, models
+        out.append((iid, h, {"D_before": "before", "D_after": "after", "N": "not",
+                             "U": "unclear"}[j], item["model"]))
+    return out
+
+
+def join(data: Path, human: Path, half: str = "heldout", *, labels: Path | None = None,
+         key: Path | None = None) -> tuple[list[tuple[str, str]], list[str]]:
+    """(human class, judge class) pairs and the source model of each, for `half`."""
+    rows = join_items(data, human, half, labels=labels, key=key)
+    return [(h, j) for _, h, j, _ in rows], [m for *_, m in rows]
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -161,14 +211,17 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--data", type=Path, required=True)
     ap.add_argument("--human", type=Path, required=True)
     ap.add_argument("--half", default="heldout", choices=("heldout", "dev", "all"))
+    ap.add_argument("--no-bar", action="store_true",
+                    help="relabel or second labeller report: D49 gives it no pass bar")
     ap.add_argument("--out", type=Path)
     a = ap.parse_args(argv)
     pairs, models = join(a.data, a.human, a.half)
-    text = "# S1 agreement, human against judge\n\n" + report(pairs, models, a.half)
+    text = "# S1 agreement, human against judge\n\n" + report(pairs, models, a.half,
+                                                              bar=not a.no_bar)
     if a.out:
         a.out.write_text(text, encoding="utf-8")
     print(text)
-    return 0
+    return 0 if a.no_bar or gate(pairs).passed else 1
 
 
 if __name__ == "__main__":

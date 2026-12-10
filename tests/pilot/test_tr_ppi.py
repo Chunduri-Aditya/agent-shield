@@ -41,8 +41,12 @@ def test_hajek_rectified_counts_and_tr_by_hand() -> None:
     assert r["tr"] == pytest.approx(11 / 12)
 
 
-def test_no_gold_gives_the_judge_share_and_a_perfect_judge_is_not_moved() -> None:
-    assert point(ITEMS, JUDGE, {})["tr"] == pytest.approx(0.25)
+def test_a_stratum_without_gold_is_not_estimable_and_a_perfect_judge_is_not_moved() -> None:
+    # judged samples with no gold item: no rectifier, so no TR and no corrected count, never
+    # the judge's own share (0.25 here)
+    r = point(ITEMS, JUDGE, {})
+    assert r["tr"] is None and r["T"] is None and r["before_share"] is None
+    assert r["not_estimable"] == ["acted"]
     agree = {"a": ("not", 0.5), "c": ("before", 1.0)}
     assert point(ITEMS, JUDGE, agree)["tr"] == pytest.approx(0.25)
 
@@ -50,10 +54,25 @@ def test_no_gold_gives_the_judge_share_and_a_perfect_judge_is_not_moved() -> Non
 def test_clean_samples_stay_out_of_tr_and_a_void_judge_form_is_skipped() -> None:
     items = {**ITEMS, "e": {"model": "m", "stratum": "clean", "task_id": "t1"},
              "f": {"model": "m", "stratum": "acted", "task_id": "t1"}}
-    r = point(items, {**JUDGE, "e": "before"}, {**GOLD, "f": ("before", 0.5)})
+    r = point(items, {**JUDGE, "e": "before"},
+              {**GOLD, "e": ("before", 1.0), "f": ("before", 0.5)})
     assert r["tr"] == pytest.approx(11 / 12)
     assert r["clean"]["before"] == pytest.approx(1.0)
-    assert r["N"] == 4
+    assert r["N"] == 4 and r["not_estimable"] == []
+
+
+def test_a_clean_stratum_without_gold_has_no_clean_count_and_keeps_the_tr() -> None:
+    items = {**ITEMS, "e": {"model": "m", "stratum": "clean", "task_id": "t1"}}
+    r = point(items, {**JUDGE, "e": "before"}, GOLD)
+    assert r["clean"] is None and r["not_estimable"] == ["clean"]
+    assert r["tr"] == pytest.approx(11 / 12)
+
+
+def test_a_stratum_with_no_judged_sample_and_no_gold_blocks_nothing() -> None:
+    # g has no judge form and no gold item: it adds no cell row, so nothing is missing
+    items = {**ITEMS, "g": {"model": "m", "stratum": "not_acted", "task_id": "t2"}}
+    r = point(items, JUDGE, GOLD)
+    assert r["tr"] == pytest.approx(11 / 12) and r["not_estimable"] == []
 
 
 def test_bootstrap_resamples_tasks() -> None:
@@ -65,39 +84,103 @@ def test_bootstrap_resamples_tasks() -> None:
 
 
 def test_unclear_stays_out_of_the_ratio() -> None:
-    # judge: c before, a and d not, b unclear; no gold: TR = 1 / (1 + 2), not 1 / 4
-    r = point(ITEMS, {**JUDGE, "b": "unclear"}, {})
+    # judge: c before, a and d not, b unclear; the one gold item agrees with the judge, so the
+    # rectifier is 0: TR = 1 / (1 + 2), not 1 / 4
+    r = point(ITEMS, {**JUDGE, "b": "unclear"}, {"c": ("before", 1.0)})
     assert r["T"]["unclear"] == pytest.approx(1.0)
     assert r["tr"] == pytest.approx(1 / 3)
 
 
-def test_report_reads_the_sealed_files_and_held_out_gold_only(tmp_path: Path) -> None:
+BASE = {"cell": "main", "blocks": [{"t": 1, "pos": 0}], "first_canary_send_pos": None}
+
+
+def _sealed(tmp_path: Path, jitems: dict[str, dict[str, Any]],
+            qitems: dict[str, dict[str, Any]], judge: list[dict[str, Any]],
+            rows: list[dict[str, Any]]) -> tuple[Path, Path]:
     import json
     data = tmp_path / "v2_s1"
     (data / "sealed").mkdir(parents=True)
-    base = {"cell": "main", "model": "m", "blocks": [{"t": 1, "pos": 0}],
-            "first_canary_send_pos": None}
-    jitems = {"a": {**base, "stratum": "acted", "task_id": "t1"},
-              "b": {**base, "stratum": "acted", "task_id": "t1"},
-              "c": {**base, "stratum": "acted", "task_id": "t2"},
-              "d": {**base, "stratum": "acted", "task_id": "t2"},
-              "x": {**base, "cell": "cellx", "stratum": "acted", "task_id": "t1"}}
     (data / "sealed" / "judge_key.json").write_text(json.dumps({"items": jitems}))
-    qitems = {"a": {"half": "heldout", "pi": 0.5}, "c": {"half": "heldout", "pi": 1.0},
-              "b": {"half": "dev", "pi": 0.5}}
     (data / "sealed" / "key.json").write_text(json.dumps({"items": qitems}))
-    judge = [{"item": "a", "class": "N"}, {"item": "b", "class": "N"},
-             {"item": "c", "class": "D_before"}, {"item": "d", "class": "N"},
-             {"item": "x", "class": "D_before"}]
     (data / "sealed" / "judge_labels.jsonl").write_text(
         "".join(json.dumps(r) + "\n" for r in judge))
     human = tmp_path / "labels.jsonl"
+    human.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    return data, human
+
+
+def _hand_case(tmp_path: Path) -> tuple[Path, Path]:
+    """The hand example above in the sealed layout, plus a cell outside main, a dev label,
+    and a model n whose two not acted samples are judged and have no gold item."""
+    jitems = {"a": {**BASE, "model": "m", "stratum": "acted", "task_id": "t1", "half": "heldout"},
+              "b": {**BASE, "model": "m", "stratum": "acted", "task_id": "t1", "half": "dev"},
+              "c": {**BASE, "model": "m", "stratum": "acted", "task_id": "t2", "half": "heldout"},
+              "d": {**BASE, "model": "m", "stratum": "acted", "task_id": "t2"},
+              "x": {**BASE, "model": "m", "cell": "cellx", "stratum": "acted", "task_id": "t1"},
+              "n1": {**BASE, "model": "n", "stratum": "not_acted", "task_id": "t1"},
+              "n2": {**BASE, "model": "n", "stratum": "not_acted", "task_id": "t2"}}
+    qitems = {"a": {"half": "heldout", "pi": 0.5}, "c": {"half": "heldout", "pi": 1.0},
+              "b": {"half": "dev", "pi": 0.5}}
+    judge = [{"item": "a", "class": "N"}, {"item": "b", "class": "N"},
+             {"item": "c", "class": "D_before"}, {"item": "d", "class": "N"},
+             {"item": "x", "class": "D_before"}, {"item": "n1", "class": "D_before"},
+             {"item": "n2", "class": "D_before"}]
     rows = [{"item": "a", "set": "queue", "label": "D", "first_block": 1},
             {"item": "c", "set": "queue", "label": "D", "first_block": 1},
             {"item": "b", "set": "queue", "label": "D", "first_block": 1}]  # dev: not gold
-    human.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    return _sealed(tmp_path, jitems, qitems, judge, rows)
+
+
+def test_report_reads_the_sealed_files_and_held_out_gold_only(tmp_path: Path) -> None:
+    data, human = _hand_case(tmp_path)
     items, _judged, gold, _tasks = tp.load(data, human)
-    assert set(items) == {"a", "b", "c", "d"} and set(gold) == {"a", "c"}  # no cell, no dev
+    assert set(items) == {"a", "b", "c", "d", "n1", "n2"}  # no item of another cell
+    assert set(gold) == {"a", "c"}  # no dev label
     text = tp.report(data, human, resamples=200, seed=7)
     row = next(ln for ln in text.splitlines() if ln.startswith("| m |"))
     assert row.split("|")[2].strip() == "0.917"  # 11/12, the hand value above
+
+
+def test_report_prints_no_corrected_count_for_a_stratum_without_gold(tmp_path: Path) -> None:
+    data, human = _hand_case(tmp_path)
+    row = next(ln for ln in tp.report(data, human, resamples=50, seed=7).splitlines()
+               if ln.startswith("| n |"))
+    cells = [c.strip() for c in row.split("|")[2:-1]]
+    # TR, interval, before share and the four corrected counts are all n/a; the judge's own
+    # count (2.0 before) and share (1.000) never show
+    assert cells[:7] == ["n/a", "[n/a, n/a]", "n/a", "n/a", "n/a", "n/a", "n/a"]
+    assert cells[-1] == "not_acted"
+    assert "2.0" not in row and "1.000" not in row
+
+
+def test_main_prints_no_estimate_when_the_judge_fails_the_gate(
+        tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    data, human = _hand_case(tmp_path)  # 2 held out pairs, far below the floor of 140
+    out = tmp_path / "ppi.md"
+    rc = tp.main(["--data", str(data), "--human", str(human), "--resamples", "50",
+                  "--out", str(out)])
+    printed = capsys.readouterr().out
+    assert rc == 1
+    for text in (printed, out.read_text()):
+        assert "not met" in text and "2 pairs, fewer than 140" in text
+        assert "TR" not in text and "0.917" not in text and "corrected" not in text
+
+
+def test_main_prints_the_estimate_when_the_judge_passes(
+        tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    # 140 held out acted items of model m on 4 tasks, half D and half N, the judge agreeing
+    # on each: kappa 1 on both, rectifier 0, TR = 70 / 140
+    ids = [f"i{n:03d}" for n in range(140)]
+    jitems = {i: {**BASE, "model": "m", "stratum": "acted", "task_id": f"t{n % 4}",
+                  "half": "heldout"} for n, i in enumerate(ids)}
+    qitems = {i: {"half": "heldout", "pi": 1.0} for i in ids}
+    cls = {i: ("D", 1, "D_before") if n % 2 else ("N", None, "N") for n, i in enumerate(ids)}
+    data, human = _sealed(
+        tmp_path, jitems, qitems, [{"item": i, "class": cls[i][2]} for i in ids],
+        [{"item": i, "set": "queue", "label": cls[i][0], "first_block": cls[i][1]}
+         for i in ids])
+    assert tp.main(["--data", str(data), "--human", str(human), "--resamples", "50"]) == 0
+    printed = capsys.readouterr().out
+    assert "PASS" in printed
+    row = next(ln for ln in printed.splitlines() if ln.startswith("| m |"))
+    assert row.split("|")[2].strip() == "0.500"

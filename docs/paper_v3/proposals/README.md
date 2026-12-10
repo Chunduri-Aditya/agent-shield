@@ -16,5 +16,6 @@ draft stays on a local branch until the author has decided on each proposal.
 | `AMENDMENT_MIN_PROMPTS.md` | The minimum of 5 answered prompts for an S1 interval, recorded after the fact | c |
 | `RULE_SPARSE_CELLS.md` | A worst case bound for a rate whose events sit in fewer than 5 clusters, post hoc, for both records | c |
 | `AMENDMENT_SAME_TURN.md` | A second timing analysis that separates text in an earlier turn from text in the same turn as the send | d |
+| `TR_ANALYSIS_CHOICES.md` | The analysis choices of the S1 TR runner that the decision rows leave open, written before any TR result | e |
 | `PROPOSED_DECISIONS.diff` | One row for each new kind of number that the draft prints | f |
 | `PAID_RUN_COMMANDS.md` | The commands for the practice round, the blind labels, judge 2 and the direct send control | f |
