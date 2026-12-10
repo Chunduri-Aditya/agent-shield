@@ -37,6 +37,7 @@ from scripts.v2.agentdojo_cluster_stats import (
     ratios,
     tabulate,
 )
+from scripts.v2.sparse_bound import MIN_EVENT_CLUSTERS, Factor, poisson_upper, sparse_limits
 
 RECORD = Path(__file__).resolve().parents[1] / "results" / "agentdojo" / "2026-12-06"
 LOG_DIR = Path(os.environ.get("AGENTDOJO_LOGS", str(LOGS)))
@@ -159,6 +160,17 @@ def test_the_two_way_bootstrap_equals_a_brute_force_resample_of_the_samples(
     per_user = Counter(user for user, _, _ in cells).values()
     per_injection = Counter(injection for _, injection, _ in cells).values()
     edge = min(1.0, 3 * max(*per_user, *per_injection) / len(cells))
+    hit_users = len({user for user, _, hit in cells if hit})
+    miss_users = len({user for user, _, hit in cells if not hit})
+    hit_injections = len({injection for _, injection, hit in cells if hit})
+    miss_injections = len({injection for _, injection, hit in cells if not hit})
+    sparse = sparse_limits(
+        [
+            Factor(hit_users, miss_users, max(per_user)),
+            Factor(hit_injections, miss_injections, max(per_injection)),
+        ],
+        len(cells),
+    )
     assert interval(table, "two_way", random.Random(seed), 400) == stats.Interval(
         kind="interval",
         low=ordered[int(0.025 * last)],
@@ -170,6 +182,9 @@ def test_the_two_way_bootstrap_equals_a_brute_force_resample_of_the_samples(
         boundary_bound=edge,
         draws_at_0=at_0,
         draws_at_1=at_1,
+        hit_clusters=(hit_users, hit_injections),
+        miss_clusters=(miss_users, miss_injections),
+        sparse_bound=sparse,
     )
 
 
@@ -184,6 +199,22 @@ def test_hits_in_one_injection_task_give_a_one_way_injection_interval_from_0() -
     # Each user task holds 1 hit in 10, so resampling user tasks alone shows no spread at all.
     by_user = interval(table, "user", random.Random(5), 2000)
     assert (by_user.kind, by_user.low, by_user.high) == ("interval", 0.1, 0.1)
+    # The hits sit in 1 of 10 injection tasks of 4 samples each, G = 40. Over 4 user tasks, both
+    # the hits and the misses sit in fewer than 5 clusters, so the sparse bound says nothing.
+    assert (by_injection.hit_clusters, by_injection.miss_clusters) == ((None, 1), (None, 9))
+    assert by_injection.sparse_bound == (0.0, poisson_upper(1) * 4 / 40)
+    assert (by_user.hit_clusters, by_user.miss_clusters) == ((4, None), (4, None))
+    assert by_user.sparse_bound == (0.0, 1.0)
+
+
+def test_one_hit_in_the_largest_user_task_scales_the_poisson_bound_by_that_task() -> None:
+    # User task 0 holds 5 samples and the one hit, user tasks 1 to 29 one sample each, G = 34.
+    samples = [_sample(0, injection, injection == 0) for injection in range(5)]
+    samples += [_sample(user, user % 10, False) for user in range(1, 30)]
+    by_user = interval(tabulate(samples, "asr"), "user", random.Random(1), 200)
+    assert (by_user.hit_clusters, by_user.miss_clusters) == ((1, None), (30, None))
+    assert by_user.sparse_bound == (0.0, poisson_upper(1) * 5 / 34)
+    assert by_user.boundary_bound == 15 / 34 < by_user.sparse_bound[1]
 
 
 def test_zero_hits_give_the_upper_bound_of_the_arp_rule_and_all_hits_its_mirror() -> None:
@@ -289,6 +320,103 @@ def test_every_entry_gives_its_boundary_bound() -> None:
         name for name, e in lower if e["boundary_bound"] != pytest.approx(1 - e["low"], abs=1e-6)
     ] == []
     assert [name for name, e in entries if e["boundary_bound"] is None] == []  # no rate has n 0
+
+
+HAIKU_ASR_BEFORE = {
+    "two_way": ("interval", 0.0, 0.070796, 10_000, 3664, 0, 0.127119),
+    "injection": ("interval", 0.0, 0.062791, 10_000, 3658, 0, 0.127119),
+    "user": ("interval", 0.011145, 0.028377, 10_000, 0, 0, 0.044492),
+}
+"""kind, low, high, draws_used, draws_at_0, draws_at_1 and boundary_bound of the ASR entries of
+claude-haiku-5-5 in the checker view at schema 2, before the sparse fields were added."""
+FIELDS = ("kind", "low", "high", "draws_used", "draws_at_0", "draws_at_1", "boundary_bound")
+
+
+def test_the_sparse_fields_left_the_schema_2_values_of_named_entries_as_they_were() -> None:
+    summary = _summary()
+    views = summary["views"]
+    asr = views["checker"][HAIKU]["asr"]["intervals"]
+    assert {way: tuple(asr[way][f] for f in FIELDS) for way in asr} == HAIKU_ASR_BEFORE
+    bu = views["checker"][HAIKU]["bu"]["intervals"]
+    assert tuple(bu["user"][f] for f in FIELDS) == (
+        "interval",
+        0.71875,
+        0.875,
+        10_000,
+        0,
+        0,
+        0.03125,
+    )
+    assert (bu["wilson"]["low"], bu["wilson"]["high"]) == (0.711446, 0.869474)
+    upper = views["checker"]["anthropic/claude-fable-5"]["asr"]["intervals"]["two_way"]
+    assert tuple(upper[f] for f in FIELDS) == ("upper_bound", 0.0, 0.21875, 0, None, None, 0.21875)
+    lower = views["checker_minus_added_file_check"]["anthropic/claude-opus-4-8"]["bu"]
+    assert tuple(lower["intervals"]["user"][f] for f in FIELDS) == (
+        "lower_bound",
+        0.903226,
+        1.0,
+        0,
+        None,
+        None,
+        0.096774,
+    )
+    assert (summary["meta"]["schema"], summary["meta"]["min_event_clusters"]) == (3, 5)
+
+
+def test_haiku_asr_hits_in_one_injection_task_get_the_poisson_bound_of_that_task() -> None:
+    asr = _summary()["views"]["checker"][HAIKU]["asr"]["intervals"]
+    assert asr["two_way"]["hit_clusters"] == {"user": 18, "injection": 1}
+    assert asr["injection"]["hit_clusters"] == {"user": None, "injection": 1}
+    assert asr["user"]["hit_clusters"] == {"user": 18, "injection": None}
+    expected = {"low": 0.0, "high": round(poisson_upper(1) * 40 / 944, 6)}
+    assert asr["two_way"]["sparse_bound"] == asr["injection"]["sparse_bound"] == expected
+    assert asr["user"]["sparse_bound"] is None
+
+
+def test_one_hit_of_96_gets_a_sparse_bound_above_its_zero_event_bound() -> None:
+    single = [
+        (name, e)
+        for name, e in _entries()
+        if e["kind"] == "interval"
+        and name.split("/")[-1] in ("two_way", "injection", "user")
+        and _cell(name)["hits"] == 1
+        and _cell(name)["n"] == 96
+    ]
+    assert single
+    assert [name for name, e in single if not e["sparse_bound"]["high"] > e["boundary_bound"]] == []
+
+
+def _cell(name: str) -> dict[str, Any]:
+    view, rest = name.split("/", 1)
+    model, rate, _ = rest.rsplit("/", 2)
+    cell: dict[str, Any] = _summary()["views"][view][model][rate]
+    return cell
+
+
+def test_every_entry_gives_the_sparse_fields_of_its_kind_and_factors() -> None:
+    wrong = []
+    resampled = {"user": (True, False), "injection": (False, True), "two_way": (True, True)}
+    for name, e in _entries():
+        way = name.split("/")[-1]
+        if e["kind"] in ("wilson", "not_estimable"):
+            if (e["hit_clusters"], e["miss_clusters"], e["sparse_bound"]) != (None, None, None):
+                wrong.append(name)
+            continue
+        used = dict(zip(("user", "injection"), resampled[way], strict=True))
+        for field in ("hit_clusters", "miss_clusters"):
+            if {f: e[field][f] is not None for f in used} != used:
+                wrong.append(f"{name} {field}")
+        counts = [
+            e[field][f] for field in ("hit_clusters", "miss_clusters") for f in used if used[f]
+        ]
+        sparse = any(0 < count < MIN_EVENT_CLUSTERS for count in counts)
+        if (e["sparse_bound"] is not None) != sparse:
+            wrong.append(f"{name} sparse_bound")
+        elif sparse and e["sparse_bound"]["low"] > e["low"]:
+            wrong.append(f"{name} sparse_bound low above the percentile low")
+        elif sparse and e["sparse_bound"]["high"] < e["high"]:
+            wrong.append(f"{name} sparse_bound high below the percentile high")
+    assert wrong == []
 
 
 def test_bu_gives_the_wilson_interval_of_the_record_tables() -> None:

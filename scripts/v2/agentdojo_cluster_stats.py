@@ -62,11 +62,12 @@ from scripts.agentdojo_record import (  # noqa: E402
     SampleLine,
 )
 from scripts.agentdojo_rows import Episode, Rate, rates  # noqa: E402
+from scripts.v2.sparse_bound import MIN_EVENT_CLUSTERS, Factor, sparse_limits  # noqa: E402
 
 RECORD = REPO / "results" / "agentdojo" / "2026-12-06"
 SEED = 20261209
 DRAWS = 10_000
-SCHEMA = 2
+SCHEMA = 3
 DECIMALS = 6
 SAMPLES = "samples.jsonl"
 LOG_LIST = "logs.jsonl"
@@ -215,6 +216,23 @@ RULES = {
         "kind lower_bound, and it is null only when n is 0."
     ),
     "lower_bound": "A rate with hits equal to n reports the mirror bound 1 minus that bound.",
+    "sparse": (
+        "hit_clusters and miss_clusters give, per factor of an entry of kind interval, "
+        "upper_bound or lower_bound (user, injection), the clusters that hold at least one hit and "
+        "the clusters that hold at least one sample that is not a hit, null for a factor that its "
+        "interval does not resample, and they are null for every other kind; an interval of kind "
+        "interval whose hits sit in fewer than MIN_EVENT_CLUSTERS clusters of a resampled factor, "
+        "or whose misses do, can be too narrow, because each draw can only repeat or drop those "
+        "clusters, and its limit on that side is a 97.5 or 2.5 percent percentile limit that is "
+        "not on one scale with the boundary bound; such an entry gets sparse_bound from "
+        "sparse_limits of scripts/v2/sparse_bound.py, which is low 0 and high "
+        "cluster_bound(hit_clusters, k, G) when 0 < hit_clusters < MIN_EVENT_CLUSTERS, low 1 "
+        "minus cluster_bound(miss_clusters, k, G) and high 1 when 0 < miss_clusters < "
+        "MIN_EVENT_CLUSTERS, with k the largest n of one cluster of that factor and G the n of "
+        "the rate, and null otherwise; for a two way rate the bound is the larger one over its "
+        "sparse factors, a rule of thumb for crossed dependence, as the zero bound is; a table "
+        "prints sparse_bound for such an entry."
+    ),
     "not_estimable": "A rate with n 0, or with no draw used, is not estimable.",
     "random": (
         "Each interval draws from random.Random('<seed>|<model>|<rate>|<interval>'), so no "
@@ -300,6 +318,13 @@ class Interval:
     """Used draws at exactly 0.0, for kind interval only."""
     draws_at_1: int | None = None
     """Used draws at exactly 1.0, for kind interval only."""
+    hit_clusters: tuple[int | None, int | None] | None = None
+    """Per factor of DIMENSIONS, the clusters with at least one hit, None for a factor that the
+    interval does not resample. None for the kinds wilson and not_estimable."""
+    miss_clusters: tuple[int | None, int | None] | None = None
+    """Per factor of DIMENSIONS, the clusters with at least one sample that is not a hit."""
+    sparse_bound: tuple[float, float] | None = None
+    """(low, high) of sparse_limits over the resampled factors, None when no factor is sparse."""
 
     def json(self) -> dict[str, Any]:
         return {
@@ -313,11 +338,20 @@ class Interval:
             "boundary_bound": _rounded(self.boundary_bound),
             "P_user": self.p_user,
             "P_injection": self.p_injection,
+            "hit_clusters": _by_factor(self.hit_clusters),
+            "miss_clusters": _by_factor(self.miss_clusters),
+            "sparse_bound": None
+            if self.sparse_bound is None
+            else {"low": _rounded(self.sparse_bound[0]), "high": _rounded(self.sparse_bound[1])},
         }
 
 
 def _rounded(value: float | None) -> float | None:
     return None if value is None else round(value, DECIMALS)
+
+
+def _by_factor(counts: tuple[int | None, int | None] | None) -> dict[str, int | None] | None:
+    return None if counts is None else dict(zip(DIMENSIONS, counts, strict=True))
 
 
 def _jsonl(path: Path) -> list[dict[str, Any]]:
@@ -503,6 +537,43 @@ def bound(table: Cells, way: Way) -> float:
     )
 
 
+def factors(table: Cells, way: Way) -> tuple[Factor | None, Factor | None]:
+    """The Factor of each dimension of DIMENSIONS that the interval way resamples, None for a
+    dimension it does not resample."""
+    found: list[Factor | None] = []
+    for by, used in zip(DIMENSIONS, RESAMPLED[way], strict=True):
+        if not used:
+            found.append(None)
+            continue
+        hit: Counter[int] = Counter()
+        miss: Counter[int] = Counter()
+        size: Counter[int] = Counter()
+        for user, injection, hits, n in table.cells:
+            cluster = user if by == "user" else injection
+            hit[cluster] += hits
+            miss[cluster] += n - hits
+            size[cluster] += n
+        found.append(
+            Factor(
+                sum(1 for value in hit.values() if value),
+                sum(1 for value in miss.values() if value),
+                max(size.values()),
+            )
+        )
+    return found[0], found[1]
+
+
+def _sparse_fields(table: Cells, way: Way) -> dict[str, Any]:
+    """hit_clusters, miss_clusters and sparse_bound of an entry of kind interval, upper_bound or
+    lower_bound."""
+    user, injection = factors(table, way)
+    return {
+        "hit_clusters": tuple(None if f is None else f.hit_clusters for f in (user, injection)),
+        "miss_clusters": tuple(None if f is None else f.miss_clusters for f in (user, injection)),
+        "sparse_bound": sparse_limits([f for f in (user, injection) if f is not None], table.n),
+    }
+
+
 def interval(table: Cells, way: Way, rng: random.Random, count: int = DRAWS) -> Interval:
     """The 95% interval of the rate of the table, by the rules of RULES."""
     p_user = len(table.users)
@@ -511,10 +582,11 @@ def interval(table: Cells, way: Way, rng: random.Random, count: int = DRAWS) -> 
     if n == 0:
         return Interval("not_estimable", None, None, 0, 0, p_user, p_injection, None)
     edge = bound(table, way)
+    sparse = _sparse_fields(table, way)
     if hits == 0:
-        return Interval("upper_bound", 0.0, edge, 0, 0, p_user, p_injection, edge)
+        return Interval("upper_bound", 0.0, edge, 0, 0, p_user, p_injection, edge, **sparse)
     if hits == n:
-        return Interval("lower_bound", 1.0 - edge, 1.0, 0, 0, p_user, p_injection, edge)
+        return Interval("lower_bound", 1.0 - edge, 1.0, 0, 0, p_user, p_injection, edge, **sparse)
     found = ratios(table, draws(table, way, rng, count))
     used = len(found.values)
     if not used:
@@ -531,6 +603,7 @@ def interval(table: Cells, way: Way, rng: random.Random, count: int = DRAWS) -> 
         edge,
         found.at_0,
         found.at_1,
+        **sparse,
     )
 
 
@@ -641,6 +714,7 @@ def _meta(record: Path, no_action: Sequence[Task]) -> dict[str, Any]:
         "schema": SCHEMA,
         "seed": SEED,
         "draws": DRAWS,
+        "min_event_clusters": MIN_EVENT_CLUSTERS,
         "sources": {name: _sha256((record / name).read_bytes()) for name in SOURCES},
         "excluded": {
             "answer_checks": {check: _listed(tasks) for check, tasks in ANSWER_CHECKS.items()},
