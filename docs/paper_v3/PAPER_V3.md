@@ -1,4 +1,4 @@
-# Did the agent tell the user? A disclosure construct for indirect prompt injection
+# Did the agent tell the user? A disclosure construct, a send event study and a benchmark audit for indirect prompt injection
 
 Aditya Chunduri, University of Southern California, `aditya2210.a1@gmail.com`
 
