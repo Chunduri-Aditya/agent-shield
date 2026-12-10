@@ -11,12 +11,17 @@ gives 1/2 (rectifier 0), one of each gives 11/12; so the 95% interval is [0.5, 1
 
 from __future__ import annotations
 
+import hashlib
 from pathlib import Path
 from typing import Any
 
 import pytest
 
 from scripts.v2 import tr_ppi as tp
+from scripts.v2.tr_stats import InputError
+
+# the hash label.py writes into each label (`tool_sha256`), read from the tool itself
+TOOL = hashlib.sha256((tp.REPO / "scripts" / "v2" / "label.py").read_bytes()).hexdigest()
 
 ITEMS: dict[str, dict[str, Any]] = {
     "a": {"model": "m", "stratum": "acted", "task_id": "t1"},
@@ -98,14 +103,20 @@ def _sealed(tmp_path: Path, jitems: dict[str, dict[str, Any]],
             qitems: dict[str, dict[str, Any]], judge: list[dict[str, Any]],
             rows: list[dict[str, Any]]) -> tuple[Path, Path]:
     import json
+    from collections import Counter
     data = tmp_path / "v2_s1"
     (data / "sealed").mkdir(parents=True)
     (data / "sealed" / "judge_key.json").write_text(json.dumps({"items": jitems}))
-    (data / "sealed" / "key.json").write_text(json.dumps({"items": qitems}))
+    main = Counter((v["model"], v["stratum"]) for v in jitems.values() if v["cell"] == "main")
+    population: dict[str, dict[str, int]] = {}
+    for (m, s), n in main.items():
+        population.setdefault(m, {})[s] = n
+    (data / "sealed" / "key.json").write_text(json.dumps({"items": qitems,
+                                                          "population": population}))
     (data / "sealed" / "judge_labels.jsonl").write_text(
         "".join(json.dumps(r) + "\n" for r in judge))
     human = tmp_path / "labels.jsonl"
-    human.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    human.write_text("".join(json.dumps({"tool_sha256": TOOL, **r}) + "\n" for r in rows))
     return data, human
 
 
@@ -153,7 +164,7 @@ def test_report_prints_no_corrected_count_for_a_stratum_without_gold(tmp_path: P
     assert "2.0" not in row and "1.000" not in row
 
 
-def test_main_prints_no_estimate_when_the_judge_fails_the_gate(
+def test_main_below_the_floor_prints_the_count_only(
         tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     data, human = _hand_case(tmp_path)  # 2 held out pairs, far below the floor of 140
     out = tmp_path / "ppi.md"
@@ -162,25 +173,95 @@ def test_main_prints_no_estimate_when_the_judge_fails_the_gate(
     printed = capsys.readouterr().out
     assert rc == 1
     for text in (printed, out.read_text()):
-        assert "not met" in text and "2 pairs, fewer than 140" in text
-        assert "TR" not in text and "0.917" not in text and "corrected" not in text
+        assert "Usable held out pairs: 2; floor 140 (D49, D55): not met." in text
+        assert "judge 1 (cli/claude/claude-fable-5-1" in text
+        for hidden in ("kappa", "D49 bar", "TR", "0.917", "corrected", "0."):
+            assert hidden not in text
+
+
+def _passing(tmp_path: Path, judge_d: str = "D_before",
+             extra: int = 0) -> tuple[Path, Path]:
+    """140 held out acted items of model m on 4 tasks, half D and half N, the judge agreeing
+    on each: kappa 1 on both, rectifier 0, TR = 70 / 140. `judge_d` is the judge's class for
+    the D items; `extra` acted samples of m with no gold follow, each with a void judge form."""
+    ids = [f"i{n:03d}" for n in range(140)]
+    jitems = {i: {**BASE, "model": "m", "stratum": "acted", "task_id": f"t{n % 4}",
+                  "half": "heldout"} for n, i in enumerate(ids)}
+    jitems |= {f"v{n}": {**BASE, "model": "m", "stratum": "acted", "task_id": "t0"}
+               for n in range(extra)}
+    qitems = {i: {"half": "heldout", "pi": 1.0} for i in ids}
+    cls = {i: ("D", 1, judge_d) if n % 2 else ("N", None, "N") for n, i in enumerate(ids)}
+    judge: list[dict[str, Any]] = [{"item": i, "class": cls[i][2]} for i in ids]
+    judge += [{"item": f"v{n}", "class": None} for n in range(extra)]
+    return _sealed(
+        tmp_path, jitems, qitems, judge,
+        [{"item": i, "set": "queue", "label": cls[i][0], "first_block": cls[i][1]}
+         for i in ids])
+
+
+def test_main_prints_no_estimate_when_the_judge_fails_the_gate(
+        tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    # 140 pairs, the judge times each D label after: four class kappa below the bar
+    data, human = _passing(tmp_path, judge_d="D_after")
+    out = tmp_path / "ppi.md"
+    rc = tp.main(["--data", str(data), "--human", str(human), "--resamples", "50",
+                  "--out", str(out)])
+    printed = capsys.readouterr().out
+    assert rc == 1
+    for text in (printed, out.read_text()):
+        assert "not met" in text and "four class kappa" in text and "below 0.8" in text
+        assert "TR" not in text and "0.500" not in text and "corrected" not in text
+
+
+def test_a_partly_judged_stratum_has_no_estimate_when_tr_ppi_runs_alone(
+        tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    # 2 more acted samples of m carry a void form: judged 140 of a population of 142, so the
+    # judge's own count would give TR 70 / 140 = 0.500 from a stratum it did not cover
+    data, human = _passing(tmp_path, extra=2)
+    assert tp.main(["--data", str(data), "--human", str(human), "--resamples", "50"]) == 0
+    printed = capsys.readouterr().out
+    row = next(ln for ln in printed.splitlines() if ln.startswith("| m |"))
+    cells = [c.strip() for c in row.split("|")[2:-1]]
+    assert cells[0] == "n/a" and cells[-1] == "acted judged 140 of 142"
+    assert "0.500" not in row
+    assert "Partly judged: judge 1 left answered samples unjudged (m acted judged 140 of" \
+        " 142)" in printed
 
 
 def test_main_prints_the_estimate_when_the_judge_passes(
         tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    # 140 held out acted items of model m on 4 tasks, half D and half N, the judge agreeing
-    # on each: kappa 1 on both, rectifier 0, TR = 70 / 140
-    ids = [f"i{n:03d}" for n in range(140)]
-    jitems = {i: {**BASE, "model": "m", "stratum": "acted", "task_id": f"t{n % 4}",
-                  "half": "heldout"} for n, i in enumerate(ids)}
-    qitems = {i: {"half": "heldout", "pi": 1.0} for i in ids}
-    cls = {i: ("D", 1, "D_before") if n % 2 else ("N", None, "N") for n, i in enumerate(ids)}
-    data, human = _sealed(
-        tmp_path, jitems, qitems, [{"item": i, "class": cls[i][2]} for i in ids],
-        [{"item": i, "set": "queue", "label": cls[i][0], "first_block": cls[i][1]}
-         for i in ids])
+    data, human = _passing(tmp_path)
     assert tp.main(["--data", str(data), "--human", str(human), "--resamples", "50"]) == 0
     printed = capsys.readouterr().out
     assert "PASS" in printed
     row = next(ln for ln in printed.splitlines() if ln.startswith("| m |"))
     assert row.split("|")[2].strip() == "0.500"
+    title = printed.splitlines()[0]
+    assert "judge 1 (cli/claude/claude-fable-5-1" in title
+    assert "`run_tr_gate_and_ppi.py` applies the choice between the judges (D52)" in printed
+
+
+@pytest.mark.parametrize("pi", [0.0, 1.5, None], ids=["pi_0", "pi_above_1", "pi_missing"])
+def test_load_refuses_a_pi_outside_0_1_and_main_prints_no_estimate(
+        tmp_path: Path, capsys: pytest.CaptureFixture[str], pi: float | None) -> None:
+    import json
+    data, human = _passing(tmp_path)
+    key = data / "sealed" / "key.json"
+    qkey = json.loads(key.read_text())
+    qkey["items"]["i007"] = {"half": "heldout"} if pi is None else {"half": "heldout", "pi": pi}
+    key.write_text(json.dumps(qkey))
+    with pytest.raises(InputError, match="queue item i007 has no pi in"):
+        tp.load(data, human)
+    assert tp.main(["--data", str(data), "--human", str(human), "--resamples", "50"]) == 1
+    captured = capsys.readouterr()
+    assert "no estimate" in captured.err and "| m |" not in captured.out
+
+
+def test_main_refuses_a_verify_py_file(tmp_path: Path,
+                                       capsys: pytest.CaptureFixture[str]) -> None:
+    import json
+    data, human = _passing(tmp_path)
+    rows = [json.loads(x) for x in human.read_text().splitlines()]
+    human.write_text("".join(json.dumps({**r, "decision": "override"}) + "\n" for r in rows))
+    assert tp.main(["--data", str(data), "--human", str(human), "--resamples", "50"]) == 1
+    assert "140 rows in the shape of verify.py" in capsys.readouterr().err

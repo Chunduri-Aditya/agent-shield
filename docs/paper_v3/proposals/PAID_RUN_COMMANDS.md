@@ -130,6 +130,8 @@ uv run python scripts/v2/run_tr_gate_and_ppi.py --data "$DATA" --out "$TR_OUT"
 Costs at most: nothing. It calls no model. It reads the blind held out labels, the second
 labeller's file if present, and each judge's labels and key (judge 2's are the files of step 3).
 It writes `tr_result.json` and `tr_report.md` under `$TR_OUT` and prints the report. Exit codes:
-0 the headline comes from stratified PPI with a judge that passed D49; 3 the headline comes from
-the gold labels only (D38) and the report names the failed or missing judge; 1 no result (below
-140 usable blind held out labels, malformed input, or `--out` inside the checkout).
+0 the headline comes from stratified PPI with a judge that passed D49 (judge 2, or judge 1 when
+judge 2 ran and failed); 4 a provisional headline from stratified PPI with judge 1 while judge 2
+was not run; 3 the headline comes from the gold labels only (D38) and the report names the failed
+or missing judge; 1 no result (below 140 usable blind held out labels, malformed input, `--out`
+inside the checkout, or `--out` that holds an earlier result without `--overwrite`).

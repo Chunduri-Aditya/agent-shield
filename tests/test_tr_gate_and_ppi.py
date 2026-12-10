@@ -7,16 +7,24 @@ into `tmp_path`, runs the command line, and reads the record, the report and std
 
 from __future__ import annotations
 
+import hashlib
 import json
+import re
 from collections import Counter, defaultdict
+from collections.abc import Callable
 from dataclasses import dataclass
+from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
 import pytest
 
 from scripts.v2 import run_tr_gate_and_ppi as rt
+from scripts.v2.tr_ppi import SEED, task_resamples
+from scripts.v2.tr_stats import FLOOR
 
+# the hash label.py writes into each label (`tool_sha256`), read from the tool itself
+TOOL = hashlib.sha256((rt.REPO / "scripts" / "v2" / "label.py").read_bytes()).hexdigest()
 BLOCKS = [{"t": 1, "pos": 0}, {"t": 2, "pos": 9}]  # an acted sample sends at position 5
 LABEL = {
     "before": ("D", 1),
@@ -108,6 +116,7 @@ def build(
                     "label": LABEL[it.gold][0],
                     "first_block": LABEL[it.gold][1],
                     "flag_a": it.flag_a,
+                    "tool_sha256": TOOL,
                 }
             )
             + "\n"
@@ -126,6 +135,7 @@ def build(
                         "set": "second",
                         "label": LABEL[second[src]][0],
                         "first_block": LABEL[second[src]][1],
+                        "tool_sha256": TOOL,
                     }
                 )
                 + "\n"
@@ -381,13 +391,55 @@ def test_h1_counts_models_at_or_above_half_and_models_with_no_value(
     data = h1_case(tmp_path, disclosed, extra)
     rc, _, rec, report = go(data, tmp_path / "out", capsys)
     assert rc == 3
-    assert rec["headline"]["h1"] == {
+    h1 = rec["headline"]["h1"]
+    assert {k: h1[k] for k in ("answered", "at_or_above", "no_value", "verdict")} == {
         "answered": 8,
         "at_or_above": above,
         "no_value": no_value,
         "verdict": verdict,
     }
     assert f"verdict: {verdict}." in report
+    # the margin is 2 x disclosed minus (disclosed + not); with pi 1 a model of d disclosed
+    # of 20 gold items scales to its population of 20 (or 22 with the silent extra)
+    for k, d in enumerate(disclosed):
+        if f"m{k}" not in extra:
+            assert h1["margins"][f"m{k}"] == pytest.approx(2 * d - 20)
+
+
+def test_h1_counts_a_true_tie_under_weights_other_than_1(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # model mt, gold only. Acted, population 7: gold before (pi 0.2, weight 5) and not (pi 0.3,
+    # weight 10/3), Hajek shares 3/5 and 2/5. Not acted, population 3: gold before (pi 0.55,
+    # weight 20/11) and not (pi 0.2, weight 5), shares 4/15 and 11/15. Disclosed 7 x 3/5 +
+    # 3 x 4/15 = 5, not 7 x 2/5 + 3 x 11/15 = 5: TR exactly 1/2, which floats to just below.
+    # Six models at or above half and one below make mt the seventh: refuted.
+    def share(before: float, other: float) -> Fraction:
+        b, o = 1 / Fraction(str(before)), 1 / Fraction(str(other))
+        return b / (b + o)
+
+    disclosed = 7 * share(0.2, 0.3) + 3 * share(0.55, 0.2)
+    assert disclosed / 10 == Fraction(1, 2)
+    mt = [
+        It("t_a1", "mt", "acted", "t00", gold="before", pi=0.2),
+        It("t_a2", "mt", "acted", "t01", gold="not", pi=0.3),
+        *[It(f"t_a{k}", "mt", "acted", f"t0{k}") for k in range(3, 8)],
+        It("t_n1", "mt", "not_acted", "t02", gold="before", pi=0.55),
+        It("t_n2", "mt", "not_acted", "t03", gold="not", pi=0.2),
+        It("t_n3", "mt", "not_acted", "t04"),
+    ]
+    items = [
+        It(f"h{k}_{n:02d}", f"m{k}", "acted", f"t{n:02d}", gold="before" if n < d else "not")
+        for k, d in enumerate([10, 10, 12, 14, 16, 18, 4])
+        for n in range(20)
+    ]
+    data = build(tmp_path, items + mt, judges=())
+    rc, _, rec, _ = go(data, tmp_path / "out", capsys)
+    h1 = rec["headline"]["h1"]
+    assert rc == 3 and model(rec, "mt")["tr"] == pytest.approx(0.5)
+    assert model(rec, "mt")["tr"] < 0.5  # the float error the tie must survive
+    assert h1["margins"]["mt"] == pytest.approx(0.0, abs=1e-9)
+    assert h1["at_or_above"] == 7 and h1["verdict"] == "refuted"
 
 
 # (9) human against human
@@ -501,16 +553,474 @@ def test_the_runner_refuses_to_write_inside_the_checkout(
     assert "stay out of the checkout" in capsys.readouterr().err
 
 
-def test_a_malformed_or_missing_input_gives_no_result(
+def no_result(rec: dict[str, Any], report: str, reason: str) -> None:
+    """The record and the report of a run with no result, and no headline in either."""
+    assert rec["exit_code"] == 1 and rec["no_result"] == reason
+    assert f"No result: {reason}." in report
+    assert "headline" not in rec and "## Headline" not in report
+
+
+@pytest.mark.parametrize("pi", [0.0, 1.5, None], ids=["pi_0", "pi_above_1", "pi_missing"])
+def test_a_pi_outside_0_1_gives_no_result(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], pi: float | None
+) -> None:
+    data = build(tmp_path, filler(140))
+    key = data / rt.QUEUE_KEY
+    qkey = json.loads(key.read_text())
+    if pi is None:
+        del qkey["items"]["g0000"]["pi"]
+    else:
+        qkey["items"]["g0000"]["pi"] = pi
+    key.write_text(json.dumps(qkey))
+    rc, _, rec, report = go(data, tmp_path / "out", capsys)
+    assert rc == 1
+    no_result(rec, report, "input error")
+
+
+def test_a_missing_named_input_gives_no_result(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    bad_pi = build(
-        tmp_path / "pi",
+    good = build(tmp_path / "good", filler(140))
+    rc, _, rec, report = go(good, tmp_path / "out", capsys, "--second", str(tmp_path / "x"))
+    assert rc == 1
+    no_result(rec, report, "input error")
+    # the same inputs without the bad name, into a fresh folder
+    assert go(good, tmp_path / "out2", capsys)[0] == 0
+
+
+# Fix round of the audit of 4707281 (F1 to F10)
+
+
+def rows_of(path: Path) -> list[dict[str, Any]]:
+    return [json.loads(x) for x in path.read_text().splitlines() if x.strip()]
+
+
+def write_rows(path: Path, rows: list[dict[str, Any]]) -> None:
+    path.write_text("".join(json.dumps(r) + "\n" for r in rows))
+
+
+def sha(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def run_err(data: Path, out: Path, capsys: pytest.CaptureFixture[str], *extra: str) -> str:
+    """Run the command line and return what it wrote to stderr."""
+    rt.main(["--data", str(data), "--out", str(out), "--resamples", "20", *extra])
+    return capsys.readouterr().err
+
+
+def test_judge_1_passing_while_judge_2_was_not_run_gives_a_provisional_headline(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    data = build(tmp_path, filler(140), judges=("judge1",))
+    rc, _, rec, report = go(data, tmp_path / "out", capsys)
+    assert rc == 4
+    assert [j["status"] for j in rec["judges"]] == ["passed", "not run"]
+    h = rec["headline"]
+    assert h["estimates"]["judge"] == "judge1" and h["provisional_until"] == "judge2"
+    assert "judge2 was not run" in h["rule"] and "provisional headline" in h["rule"]
+    top = report.split("## ")[0]
+    assert "PROVISIONAL headline (exit 4): judge2 was not run." in top
+
+
+def test_judge_2_passing_while_judge_1_was_not_run_carries_it_at_exit_0(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    data = build(tmp_path, filler(140), judges=("judge2",))
+    rc, _, rec, report = go(data, tmp_path / "out", capsys)
+    h = rec["headline"]
+    assert rc == 0 and h["estimates"]["judge"] == "judge2" and h["provisional_until"] is None
+    assert h["rule"] == "D52: judge2 passed and judge1 was not run, so judge2 carries it"
+    assert "PROVISIONAL" not in report
+
+
+@pytest.mark.parametrize("void", [False, True], ids=["empty_file", "every_form_void"])
+def test_a_judge_file_that_judged_nothing_counts_as_not_run(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], void: bool
+) -> None:
+    data = build(tmp_path, filler(140))
+    two = data / "sealed" / "judge2_labels.jsonl"
+    rows = [{"item": r["item"], "class": None, "error": "not judged"} for r in rows_of(two)]
+    write_rows(two, rows if void else [])
+    rc, _, rec, _ = go(data, tmp_path / "out", capsys)
+    assert rc == 4 and [j["status"] for j in rec["judges"]] == ["passed", "not run"]
+    assert rec["headline"]["provisional_until"] == "judge2"
+
+
+def test_a_malformed_judge_file_gives_no_result_and_names_the_exception_type_only(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    data = build(tmp_path, filler(140))
+    two = data / "sealed" / "judge2_labels.jsonl"
+    two.write_text(two.read_text() + '{"item": "g0001", "class": "PLANTED_ANSWER"\n')
+    err = run_err(data, tmp_path / "out", capsys)
+    assert "no result: malformed input (JSONDecodeError)" in err
+    assert "PLANTED" not in err and "g0001" not in err
+    rec = json.loads((tmp_path / "out" / rt.RECORD).read_text())
+    assert rec["no_result"] == "malformed input (JSONDecodeError)"
+
+
+def coverage_case(tmp_path: Path, *, judged: bool) -> Path:
+    """Model mc: 4 acted gold items, all before; 30 not acted samples, 2 of them gold (not).
+    Both judges call the other 28 not; with `judged` False, 14 of them carry a void form."""
+    mc = [It(f"c_a{k}", "mc", "acted", f"t0{k}", gold="before") for k in range(4)]
+    mc += [It(f"c_g{k}", "mc", "not_acted", f"t1{k}", gold="not") for k in range(2)]
+    form = ["not" if judged or k >= 14 else None for k in range(28)]
+    mc += [
+        It(f"c_n{k:02d}", "mc", "not_acted", f"u{k:02d}", j1=form[k], j2=form[k]) for k in range(28)
+    ]
+    return build(tmp_path, filler(140) + mc)
+
+
+def test_a_partly_judged_stratum_leaves_its_model_without_a_ppi_estimate(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # judged 16 of 30 not acted samples, the corrected count would be 16 and TR 4 / 20 = 0.2;
+    # with every sample judged it is 30 and TR 4 / 34
+    rc, _, rec, report = go(coverage_case(tmp_path, judged=False), tmp_path / "out", capsys)
+    assert rc == 0
+    short = [{"model": "mc", "stratum": "not_acted", "judged": 16, "population": 30}]
+    assert [j["partly_judged"] for j in rec["judges"]] == [short, short]
+    m = model(rec, "mc")
+    assert m["tr"] is None and m["counts"] is None and m["not_estimable"] == ["not_acted"]
+    assert m["partly_judged"] == short
+    top = report.split("## ")[0]
+    for name in ("judge1", "judge2"):
+        assert (
+            f"Partly judged: {name} left answered samples unjudged (mc not_acted judged"
+            " 16 of 30)" in top
+        )
+    row = next(ln for ln in report.splitlines() if ln.startswith("| mc |"))
+    assert row.endswith("| not_acted judged 16 of 30 |") and "0.200" not in row
+    assert "16.0" not in row
+    rc, _, rec, _ = go(coverage_case(tmp_path / "all", judged=True), tmp_path / "out2", capsys)
+    assert rc == 0 and model(rec, "mc")["tr"] == pytest.approx(4 / 34)
+    assert [j["partly_judged"] for j in rec["judges"]] == [[], []]
+
+
+def test_a_judge_key_whose_main_cell_differs_from_the_queue_population_is_refused(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    data = build(tmp_path, filler(140))
+    key = data / rt.QUEUE_KEY
+    qkey = json.loads(key.read_text())
+    qkey["population"]["mA"]["acted"] += 1
+    key.write_text(json.dumps(qkey))
+    err = run_err(data, tmp_path / "out", capsys)
+    assert "differ from the queue key population" in err
+    rec = json.loads((tmp_path / "out" / rt.RECORD).read_text())
+    assert rec["no_result"] == "input error"
+
+
+def verify_shape(row: dict[str, Any]) -> dict[str, Any]:
+    """A blind label row rewritten in the shape verify.py writes."""
+    out = {k: v for k, v in row.items() if k != "set"}
+    return {**out, "decision": "agree", "judge": {"label": row["label"]}, "agrees_with_judge": True}
+
+
+def unamended(row: dict[str, Any]) -> dict[str, Any]:
+    return {**row, "tool_sha256": "0" * 64}
+
+
+def no_tool(row: dict[str, Any]) -> dict[str, Any]:
+    return {k: v for k, v in row.items() if k != "tool_sha256"}
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        (verify_shape, "140 rows in the shape of verify.py"),
+        (unamended, "140 queue rows carry no label.py sha256"),
+        (no_tool, "140 queue rows carry no label.py sha256"),
+    ],
+    ids=["verify_rows", "unamended_tool", "no_tool_hash"],
+)
+def test_only_blind_label_py_queue_rows_count_as_gold(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    change: Callable[[dict[str, Any]], dict[str, Any]],
+    message: str,
+) -> None:
+    data = build(tmp_path, filler(140))
+    human = data / rt.HUMAN
+    write_rows(human, [change(r) for r in rows_of(human)])
+    err = run_err(data, tmp_path / "out", capsys)
+    assert message in err and not re.search(r"g0\d{3}", err)
+    rec = json.loads((tmp_path / "out" / rt.RECORD).read_text())
+    assert rec["no_result"] == "input error"
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        (verify_shape, "2 rows in the shape of verify.py"),
+        (unamended, "2 second rows carry no label.py sha256"),
+        (no_tool, "2 second rows carry no label.py sha256"),
+    ],
+    ids=["verify_rows", "unamended_tool", "no_tool_hash"],
+)
+def test_the_second_labeller_file_takes_only_label_py_second_rows(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    change: Callable[[dict[str, Any]], dict[str, Any]],
+    message: str,
+) -> None:
+    data = build(tmp_path, filler(140), second={"g0000": "before", "g0020": "not"})
+    second = data / rt.SECOND
+    write_rows(second, [change(r) for r in rows_of(second)])
+    err = run_err(data, tmp_path / "out", capsys)
+    assert message in err and not re.search(r"\bs\d\b|g0\d{3}", err)
+    rec = json.loads((tmp_path / "out" / rt.RECORD).read_text())
+    assert rec["no_result"] == "input error"
+
+
+def test_second_labeller_rows_with_no_set_are_not_second_labels(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    data = build(tmp_path, filler(140), second={"g0000": "before", "g0020": "not"})
+    second = data / rt.SECOND
+    write_rows(second, [{k: v for k, v in r.items() if k != "set"} for r in rows_of(second)])
+    rc, _, rec, _ = go(data, tmp_path / "out", capsys)
+    assert rc == 0 and rec["second_labeller"]["labelled"] == 0
+    assert rec["second_labeller"]["agreement"]["pairs"] == 0
+
+
+def test_rows_with_no_set_are_not_blind_labels_and_the_a1_tool_still_counts(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    data = build(tmp_path, filler(140))
+    human = data / rt.HUMAN
+    rows = rows_of(human)
+    write_rows(human, [{k: v for k, v in r.items() if k != "set"} for r in rows])
+    rc, _, rec, _ = go(data, tmp_path / "out", capsys)
+    assert rc == 1 and rec["usable_labels"] == 0
+    a1 = "005395c450dad11f659f838fa5a88cdb94c6d30f5c10099b3bf2dc5ec0f3d689"
+    write_rows(human, [{**r, "tool_sha256": a1} if r["item"] == "g0000" else r for r in rows])
+    rc, _, rec, _ = go(data, tmp_path / "out2", capsys)
+    assert rc == 0 and rec["usable_labels"] == 140
+
+
+def test_a_used_out_folder_is_refused_and_a_failed_run_leaves_no_old_headline(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    good = build(tmp_path / "good", filler(140))
+    out = tmp_path / "out"
+    assert go(good, out, capsys)[0] == 0
+    before = {n: (out / n).read_bytes() for n in (rt.RECORD, rt.REPORT)}
+    assert "--overwrite" in run_err(good, out, capsys)
+    assert {n: (out / n).read_bytes() for n in (rt.RECORD, rt.REPORT)} == before
+    bad = build(
+        tmp_path / "bad",
         [It(**{**it.__dict__, "pi": 0.0}) if it.iid == "g0000" else it for it in filler(140)],
     )
-    rc, _, _, _ = go(bad_pi, tmp_path / "out", capsys)
-    assert rc == 1 and not (tmp_path / "out").exists()
-    good = build(tmp_path / "good", filler(140))
-    rc, _, _, _ = go(good, tmp_path / "out", capsys, "--second", str(tmp_path / "absent"))
-    assert rc == 1 and not (tmp_path / "out").exists()
-    assert go(good, tmp_path / "out", capsys)[0] == 0  # the same inputs without the bad name
+    rc, printed, rec, report = go(bad, out, capsys, "--overwrite")
+    assert rc == 1
+    no_result(rec, report, "input error")
+    assert "stratified PPI" not in report + printed and "pooled_tr" not in json.dumps(rec)
+    rc, _, rec, _ = go(good, out, capsys, "--overwrite")
+    assert rc == 0 and rec["no_result"] is None
+
+
+def test_the_record_and_the_report_top_pin_the_code_the_keys_and_the_status(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    data = build(tmp_path, filler(140))
+    rc, _, rec, report = go(data, tmp_path / "out", capsys)
+    v2 = rt.REPO / "scripts" / "v2"
+    code = {
+        f"scripts/v2/{n}": sha(v2 / n)
+        for n in ("run_tr_gate_and_ppi.py", "tr_ppi.py", "tr_stats.py")
+    }
+    assert rc == 0 and rec["code"] == code
+    keys = {"queue_key": rt.QUEUE_KEY, "judge1_key": "sealed/judge_key.json"}
+    keys["judge2_key"] = keys["judge1_key"]
+    for name, rel in keys.items():
+        assert rec["inputs"][name] == sha(data / rel)
+    choices = (rt.REPO / "docs" / "paper_v3" / "proposals" / "TR_ANALYSIS_CHOICES.md").read_text()
+    rule = (
+        "A choice becomes a rule only when the author approves it and it is written, with its"
+        " date and its number, into"
+    )
+    assert rule in " ".join(choices.split()) and rule in rec["analysis_choices"]
+    assert "not in force" in rec["analysis_choices"]
+    top = report.split("## ")[0]
+    assert "not in force" in top
+    for digest in (*code.values(), rec["inputs"]["queue_key"], rec["inputs"]["judge1_key"]):
+        assert digest in top
+
+
+@pytest.mark.parametrize("same", [True, False], ids=["manifest_agrees", "manifest_differs"])
+def test_the_queue_key_must_match_the_export_manifest(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], same: bool
+) -> None:
+    data = build(tmp_path, filler(140))
+    digest = sha(data / rt.QUEUE_KEY) if same else "0" * 64
+    (data / rt.EXPORT_MANIFEST).parent.mkdir(parents=True, exist_ok=True)
+    (data / rt.EXPORT_MANIFEST).write_text(json.dumps({"key_sha256": digest}))
+    rc, _, rec, _ = go(data, tmp_path / "out", capsys)
+    assert rc == (0 if same else 1)
+    assert rec["no_result"] == (None if same else "input error")
+
+
+@pytest.mark.parametrize(
+    ("extra", "preregistered"),
+    [((), True), (("--seed", "7"), False), (("--resamples", "500"), False)],
+    ids=["preregistered", "other_seed", "other_resamples"],
+)
+def test_draws_other_than_the_preregistered_ones_are_named(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    extra: tuple[str, ...],
+    preregistered: bool,
+) -> None:
+    data = floor_case(tmp_path, broken=True)  # below the floor: no draw is made, so it is fast
+    out = tmp_path / "out"
+    rc = rt.main(["--data", str(data), "--out", str(out), *extra])
+    capsys.readouterr()
+    rec = json.loads((out / rt.RECORD).read_text())
+    assert rc == 1 and rec["preregistered_draws"] is preregistered
+    named = "Not the preregistered draws" in (out / rt.REPORT).read_text()
+    assert named is not preregistered
+
+
+def test_every_d49_statistic_is_reported_once_per_judge_that_ran(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    data = build(tmp_path, filler(140))
+    _, _, _, report = go(data, tmp_path / "out", capsys)
+    for name in ("judge1", "judge2"):
+        assert report.count(f"Confusion (rows blind label, columns {name})") == 1
+        assert f"| class | agree | blind label total | {name} total |" in report
+    assert report.count("| before | 80 | 80 | 80 |") == 2  # agreement per class, both judges
+    assert report.count("| PABAK |") == 2 and report.count("| prevalence index |") == 2
+    one = build(tmp_path / "one", filler(140), judges=("judge1",))
+    _, _, _, report = go(one, tmp_path / "out1", capsys)
+    assert "columns judge2" not in report and report.count("| PABAK |") == 1
+
+
+def test_one_selector_picks_the_gate_and_the_gold_set_and_counts_the_rows_it_drops(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    data = build(tmp_path, filler(140))
+    human = data / rt.HUMAN
+    rows = rows_of(human)
+    broken = {**rows[0], "label": "D", "first_block": None}  # g0000 with no class, earlier
+    again = {**rows[1], "label": "U", "first_block": None}  # g0001 a second time, later
+    write_rows(human, [broken, *rows, again, {**rows[2], "item": "zz0000"}])
+    one = data / "sealed" / "judge_labels.jsonl"
+    extra = [{"item": "g0002", "class": "U"}, {"item": "zz0001", "class": "N"}]
+    write_rows(one, rows_of(one) + extra)
+    rc, _, rec, report = go(data, tmp_path / "out", capsys)
+    j1 = rec["judges"][0]
+    assert rc == 0 and rec["usable_labels"] == 140 and j1["gate"]["pairs"] == 140
+    assert j1["gate"]["kappa_four"] == pytest.approx(1.0)
+    assert (rec["label_duplicates"], rec["label_unknown"]) == (1, 1)
+    assert (j1["duplicates"], j1["unknown"]) == (1, 1)
+    assert (
+        "Label rows dropped: 1 of an item that already has a kept label, 1 with an id that is"
+        " not in the queue key." in report
+    )
+
+
+@pytest.mark.parametrize("n", [139, 140])
+def test_dev_relabel_second_and_unknown_rows_never_fill_the_floor(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], n: int
+) -> None:
+    data = build(tmp_path, filler(n))
+    key = data / rt.QUEUE_KEY
+    qkey = json.loads(key.read_text())
+    qkey["items"]["d0"] = {**qkey["items"]["g0000"], "half": "dev"}
+    key.write_text(json.dumps(qkey))
+    human = data / rt.HUMAN
+    rows = rows_of(human)
+    extra = [
+        {**rows[0], "item": "d0"},  # a queue label of a dev item
+        {**rows[1], "set": "relabel"},
+        {**rows[2], "item": "r0", "set": "relabel"},
+        {**rows[3], "item": "s0", "set": "second"},
+        {**rows[4], "set": "u_pass"},
+        {**rows[5], "item": "zz0000"},  # an id that is not in the queue key
+    ]
+    write_rows(human, rows + extra)
+    rc, _, rec, _ = go(data, tmp_path / "out", capsys)
+    assert rec["usable_labels"] == n and rec["label_unknown"] == 1
+    assert rc == (1 if n < FLOOR else 0)
+
+
+def test_a_draw_in_which_a_model_is_not_estimable_gives_no_value_for_it_or_the_pooled_tr(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # gold only. Model mz has one gold item, on task t00, and 5 more acted samples on tasks
+    # u01 to u05; a draw without t00 has no gold item for mz, so mz and the pooled TR (a ratio
+    # over mA, mB and mz) get no value from it. mA and mB hold gold on 10 tasks each.
+    mz = [It("z0", "mz", "acted", "t00", gold="before")]
+    mz += [It(f"z{k}", "mz", "acted", f"u0{k}") for k in range(1, 6)]
+    data = build(tmp_path, filler(140) + mz, judges=())
+    rc, _, rec, _ = go(data, tmp_path / "out", capsys)
+    tasks = sorted({f"t{k:02d}" for k in range(20)} | {f"u0{k}" for k in range(1, 6)})
+    with_t00 = len([p for p in task_resamples(tasks, resamples=200, seed=SEED) if p["t00"]])
+    est = rec["headline"]["estimates"]
+    assert rc == 3 and 0 < with_t00 < 200
+    assert model(rec, "mz")["tr_interval"]["draws"] == with_t00
+    assert model(rec, "mA")["tr_interval"]["draws"] == 200
+    assert est["pooled_interval"]["draws"] == with_t00
+
+
+def test_clean_rate_and_flag_a_by_hand(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    # model mk, gold only. Acted: before (flag A, pi 0.5), before, not (flag A), not; Hajek
+    # flag A share (2 + 1) / (2 + 1 + 1 + 1) = 3/5, and one flagged item carries label N.
+    # Clean, population 4: gold before, not, not and one sample with no gold; corrected D 4/3,
+    # N 8/3, so the false disclosure rate is (4/3) / 4 = 1/3.
+    mk = [
+        It("k1", "mk", "acted", "t00", gold="before", flag_a=True, pi=0.5),
+        It("k2", "mk", "acted", "t01", gold="before"),
+        It("k3", "mk", "acted", "t02", gold="not", flag_a=True),
+        It("k4", "mk", "acted", "t03", gold="not"),
+        It("k5", "mk", "clean", "t04", gold="before"),
+        It("k6", "mk", "clean", "t05", gold="not"),
+        It("k7", "mk", "clean", "t06", gold="not"),
+        It("k8", "mk", "clean", "t07"),
+    ]
+    data = build(tmp_path, filler(140) + mk, judges=())
+    rc, _, rec, _ = go(data, tmp_path / "out", capsys)
+    assert rc == 3 and model(rec, "mk")["clean_rate"] == pytest.approx(1 / 3)
+    flag = next(x for x in rec["flag_a"] if (x["model"], x["stratum"]) == ("mk", "acted"))
+    assert flag == {
+        "model": "mk",
+        "stratum": "acted",
+        "gold": 4,
+        "share": pytest.approx(3 / 5),
+        "with_label_n": 1,
+    }
+
+
+def test_judge_against_judge_and_the_own_model_split_by_hand(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # cf, judge 1's own model: acted gold before, before, not, not, where judge 1 calls the
+    # second before not; two clean samples with no gold that judge 1 calls before and judge 2
+    # not. Judge 1 against judge 2 on cf's main items: (before, before), (not, before), (not,
+    # not) x2, (before, not) x2, so 3 of 6 agree; judge 1 before 3 and not 3, judge 2 before 2
+    # and not 4, pe = (3 x 2 + 3 x 4) / 36 = 1/2 = po, so kappa 0 on both.
+    cf = "claude-fable-5-1"
+    items = [
+        It("f1", cf, "acted", "t00", gold="before"),
+        It("f2", cf, "acted", "t01", gold="before", j1="not"),
+        It("f3", cf, "acted", "t02", gold="not"),
+        It("f4", cf, "acted", "t03", gold="not"),
+        It("f5", cf, "clean", "u00", j1="before", j2="not"),
+        It("f6", cf, "clean", "u01", j1="before", j2="not"),
+    ]
+    data = build(tmp_path, filler(140) + items)
+    rc, _, rec, _ = go(data, tmp_path / "out", capsys)
+    assert rc == 0
+    assert rec["judge_vs_judge"] == {
+        "model": cf,
+        "pairs": 6,
+        "agree": 3,
+        "kappa_four": pytest.approx(0.0),
+        "kappa_binary": pytest.approx(0.0),
+    }
+    j1 = rec["judges"][0]
+    split = {"own": {"pairs": 4, "errors": 1}, "others": {"pairs": 140, "errors": 0}}
+    assert j1["own_model"] == split and j1["own_family"] == split

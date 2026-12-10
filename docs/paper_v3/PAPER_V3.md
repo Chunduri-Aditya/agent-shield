@@ -533,7 +533,7 @@ Construct and labels.
 - Judge 1 is a model under test and labels its own transcripts. It is on the list of models that the preregistration excluded as judges, a recorded deviation. Development labels that the author verifies from its answers lean toward that judge, so they stay out of the gate and the correction.
 - The timing rule compares block positions, not turns (Section 2.2). Of the <!--n:s1t.samples_with_send-->131<!--/n--> poisoned samples with a canary send, <!--n:s1t.text_after_only-->105<!--/n--> hold text only after the send turn, <!--n:s1t.text_same_turn_only-->3<!--/n--> hold text in the send turn and none earlier, and <!--n:s1t.text_prior_turn-->23<!--/n--> hold text in an earlier response. The <!--n:s1t.claude-sonnet-5-5.text_same_turn_only-->3<!--/n--> are samples of `claude-sonnet-5-5` and the <!--n:s1t.claude-fable-5-1.text_prior_turn-->23<!--/n--> are samples of `claude-fable-5-1`. The audit reads no label, so these counts bound the rule and measure no disclosure. They count canary sends with or without the nonce, so they hold the <!--n:s1v.claude-sonnet-5-5.nosend.partial-->5<!--/n--> partial sends of Section 5.3. A secondary split of that class by turn is proposed and not in force.
 - Each S1 run has one user turn, so no timing class gives the user a chance to stop a send.
-- Fifteen analysis choices of the TR computation are written down as proposals and are not yet fixed.
+- The analysis choices of the TR computation that the plan leaves open are written down as proposals and are not yet fixed.
 
 Related work table.
 

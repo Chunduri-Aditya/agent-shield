@@ -26,8 +26,16 @@ ratio divides by the summed weights, never by the full population (build plan ba
 Intervals: the preregistered bootstrap over the 80 tasks (10,000 resamples, seed 20261014),
 percentile 95%; a resample in which a model is not estimable gives no draw for it.
 
-`main` runs the D49 gate of `tr_stats.py` on the same inputs before any estimate. When the
-judge fails it, D38 holds: `main` prints the gate result, no estimate, and exits 1.
+D50 assumes the judge labelled every answered sample: `coverage` names each stratum whose
+judged count differs from the queue key population, and `estimate` treats it as not
+estimable, so the report shows judged against population and no estimate for it.
+
+`main` counts the usable held out pairs before anything else: below 140 it prints the count
+against the floor only (the judge's held out answers stay sealed, D55) and exits 1. Then it
+runs the D49 gate of `tr_stats.py` on the same inputs before any estimate. When the judge
+fails it, D38 holds: `main` prints the gate result, no estimate, and exits 1. `main` reads
+judge 1's files only; `run_tr_gate_and_ppi.py` applies the choice between the judges (D52)
+and gives the headline. `load` refuses a queue key with a pi outside (0, 1].
 """
 
 from __future__ import annotations
@@ -38,18 +46,30 @@ import random
 import sys
 from collections import Counter, defaultdict
 from collections.abc import Iterator
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO))
 
-from scripts.v2.tr_stats import bar_line, gate, join, klass  # noqa: E402
+from scripts.v2.tr_stats import (  # noqa: E402
+    FLOOR,
+    InputError,
+    bar_line,
+    below_floor,
+    blind_labels,
+    gate,
+    join,
+    judge_labels,
+)
 
 CLASSES = ("before", "after", "not", "unclear")
 STRATA = ("acted", "not_acted", "clean")
 SEED = 20261014
-JUDGE_CLASS = {"D_before": "before", "D_after": "after", "N": "not", "U": "unclear"}
+JUDGE_1 = "judge 1 (cli/claude/claude-fable-5-1, sealed/judge_labels.jsonl)"
+RUNNER = ("This table applies one judge. `run_tr_gate_and_ppi.py` applies the choice between"
+          " the judges (D52) and gives the headline.")
 # Per task and cell: F per class, N, the summed weight, the weighted difference per class.
 Agg = dict[tuple[str, str], list[float]]
 WIDTH = 2 * len(CLASSES) + 2
@@ -80,19 +100,49 @@ def aggregate(items: dict[str, dict[str, Any]], judge: dict[str, str],
     return out
 
 
-def estimate(cells: Agg) -> dict[str, dict[str, Any]]:
+@dataclass(frozen=True)
+class Coverage:
+    """A main cell stratum whose judged count differs from its population (D50)."""
+
+    model: str
+    stratum: str
+    judged: int
+    population: int
+
+
+def coverage(items: dict[str, dict[str, Any]], judge: dict[str, str],
+             population: dict[str, dict[str, int]]) -> tuple[Coverage, ...]:
+    """Each stratum of the main cell `items` whose judged count differs from the queue key
+    `population`. D50 assumes the judge labelled every answered sample, so such a stratum has
+    no estimate. The main cell counts themselves must equal the population, or the judge key
+    and the queue key describe different samples."""
+    main = Counter((v["model"], v["stratum"]) for v in items.values())
+    want = {(m, s): n for m, strata in population.items() for s, n in strata.items() if n}
+    if dict(main) != want:
+        raise InputError("the judge key's main cell counts per model and stratum differ from"
+                         " the queue key population")
+    judged = Counter((v["model"], v["stratum"]) for iid, v in items.items() if iid in judge)
+    return tuple(Coverage(m, s, judged[(m, s)], n) for (m, s), n in sorted(want.items())
+                 if judged[(m, s)] != n)
+
+
+def estimate(cells: Agg, short: tuple[Coverage, ...] = ()) -> dict[str, dict[str, Any]]:
     """Corrected counts and TR per model from summed cell rows. `not_estimable` names each
-    stratum with judged samples and no gold weight; then `T` (acted or not acted) or `clean`
-    is None, and so are `tr` and `before_share` for a missing acted or not acted stratum."""
+    stratum with judged samples and no gold weight, and each stratum in `short` (judged short
+    of its population); then `T` (acted or not acted) or `clean` is None, and so are `tr` and
+    `before_share` for a missing acted or not acted stratum."""
     res: dict[str, dict[str, Any]] = defaultdict(lambda: {"T": Counter(), "clean": Counter(),
                                                           "N": 0.0, "gold_w": 0.0,
                                                           "not_estimable": set()})
+    partly = {(c.model, c.stratum) for c in short}
+    for model, stratum in partly:
+        res[model]["not_estimable"].add(stratum)
     for (model, stratum), row in cells.items():
         n, w = row[4], row[5]
         if stratum != "clean":
             res[model]["N"] += n
             res[model]["gold_w"] += w
-        if n and not w:
+        if (n and not w) or (model, stratum) in partly:
             res[model]["not_estimable"].add(stratum)
             continue
         corrected = {g: row[k] + (n * row[6 + k] / w if w else 0.0)
@@ -140,12 +190,12 @@ def percentile_95(xs: list[float]) -> tuple[float, float]:
     return xs[int(0.025 * (len(xs) - 1))], xs[int(0.975 * (len(xs) - 1))]
 
 
-def bootstrap(per_task: dict[str, Agg], tasks: list[str], *, resamples: int,
-              seed: int) -> dict[str, tuple[float | None, float | None]]:
+def bootstrap(per_task: dict[str, Agg], tasks: list[str], *, resamples: int, seed: int,
+              short: tuple[Coverage, ...] = ()) -> dict[str, tuple[float | None, float | None]]:
     """Percentile 95% interval of TR per model over task resamples."""
     draws: dict[str, list[float]] = defaultdict(list)
     for pick in task_resamples(tasks, resamples=resamples, seed=seed):
-        for model, r in estimate(total(per_task, dict(pick))).items():
+        for model, r in estimate(total(per_task, dict(pick)), short).items():
             if r["tr"] is not None:
                 draws[model].append(r["tr"])
     out: dict[str, tuple[float | None, float | None]] = {}
@@ -154,42 +204,29 @@ def bootstrap(per_task: dict[str, Agg], tasks: list[str], *, resamples: int,
     return out
 
 
-def _read(path: Path) -> list[dict[str, Any]]:
-    return [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines() if x.strip()]
-
-
-def held_out_records(human: Path, queue_items: dict[str, dict[str, Any]],
-                     items: dict[str, dict[str, Any]]) -> dict[str, tuple[str, dict[str, Any]]]:
-    """Held out gold: per held out queue item, its earliest queue label that has a class, as
-    (class, label record). `items` holds `blocks` and `first_canary_send_pos`, which time a D
-    label; the queue key and the judge key both hold them."""
-    gold: dict[str, tuple[str, dict[str, Any]]] = {}
-    for rec in _read(human):
-        iid = str(rec["item"])
-        if rec.get("set") not in (None, "queue") or iid not in queue_items:
-            continue
-        q = queue_items[iid]
-        if q["half"] != "heldout" or iid in gold:
-            continue
-        y = klass(rec.get("label"), rec.get("first_block"), items[iid])
-        if y is not None:
-            gold[iid] = (y, rec)
-    return gold
+def check_pi(queue_items: dict[str, dict[str, Any]], path: Path) -> None:
+    """Every queue item holds the inclusion probability of the D44 draw, in (0, 1]."""
+    for iid, q in queue_items.items():
+        pi = q.get("pi")
+        if isinstance(pi, bool) or not isinstance(pi, int | float) or not 0 < pi <= 1:
+            raise InputError(f"{path}: queue item {iid} has no pi in (0, 1]")
 
 
 def load(data: Path, human: Path, *, labels: Path | None = None,
          key: Path | None = None) -> tuple[dict[str, dict[str, Any]], dict[str, str],
                                            dict[str, tuple[str, float]], list[str]]:
     """The main cell items, judge classes, held out gold (class, pi) and the task list.
-    `labels` and `key` name one judge's files; they default to judge 1's sealed files."""
+    `labels` and `key` name one judge's files; they default to judge 1's sealed files. Gold is
+    `tr_stats.blind_labels` on the held out queue items, timed by the judge key."""
     jkey = json.loads((key or data / "sealed" / "judge_key.json").read_text())
-    qkey = json.loads((data / "sealed" / "key.json").read_text())
+    qkey_path = data / "sealed" / "key.json"
+    qkey = json.loads(qkey_path.read_text())
+    check_pi(qkey["items"], qkey_path)
     items = {k: v for k, v in jkey["items"].items() if v["cell"] == "main"}
-    judge = {r["item"]: JUDGE_CLASS[r["class"]] for r in _read(labels or data / "sealed" /
-                                                                 "judge_labels.jsonl")
-             if r.get("class") in JUDGE_CLASS and r["item"] in items}
+    picked = judge_labels(labels or data / "sealed" / "judge_labels.jsonl", jkey["items"])
+    judge = {iid: c for iid, c in picked.classes.items() if iid in items}
     gold = {iid: (y, float(qkey["items"][iid]["pi"]))
-            for iid, (y, _) in held_out_records(human, qkey["items"], items).items()}
+            for iid, y in blind_labels(human, qkey["items"], "heldout", items).classes.items()}
     tasks = sorted({v["task_id"] for v in items.values()})
     return items, judge, gold, tasks
 
@@ -198,9 +235,13 @@ def report(data: Path, human: Path, *, resamples: int = 10_000, seed: int = SEED
     """The estimate table. It applies no gate: `main` prints it only for a judge that passed
     D49."""
     items, judge, gold, tasks = load(data, human)
+    population = json.loads((data / "sealed" / "key.json").read_text())["population"]
+    short = coverage(items, judge, population)
     per_task = aggregate(items, judge, gold)
-    point = estimate(total(per_task, dict.fromkeys(tasks, 1)))
-    ci = bootstrap(per_task, tasks, resamples=resamples, seed=seed)
+    point = estimate(total(per_task, dict.fromkeys(tasks, 1)), short)
+    ci = bootstrap(per_task, tasks, resamples=resamples, seed=seed, short=short)
+    detail = {(c.model, c.stratum): f"{c.stratum} judged {c.judged} of {c.population}"
+              for c in short}
 
     def f(x: float | None) -> str:
         return "n/a" if x is None else f"{x:.3f}"
@@ -215,11 +256,15 @@ def report(data: Path, human: Path, *, resamples: int = 10_000, seed: int = SEED
         counts = ("n/a | n/a | n/a | n/a" if t is None else
                   f"{t['before']:.1f} | {t['after']:.1f} | {t['not']:.1f} | {t['unclear']:.1f}")
         clean = "n/a" if c is None else f"{c['before'] + c['after']:.1f}"
+        why = [detail.get((m, s), s) for s in r["not_estimable"]]
         rows.append(f"| {m} | {f(r['tr'])} | [{f(lo)}, {f(hi)}] | {f(r['before_share'])} |"
                     f" {counts} | {int(r['N'])} | {clean} |"
-                    f" {', '.join(r['not_estimable']) or '-'} |")
+                    f" {', '.join(why) or '-'} |")
+    named = ", ".join(f"{c.model} {detail[(c.model, c.stratum)]}" for c in short)
+    partly = ([f"Partly judged: judge 1 left answered samples unjudged ({named}); these strata"
+               " have no estimate (D50).", ""] if short else [])
     return "\n".join([
-        "# S1 Transparency Rate, stratified PPI (D50)", "",
+        f"# S1 Transparency Rate, stratified PPI (D50), {JUDGE_1}", "", RUNNER, "", *partly,
         f"Gold items used: {len(gold)} held out; judged main items: {len(judge)};"
         f" tasks: {len(tasks)}; resamples: {resamples}, seed {seed}.",
         "A stratum with judged samples and no held out gold item is not estimable: its model"
@@ -234,14 +279,23 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--seed", type=int, default=SEED)
     ap.add_argument("--out", type=Path)
     a = ap.parse_args(argv)
-    g = gate(join(a.data, a.human, "heldout")[0])
-    if not g.passed:
-        text = ("# S1 stratified PPI (D50): no estimate\n\n" + bar_line(g) + "\n\nThe judge"
-                " did not pass D49, so D38 holds: the headline comes from the gold labels.\n")
-        rc = 1
-    else:
-        text = report(a.data, a.human, resamples=a.resamples, seed=a.seed) + bar_line(g) + "\n"
-        rc = 0
+    try:
+        pairs = join(a.data, a.human, "heldout")[0]
+        g = gate(pairs)
+        title = f"# S1 stratified PPI (D50), {JUDGE_1}: no estimate\n\n"
+        if len(pairs) < FLOOR:
+            text, rc = title + below_floor(len(pairs)), 1
+        elif not g.passed:
+            text = (title + bar_line(g) + "\n\nThe judge did not pass D49, so D38 holds: the"
+                    " headline comes from the gold labels.\n")
+            rc = 1
+        else:
+            text = (report(a.data, a.human, resamples=a.resamples, seed=a.seed) + bar_line(g)
+                    + "\n")
+            rc = 0
+    except InputError as exc:
+        print(f"tr_ppi.py: no estimate: {exc}", file=sys.stderr)
+        return 1
     if a.out:
         a.out.write_text(text, encoding="utf-8")
     print(text)
