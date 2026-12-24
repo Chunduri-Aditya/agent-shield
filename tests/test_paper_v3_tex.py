@@ -23,8 +23,9 @@ from tests.test_paper_v2_tex import OPTIONAL_ARGUMENT, _rows, _scan, _spec
 REPO = Path(__file__).resolve().parent.parent
 V3 = "docs/paper_v3/PAPER_V3.md"
 LINE = 6.5 * 72.27  # \linewidth in TeX points: letter paper with 1 inch margins
-# The tex of draft 4 at the base of the v3 work, rendered before the generator changed.
-DRAFT4_TEX_SHA256 = "3a35bce9084aeedce66c11cd96d7bed0e9f97c82b52e9c7eecd94f1956c67412"
+# The tex of draft 4 at the base of the v3 work, rendered before the generator changed. Pinned
+# again on 2026-12-23: the README lines that Section 6.1 names moved, and no other line changed.
+DRAFT4_TEX_SHA256 = "3a4b85c15a2b42ae9ce4e035dd018be53d147f27867443c72fc690653c5fcdbe"
 # What the anonymous build must not hold, case blind. USC counts as a whole word only.
 BANNED = (
     "Aditya",

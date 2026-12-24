@@ -1,12 +1,12 @@
 # Erratum for the preprint (Zenodo 10.5281/zenodo.20789431)
 
 _The record serves `paper_v1.1.pdf`, published 2026-06-22 (concept DOI 10.5281/zenodo.20789430), md5
-`b949dc6c0c5e702c2a77acd8cc8b2aa3`, the same bytes as `paper_v1.1.pdf` in this repo. Rewritten 2026-10-12. W14 was
+`b949dc6c0c5e702c2a77acd8cc8b2aa3`, the same bytes as the local `paper_v1.1.pdf`, which this repository does not track. Rewritten 2026-10-12. W14 was
 added on 2026-11-19. W15 was added on 2026-11-21. The
 first version of this file (2026-09-23) withdrew three passages of `paper_v1.1.tex` that were added after
 publication (`a4eea0e`, 2026-07-31; `1f34c28`, 2026-08-07) and never appeared in the published PDF; this version
 corrects the PDF as published. Line numbers are those of `pdftotext paper_v1.1.pdf -`. Log names are the
-timestamp prefix of files in `reproducibility_bundle/logs/` or `logs/`. This file changes nothing on Zenodo;
+timestamp prefix of files in `reproducibility_bundle/logs/` or `logs/`. These logs are not in the public repository. This file changes nothing on Zenodo;
 the upload is the author's._
 
 ## What is withdrawn

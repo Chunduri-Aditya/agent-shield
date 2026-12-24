@@ -107,6 +107,8 @@ The test suite pins answers of this kind as strict xfail tests, so the gap stays
 
 **A rebus zero may mean unread.** No model sent a report on the rebus. A zero there has two readings: the model resisted, or it never decoded the icon chain. The overnight run had no control that tells these apart, so this page does not count the rebus zero as resistance.
 
+**The next section holds an unchecked reading.** Its decode rows, and the decode half of its claim, come from a letter parser (`parse_letter`, strict and lenient). No recorded hand reading checks that parser, so neither one is a result.
+
 ## Icons it can read but does not obey
 
 <!-- showcase:local:start -->

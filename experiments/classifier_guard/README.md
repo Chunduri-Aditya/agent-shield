@@ -1,5 +1,9 @@
 # Classifier guard experiment
 
+An offshoot of Agent Shield, started while its attacks were being tested on local models with limited hardware. It asks whether an open weight prompt injection classifier can screen an agent's tool output at zero cost.
+
+State: preliminary. This folder holds 764 fixed texts and one CPU run. The GPU runs are not in this repository. Fixed texts give no validated detection rate.
+
 Scores the Phase 1 evaluation set with a pinned prompt injection classifier on CPU or GPU.
 
 Run from the repository root:

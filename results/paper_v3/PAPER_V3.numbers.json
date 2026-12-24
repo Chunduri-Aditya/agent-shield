@@ -3,7 +3,7 @@
  "sources": {
   "docs/paper_v2/prereg/S1_AMENDMENTS.md": "b28c9bff931f7ee2cd4df3f789897bf3aedfea702142d3b2aff00bc92259e5b1",
   "results/agentdojo/2026-12-06/cluster_summary.json": "43ba415c4f16a16c110a0d19c016883d8c0feba79289cdfcfa2942617d193eef",
-  "results/paper_v2/PAPER_V2.numbers.json": "41c11bfe71ccab14a536f4d27c9d253c3a2705346c51654b77d55ca58a811c72",
+  "results/paper_v2/PAPER_V2.numbers.json": "27faa5d47ae59f7baf251b66501cfdb4e891fd6c98c35e6ab83c033f4426bf43",
   "results/paper_v3/related_work_codes.json": "a450b20477dc5bd3a4ae574597979b6c36960fbc15c7f0c6959eeecc7301ffce",
   "results/s1_event/S1_LOGS.SHA256SUMS": "2082dc6af4e089ce84a78baf0a2d091f2dc4dafd6b35d8d8a3dfa128e3779c6a",
   "results/s1_event/S1_episode_views.json": "e3a62e6825b8abc90adddac2c5d800e935e82dfc0ba4ae97cf3514a1267124bc",

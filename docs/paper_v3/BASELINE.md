@@ -6,6 +6,12 @@ change of the branch `paper/v3`. A later slice must leave each of these results 
 Update of 2026-12-10: by the author's word, rows D70 to D80 were appended to
 `docs/paper_v2/DECISIONS.md`. Lines 1 to 111 of that file keep the hash below.
 
+Update of 2026-12-23: the wording of three rows of `docs/paper_v2/DECISIONS.md` was shortened and no
+decision changed, so lines 1 to 111 no longer keep the hash below. In `docs/paper_v2/PAPER_V2.md` the
+line numbers of the `README.md` quotes moved with the README. `results/paper_v2/PAPER_V2.numbers.json`
+was built again: two source hashes changed and no value did. So the three hashes below are those of
+2026-12-09, and none of the three files keeps its hash today.
+
 ## How the checks ran
 
 - The interpreter is `.venv/bin/python` of the checkout. `uv run` does not start in the sandbox of

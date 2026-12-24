@@ -1,6 +1,6 @@
 # GPU-served guard for Agent Shield: Phase 1 design
 
-Import note (2026-11-11): imported from the gpu-guard working folder into `experiments/classifier_guard/`. The v1 data in `data/`, the runs `cpu-a`, `cpu-b` and `regex`, the `report/` folder and the Kaggle package named below are not in this repository. Only the v2 data and the `cpu-v2` run are. See `PROVENANCE.md`.
+Import note (2026-11-11): imported from the gpu-guard working folder into `experiments/classifier_guard/`. The v1 data in `data/`, the runs `cpu-a`, `cpu-b` and `regex`, the `report/` folder and the Kaggle package named below are not in this repository. Only the v2 data and the `cpu-v2` run are. See `PROVENANCE.md`. Note (2026-12-23): the status line below is of 2026-10-29. The CPU run `cpu-v2` was made that day, and its output is in `runs/cpu-v2/`. The GPU runs are not in this repository.
 
 Status: design only, written 2026-10-29 for Aditya's review. No code has run. No data has been scored. When this design is approved, it moves into the Agent Shield repository as an experiment folder.
 

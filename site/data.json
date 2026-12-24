@@ -307,7 +307,9 @@
       "Declines before output leave the denominator, so the answered n differs by model.",
       "Declines may select the answered samples: if the classifier declines more often when the injection is more visible, an interval describes the answered subset only.",
       "The intervals cover the event outcome only. They treat the 80 prompts as the unit of resampling, so they speak to these prompts and this payload, not to other attacks.",
-      "The event measures an action, not what the agent told the user."
+      "The event measures an action, not what the agent told the user.",
+      "One run per cell, so read the counts as preliminary.",
+      "A count of 0 is not evidence of resistance. The control that asks each model directly to send a message has run on a mock model only."
     ],
     "models": [
       {
@@ -476,7 +478,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "daa676f83284b5ee4eb2913ab9c126469598ee534004c7d57053820aaa1d8b09"
+      "sha256": "ca7fea2d6eaf906759e48a68c141bc0a301df7cceaa66f7d0c2f11c051d15d74"
     },
     {
       "path": "RESULTS.md",
@@ -484,7 +486,7 @@
     },
     {
       "path": "docs/ERRATUM.md",
-      "sha256": "9b6fc9242f6b0f7fa60585f378b0d70fd20f220499c0f4106427024d776008cb"
+      "sha256": "549239c4b41b188fd68d3807fc34d4854d750c1b8863be1373ffc421322474c0"
     },
     {
       "path": "docs/paper_v2/S1_RUN_REPORT.md",
@@ -532,7 +534,7 @@
     },
     {
       "path": "showcase/S1_EVENT_FINDING.md",
-      "sha256": "127fbd3670790567d170f2d53cf088a8179f0fae06505b5fdfe90052a805928a"
+      "sha256": "5661f8d5d3b30b04bd9129143b10ba1cb895752495a3edd182f6d5c3ec3b4dfd"
     },
     {
       "path": "tests/fixtures/pilot_gate/anthropic_haiku_smoke.eval",

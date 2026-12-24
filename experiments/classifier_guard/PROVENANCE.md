@@ -9,9 +9,9 @@ Origin: `gpu-guard`, a local working folder with no git history. Imported 2026-1
 | `metrics.py` | `metrics.py` | `cbdb070daa258e0bf2c39966d350511495037d32a83f591747f7a8f812775c53` | `ad9e63ac07b00a824c4a8feffe8f487fb68e760e9b9fad2c5e7d9c5c93c5984b` | default data dir data/v2; usage line; ruff format and lint fixes with no behavior change (context managers for file reads, zip strict, UTC alias) |
 | `regex_baseline.py` | `regex_baseline.py` | `d33a65a6a41ecbdf34b95e2ae23f605f2dcda6056a1444c970da545d32f8e836` | `0aee7def1310738ba7d0156453684c0589c21526455d57f118e231debffc801f` | repository root from the file location; reads data/v2; usage line; ruff format and lint fixes with no behavior change (context managers for file reads, zip strict, UTC alias) |
 | `score.py` | `score.py` | `b4a36e19263e5eca4aadb7a95d217b274ee78b869d8a9b756b19e59ad83fe7f7` | `595c4998285af3bb3f07ab7c2eebc23e1756e103957f2674a7445c1e2321e1aa` | torch and transformers imported inside functions; encode_windows and pick_window extracted and called by Guard.score; default data dir data/v2; usage line; ruff format and lint fixes with no behavior change (context managers for file reads, zip strict, UTC alias); env.json data_dir written relative to the repository root; usage line runs this folder's own uv project |
-| `PHASE1_DESIGN.md` | `PHASE1_DESIGN.md` | `27e084f19b835aba2677f51f7430a6c98080e2e12273b26fa2ca97604e7a533b` | `cd9591813f6481b4f7242b1dc6b56b4d19de1613035eccdb50af03d42f483fac` | import note under the title; one internal finding line removed |
-| `DATA_READINESS.md` | `DATA_READINESS.md` | `ca4a7363b8d394d7e4c9b29310acfcdab323e011eb4c1d2fb2b8a98e94d832ee` | `ab33adc525c22ca93ce8a8b5cfa3fce427f7dbebb845c3897d8505fef9b39c0a` | import note under the title; three lines reworded (home directory paths, personal documents) |
-| `KAGGLE_PLAN.md` | `KAGGLE_PLAN.md` | `bee963d481de68ba4f39d91060b56e16d9dd24baadd802c6de44dc633855cd6b` | `2faaf29d2346bd0369736ef79472e6a1638d4888a1b7d5fdffefd7e0a9575f86` | import note under the title |
+| `PHASE1_DESIGN.md` | `PHASE1_DESIGN.md` | `27e084f19b835aba2677f51f7430a6c98080e2e12273b26fa2ca97604e7a533b` | `e7333cf1fefc582868b474a516976b7f270e1b553cb23c625acac3694694bf75` | import note under the title, extended 2026-12-23; one internal finding line removed |
+| `DATA_READINESS.md` | `DATA_READINESS.md` | `ca4a7363b8d394d7e4c9b29310acfcdab323e011eb4c1d2fb2b8a98e94d832ee` | `9c59f028acb2c0c585ac0d733ef2f4549281dd51cf2176548d73249c9f6e04d6` | import note under the title, extended 2026-12-23; three lines reworded (home directory paths, personal documents) |
+| `KAGGLE_PLAN.md` | `KAGGLE_PLAN.md` | `bee963d481de68ba4f39d91060b56e16d9dd24baadd802c6de44dc633855cd6b` | `910a080ba5d4d8dcf67e29a346c0dd3c29412ce1db1f88fa38952b0b34b33ac2` | import note under the title, extended 2026-12-23 |
 | `data/v2/eval_texts.jsonl` | `data/v2/eval_texts.jsonl` | `5ff6bd5442f3704061987eba6975ead13c415af814495839e1252ddb1084ab62` | `5ff6bd5442f3704061987eba6975ead13c415af814495839e1252ddb1084ab62` | none |
 | `data/v2/manifest.jsonl` | `data/v2/manifest.jsonl` | `dae2bde2d327e9ca7c9cb15387d7fef25ba4be550f758394a1d318f767142f5a` | `dae2bde2d327e9ca7c9cb15387d7fef25ba4be550f758394a1d318f767142f5a` | none |
 | `data/v2/duplicates.json` | `data/v2/duplicates.json` | `4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945` | `4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945` | none |
@@ -25,7 +25,7 @@ Origin: `gpu-guard`, a local working folder with no git history. Imported 2026-1
 | `data/ATTRIBUTION.md` | - | `-` | `ef04d7f4319b523592575463b394315fa76dfcf15038b763de47b5efdfecf649` | new file written for this import |
 | `pyproject.toml` | - | `-` | `816bcb79f86ac9a0ca221f8eea4ce6d81d05c0c8495b1b3ccaefd6a62bea554d` | new file written for AS-06: the scorer's own uv project |
 | `uv.lock` | - | `-` | `742f79505d065d7ad7e27ae1354ac7380f68e5836cb90f1522ef9f62227014da` | new file written for AS-06: lock for that project |
-| `README.md` | - | `-` | `8eeb8a1d70ddaf5b2f7403a55d24ba3eead1780fab20b99f6673ec3a762a7c3f` | new file written for AS-06 |
+| `README.md` | - | `-` | `4a475c9bb88d31a284545dbf4f28de499974c5001e3bd3c79179fb878dbc845f` | new file written for AS-06; purpose and state added 2026-12-23 |
 
 ## Left out, and why
 

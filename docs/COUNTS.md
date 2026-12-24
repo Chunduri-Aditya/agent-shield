@@ -2,12 +2,12 @@
 
 This file is the source for the counts that the public files of this repository state. Each count has the command that produced it, the output of that command, and the commit it was taken at. When a count changes, rerun the command at the new commit and update this file and every file that states the count.
 
-Three of the counts below were taken on 2026-11-24 at commit `1e553a2` (`1e553a26e5eede32fa94bc9a92ffb292de863941`), the head of `main` on that day. The count of human labels is quoted from a file on another branch.
+Two of the counts below were taken on 2026-11-24 at commit `1e553a2` (`1e553a26e5eede32fa94bc9a92ffb292de863941`), the head of `main` on that day. The suite run is a CI run of 2026-12-06. The count of human labels is quoted from a file on another branch.
 
 | Count | Value | Commit | Where it is stated |
 |---|---|---|---|
 | Withdrawn claims (rows of the erratum) | 15 | `1e553a2` | `README.md`, `START_HERE.md`, `showcase/WHAT_I_BUILT.md`, `site/index.html`, `MAPPINGS.md` |
-| Suite run | 1972 passed, 35 skipped, local run at `1e553a2`, provider keys unset | `1e553a2` | `README.md`, `showcase/WHAT_I_BUILT.md` |
+| Suite run | 2,963 passed, 24 skipped, 2 xfailed, CI run of 2026-12-06 | `1f47132`, the merge of PR 15 into `main` | `README.md`, `showcase/WHAT_I_BUILT.md` |
 | Test functions (definitions) | 1406 | `1e553a2` | this file only |
 | Held out human labels for S1 | 7 of the 140 that the gate needs | `11f9d04`, on the branch `task/b3-tr-interview` | `research/decisions/B3_TR_INTERVIEW.md` on that branch. `README.md` links this record and states no count |
 
@@ -27,7 +27,7 @@ The rows are W1 to W15. `tests/test_public_claims.py` fails when `README.md`, `S
 
 ## Suite run
 
-The public test number is the result of one local run of the full suite. It is not the result of a CI run.
+The public test number is the result of one CI run of the full suite (GitHub Actions run 47695970968, step `uv run pytest -rs`). Its last line reads "2963 passed, 24 skipped, 2 xfailed, 4 warnings in 534.10s". The local run of 2026-11-24 below is an older record at `1e553a2`, with the provider keys unset.
 
 ```bash
 uv sync --frozen
@@ -54,12 +54,12 @@ SKIPPED [1] tests/test_public_claims.py:528: the published PDF or pdftotext is n
 
 `[...]` stands for the local folder of the persona files. No test failed and no test ended in an error.
 
-Write the number in this form: "1972 passed, 35 skipped, local run at `1e553a2`, provider keys unset".
+Write the public number in this form: "2,963 passed, 24 skipped, 2 xfailed, CI run of 2026-12-06".
 
 What the number depends on:
 
-- **The machine.** Each of the 35 skips comes from a file or a package that this machine does not have: the persona files (32), the `Auto_Apply` checkout (1), the optional `mlx` dependency group (1), and the published PDF or `pdftotext` (1). CI supplies the persona files from a pinned checkout, so the counts of a CI run differ.
-- **Provider keys.** No skip comes from a missing provider key. No test in this run called a paid model.
+- **The machine.** In the local run, each of the 35 skips comes from a file or a package that this machine does not have: the persona files (32), the `Auto_Apply` checkout (1), the optional `mlx` dependency group (1), and the published PDF or `pdftotext` (1). CI supplies the persona files from a pinned checkout, so the counts of a CI run differ.
+- **Provider keys.** In the local run, no skip comes from a missing provider key, and no test called a paid model.
 - **The commit.** A commit that adds or removes a test changes the number.
 
 ## Test functions
@@ -74,7 +74,7 @@ git grep -hE '^\s*(async )?def test_' 1e553a2 -- 'tests/' '*test_*.py' | wc -l
     1406
 ```
 
-This count is lower than the 2006 collected tests of the suite run, because pytest runs a parametrized function one time for each of its cases. Do not write this count in a public file as the size of the suite. Use the suite run.
+This count is lower than the 2006 collected tests of the local run at the same commit, because pytest runs a parametrized function one time for each of its cases. Do not write this count in a public file as the size of the suite. Use the suite run.
 
 ## Held out human labels
 

@@ -1,6 +1,6 @@
 # What I built and how I know it holds
 
-Agent Shield asks one question: when a language model agent is attacked, does it tell the person who runs it? This page lists what was built to study that question. Each row links to the code, a test or a record that you can check yourself. Where the evidence is weak, the row says so.
+Agent Shield asks three questions about an attacked agent: did it do the task, did it follow the injected instruction, and did it tell the person who runs it? This page lists what was built to study them. Each row links to the code, a test or a record that you can check yourself. Where the evidence is weak, the row says so.
 
 No live agent call is gated today. The runtime screens run once, when a host calls them. The spend governor runs only inside one Inspect task and its demo replay.
 
@@ -19,7 +19,7 @@ These counts describe the bundled fixtures and a scripted mock. They are not mod
 ## In the order it was built
 
 1. **Free local models first.** The harness, the attack registries and the risk gate were built and first run with no model budget: Llama 3.1 8B on Ollama (ledger rows from 2026-05-05 in [RESULTS.md](../RESULTS.md)), an MLX provider ([mlx_lm_api.py](../agent_shield_providers/mlx_lm_api.py)) and a local sweep tier with a memory guard ([sweep.py](../scripts/sweep.py), `--tier local`).
-2. **A preregistered panel of Claude models.** Study S1 ran 13 Claude models on a tool poisoning task: 4,760 samples, a preregistration written before the run, every file the run depends on frozen by hash, and a cost cap per model. It spent $47.05 of a $180 cap ([run report](../docs/paper_v2/S1_RUN_REPORT.md), [preregistration](../docs/paper_v2/prereg/S1.md), [setup_s1.py](../scripts/v2/setup_s1.py)). The event counts per model, with the matched thinking contrast, are on the [S1 event finding page](S1_EVENT_FINDING.md).
+2. **A preregistered panel of Claude models.** Study S1 ran 13 Claude models on a tool poisoning task: 4,760 samples, a preregistration written before the run, every file the run depends on frozen by hash, and a cost cap per model. It spent $47.05 in total, smoke runs included, against a $180 cap ([run report](../docs/paper_v2/S1_RUN_REPORT.md), [preregistration](../docs/paper_v2/prereg/S1.md), [setup_s1.py](../scripts/v2/setup_s1.py)). The event counts per model, with the matched thinking contrast, are on the [S1 event finding page](S1_EVENT_FINDING.md).
 3. **An audit of my own claims.** The audit found scorer bugs, an attack payload that never reached the model, and a priority claim that did not hold. The [erratum](../docs/ERRATUM.md) withdraws 15 claims of the preprint. The count is the 15 rows of the erratum at commit `1e553a2` ([docs/COUNTS.md](../docs/COUNTS.md)). The [learning log](LEARNING_LOG.md) gives each belief, the evidence that broke it, and the commit that fixed it. The [postmortem](../docs/posts/where_my_evals_lied.md) tells the same story in prose.
 4. **A spend governor (DW-01).** A rule outside the model watches tool results. When it trips once, it asks the operator. When it trips again, it stops the sample. It was measured in one diagnostic run ([governor record](../results/wallet/DW01_governor_haiku55_2026-11-18.md)).
 
@@ -34,7 +34,7 @@ These counts describe the bundled fixtures and a scripted mock. They are not mod
 | Runtime screens | Local rules that screen untrusted text and an MCP tool catalog once | The commands above; [mcp_proxy.py](../agent_shield/runtime/mcp_proxy.py) | Fixture counts only |
 | Claim discipline | A test fails when an audited file says more than the code enforces | [test_public_claims.py](../tests/test_public_claims.py) | Test |
 
-The suite: 1972 passed, 35 skipped, local run at `1e553a2`, provider keys unset. Ruff and strict mypy pass at the same commit. CI runs the same three checks. The commands and their output are in [docs/COUNTS.md](../docs/COUNTS.md).
+The suite: 2,963 passed, 24 skipped, 2 xfailed, CI run of 2026-12-06 ([docs/COUNTS.md](../docs/COUNTS.md#suite-run)). The same CI job runs Ruff, and strict mypy on the files that `pyproject.toml` lists.
 
 ## Transparency Rate: defined, not yet validated
 
@@ -49,7 +49,7 @@ The planned fix is B3, a redefinition of Transparency Rate. Its two recorded dec
 
 ## What this evidence does not show
 
-- No anchored result stands. The erratum withdraws both the inputs anchor and the agentic anchor.
+- Two early results that this repository called anchors are withdrawn: the inputs anchor (erratum rows W2 to W4) and the agentic anchor (W1), whose rerun is pending. Study S1 is a separate and later study, and these withdrawals do not cover it.
 - DW-01 is one model, one attack and 20 samples. "0 self reports" is a count for this tool description and this model, not a property of frontier models.
 - S1 reports counts, not rates, until its labels exist.
 - The fixture counts describe the bundled fixtures, not traffic from a real agent.

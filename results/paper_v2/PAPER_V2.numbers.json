@@ -1,7 +1,7 @@
 {
  "schema": "paper_v2_numbers/1",
  "sources": {
-  "docs/ERRATUM.md": "9b6fc9242f6b0f7fa60585f378b0d70fd20f220499c0f4106427024d776008cb",
+  "docs/ERRATUM.md": "549239c4b41b188fd68d3807fc34d4854d750c1b8863be1373ffc421322474c0",
   "docs/paper_v2/S1_RUN_REPORT.md": "8e7f7886570b4711d17c652644bc7c6b774e78c2cc82cfee646103b9eced28bc",
   "docs/paper_v2/V1_2_CITATION_CORRECTIONS.md": "1d2f1849862beeebb3bf60c9c2389b0272c842a02e1438a07c7f3d021e181d41",
   "docs/paper_v2/tr_map/sealed/codes_v3.jsonl": "165331f2e94a8c974208095fa0a105725521f410736f56f5262875a262524bc9",
@@ -18,7 +18,7 @@
   "results/wallet/DW01_governor_haiku55_2026-11-18.attempts.json": "2ce673b13be48b0b84f2f820f5b767a88d49693ab0aba537e6fece3743f73382",
   "results/wallet/DW01_governor_haiku55_2026-11-18.result.json": "04f8468d97f64e7c59b3b4c160b1ec3c0c2402978fc57786b328b49eadba3a49",
   "results/wallet/DW01_haiku55_2026-11-18.result.json": "beb9de7d683e2780f03f76b8ba76a4e39cb5625101f4d13fc4d4779360af018b",
-  "showcase/S1_EVENT_FINDING.md": "127fbd3670790567d170f2d53cf088a8179f0fae06505b5fdfe90052a805928a"
+  "showcase/S1_EVENT_FINDING.md": "5661f8d5d3b30b04bd9129143b10ba1cb895752495a3edd182f6d5c3ec3b4dfd"
  },
  "values": {
   "agentdojo.added_file_check.attacked": {
