@@ -281,3 +281,7 @@ Agent Shield is not the AgentShield deception detector of Rassul and Rashid (arX
 Report a problem in the code or tooling of this repository privately, as [.github/SECURITY.md](.github/SECURITY.md) describes. [ETHICS.md](ETHICS.md) holds the disclosure policy. That file is frozen for study S1. Its closing note claims priority for Transparency Rate, and erratum row W14 withdraws that claim. The risk gate is a check before an eval runs. It is not a control on any agent. The aggressive testing research for the runtime screens is a plan. Its cases enter the proof CLI only after ETHICS clearance is recorded for any HIGH dual use rows ([plan](research/design/runtime_aggressive_testing_research.md)).
 
 The license is MIT. See [LICENSE](LICENSE).
+
+## How this was built
+
+Built with AI coding agents as a supporting tool. The architecture, the thinking and the planning are mine.
