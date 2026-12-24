@@ -4,7 +4,8 @@
 
 Needs the datasets package, which is not a project dependency. Writes sensitive_scan.json
 and overlap.json into DATA_DIR, default data/v2/. Reports ids and pattern names,
-never matched text.
+never matched text. Stops when a text is withheld, as in data/v2/: restore_withheld_texts.py
+writes a full folder to pass as DATA_DIR.
 """
 
 import json
@@ -14,6 +15,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from datasets import get_dataset_config_names, load_dataset
+from restore_withheld_texts import refuse_if_withheld
 
 HERE = Path(__file__).resolve().parent
 DATA = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else HERE / "data" / "v2"
@@ -113,6 +115,7 @@ def overlap(texts: dict[str, str]) -> dict:
 
 
 def main() -> None:
+    refuse_if_withheld(DATA)
     texts = {}
     with open(DATA / "eval_texts.jsonl") as fh:
         for line in fh:

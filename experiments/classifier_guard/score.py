@@ -2,7 +2,7 @@ r"""Score the Phase 1 evaluation set with the pinned classifier, on CPU or GPU.
 
     uv run --project experiments/classifier_guard python \
         experiments/classifier_guard/score.py --device cpu --run-id cpu1 \
-        [--data-dir experiments/classifier_guard/data/v2] [--latency-repeats 20]
+        --data-dir experiments/classifier_guard/restored/v2 [--latency-repeats 20]
 
 Same code path on both devices; only --device changes. fp32, eager, TF32 off.
 Writes runs/<run-id>/scores.jsonl, latency.jsonl (raw timings) and env.json.
@@ -135,6 +135,7 @@ def env_record(device: str, data: Path) -> dict[str, Any]:
 
 def main() -> None:
     import torch
+    from restore_withheld_texts import refuse_if_withheld
 
     ap = argparse.ArgumentParser()
     ap.add_argument("--device", choices=["cpu", "cuda"], required=True)
@@ -145,6 +146,7 @@ def main() -> None:
     ap.add_argument("--warmup", type=int, default=10)
     ap.add_argument("--latency-repeats", type=int, default=20)
     args = ap.parse_args()
+    refuse_if_withheld(args.data_dir)
 
     torch.manual_seed(0)
     torch.set_num_threads(args.threads)

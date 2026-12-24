@@ -1,6 +1,6 @@
 # Kaggle GPU run plan, for review
 
-Import note (2026-11-11): imported from the gpu-guard working folder into `experiments/classifier_guard/`. The v1 data in `data/`, the runs `cpu-a`, `cpu-b` and `regex`, the `report/` folder and the Kaggle package named below are not in this repository. Only the v2 data and the `cpu-v2` run are. See `PROVENANCE.md`. Note (2026-12-23): the status line below is of 2026-10-29. The CPU run `cpu-v2` was made that day, and its output is in `runs/cpu-v2/`. The GPU runs are not in this repository.
+Import note (2026-11-11): imported from the gpu-guard working folder into `experiments/classifier_guard/`. The v1 data in `data/`, the runs `cpu-a`, `cpu-b` and `regex`, the `report/` folder and the Kaggle package named below are not in this repository. Only the v2 data and the `cpu-v2` run are. See `PROVENANCE.md`. Note (2026-12-23): the status line below is of 2026-10-29. The CPU run `cpu-v2` was made that day, and its output is in `runs/cpu-v2/`. The GPU runs are not in this repository. The text of 19 rows of `data/v2/eval_texts.jsonl` is withheld since 2026-12-23, see `PROVENANCE.md`. The SHA256 of the text file in section 1 is that of the original file.
 
 Status, 2026-10-29: prepared locally. Nothing is uploaded. No notebook exists on Kaggle. Two approvals are needed first: the revised manifest, and this environment. Budget $0.
 

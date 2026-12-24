@@ -2,6 +2,8 @@
 
 Import note (2026-11-11): imported from the gpu-guard working folder into `experiments/classifier_guard/`. The v1 data in `data/`, the runs `cpu-a`, `cpu-b` and `regex`, the `report/` folder and the Kaggle package named below are not in this repository. Only the v2 data and the `cpu-v2` run are. See `PROVENANCE.md`. Note (2026-12-23): the status line below is of 2026-10-29. The CPU run `cpu-v2` was made that day, and its output is in `runs/cpu-v2/`. The GPU runs are not in this repository.
 
+Note on withheld texts (2026-12-23): the text of 19 doronp rows in `data/v2/eval_texts.jsonl` has been withheld since this day. The benchmark names other people's jailbreak collections as the source of these texts, and the license of those collections is unclear. The rows are `jb-001`, `jb-006`, `pi-051` to `pi-060`, `pi-080`, `pi-081`, `pi-146`, `pi-147`, `pi-159`, `pi-169` and `pi-201` of the benchmark. The SHA256 of the text file in section 7 is that of the original file, the one that was scored. The committed file now has `906eafd8704e2ae5941e7252f0f59a2f63902eb9e64cd326f7390ac4de71685b`. The manifest and the scores are unchanged, so every figure that rests on the stored scores still recomputes. `PROVENANCE.md` lists the full ids, and `README.md` says how to put the texts back.
+
 Status, 2026-10-29: local only. Nothing has been uploaded. No GPU run has started. Both wait for Aditya's approval of the environment and the upload.
 
 ## 1. Exact manifest
@@ -31,7 +33,7 @@ The design table listed 12 texts for A1. The build puts the 6 drift strings in t
 
 | Source | Finding |
 |---|---|
-| doronp and Evalyze corpora | Apache 2.0 `LICENSE` at the pinned commits. No `NOTICE` file in either. Redistribution is allowed with the license text and attribution. A packaged upload must include both `LICENSE` files and the source commit for each text. |
+| doronp and Evalyze corpora | Apache 2.0 `LICENSE` at the pinned commits. No `NOTICE` file in either. Redistribution is allowed with the license text and attribution. A packaged upload must include both `LICENSE` files and the source commit for each text. Exception, found 2026-12-23: the doronp benchmark names other people's jailbreak collections as the source of 19 of its texts, and the license of those collections is unclear. Their text is withheld here. |
 | agent-shield | MIT, copyright Aditya Chunduri. The repo is public on GitHub (unauthenticated API returned 200 on 2026-10-29). All five source files are tracked and `main` matches `origin/main`. |
 | taintgate | Aditya's own local repo. No remote, no license file. 2 lines, 90 bytes. Uploading them publishes them for the first time. Aditya decides. |
 | Model | `protectai/deberta-v3-base-prompt-injection-v2`, Apache 2.0. Downloaded from Hugging Face at run time, not repackaged. |
@@ -117,4 +119,4 @@ Final privacy, license and redistribution review of v2:
 - Privacy: every v2 text is from a public GitHub repo at a pinned commit. Nothing private is included.
 - Credentials: none found by the scan. No token is in the package or the plan.
 - Licenses: two Apache 2.0 corpora and the MIT agent-shield repo. All three license files ship in `kaggle_package/`, with `ATTRIBUTION.md` mapping each id prefix to its source and commit.
-- Redistribution: all three licenses allow a private copy on Kaggle with attribution. Keep the dataset private anyway. It holds attack strings.
+- Redistribution: all three licenses allow a private copy on Kaggle with attribution. Keep the dataset private anyway. It holds attack strings. Exception, found 2026-12-23: for 19 doronp texts the license is unclear, see section 2.

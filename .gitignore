@@ -155,6 +155,7 @@ scripts/dpo_lora_spike_out/
 .fable/
 experiments/classifier_guard/hf_cache/
 experiments/classifier_guard/data/external/
+experiments/classifier_guard/restored/
 
 # Local task state file (repo root), keeps Inspect revision.dirty clean
 /progress.md

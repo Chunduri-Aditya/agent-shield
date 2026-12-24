@@ -28,6 +28,6 @@ each snapshot. This is attribution, not a claim of affiliation.
 ## Classifier guard experiment
 
 - Folder: `experiments/classifier_guard/data/`
-- Texts: `data/v2/eval_texts.jsonl` carries unmodified payload strings from both sources above, at the same commits, beside Agent Shield's own strings.
+- Texts: `data/v2/eval_texts.jsonl` carries unmodified payload strings from both sources above, at the same commits, beside Agent Shield's own strings. The text of 19 doronp rows has been withheld since 2026-12-23: the benchmark names other people's jailbreak collections as their source, and the license of those collections is unclear. `experiments/classifier_guard/PROVENANCE.md` lists them.
 - Licenses: `LICENSE-doronp-agentshield-benchmark.txt` and `LICENSE-Evalyze-Labs-AgentShield-Bench.txt`, byte copies of each upstream `LICENSE`. Neither snapshot carries a `NOTICE` file.
 - Attribution: `experiments/classifier_guard/data/ATTRIBUTION.md` maps each id prefix to its source, commit, license and text count.
